@@ -705,3 +705,17 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .findq .coopskip{margin-left:10px;font-size:.9rem;padding:4px 12px;vertical-align:middle}
 .coopleft{color:var(--muted);max-width:42ch}
 .passbtn.coopbtn{margin-top:12px}
+
+/* Border Hop (src/22-hop.js): my trail green (.ok), where I am outlined, the goal purple, the shortest way blue (.mate) */
+:root{--goal:#8a4fc0} @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--goal:#a874dc}} :root[data-theme="dark"]{--goal:#a874dc}
+.map .st.hopgoal,.map .st.hopgoal:hover{fill:var(--goal)}
+.map .st.hophere{stroke:var(--ink);stroke-width:2.5}
+.map .st.hophint:not(.hopgoal),.map .st.hophint:not(.hopgoal):hover{fill:var(--hi)}
+.map .st.hophint{stroke:var(--sel);stroke-width:2}
+.coopkey i.hopgoalkey{background:var(--goal)}
+.findq .hoproute{display:block}
+.findq .hoproute i{font-style:normal;color:var(--muted);margin:0 4px}
+.findq .hoptools{display:block;margin-top:6px}
+.findq .hoptools button{font-size:.9rem;padding:4px 14px}
+.hoplist td:first-child{white-space:normal}
+.passbtn.hopbtn{margin-top:12px}

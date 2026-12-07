@@ -1,0 +1,219 @@
+// Border Hop: two players race from one country to another, hopping across borders. Like the Race a friend tests, these
+// use the game's local stand-in for Firebase (window.WGQ_RACE_BACKEND = 'local'), so two tabs play the way two phones would.
+import { test, expect, newPlayer, goHome, openGame, openTopic, tapPlace, mapSettled } from './helpers.js';
+
+// two short trips on the Europe map: Portugal → France is 2 hops (through Spain), United Kingdom → Belgium is 2 (a boat hop to France)
+const TRIPS = [{s: 'Portugal', g: 'France', best: 2}, {s: 'United Kingdom', g: 'Belgium', best: 2}];
+async function quick(p, extra = {}, trips = TRIPS){
+  await p.evaluate(([times, trips]) => { window.WGQ_TEST.hopTimes = times; window.WGQ_TEST.hopTrips = trips; }, [{count: 400, reveal: 2500, lock: 300, ...extra}, trips]);
+}
+async function secondTab(page){
+  const p = await page.context().newPage(), errors = [];
+  p.on('pageerror', e => errors.push(e.message));
+  p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|error occurred when fetching the script|Failed to update a ServiceWorker/.test(m.text())) errors.push(m.text()); });
+  await goHome(p);
+  await p.click('#homePlayer'); await p.click('#addPlayer');
+  await p.fill('#pName', 'Kofi'); await p.click('#pForm button[type=submit]');
+  if(await p.locator('#helpOk').isVisible()) await p.click('#helpOk');
+  await expect(p.locator('#scrHome')).toBeVisible();
+  return {p, errors};
+}
+async function startHosting(page, topic = 'eu-countries'){
+  await page.click('#friendBtn');
+  await page.click('#hopBtn');
+  await page.click(`.panel [data-hop-topic="${topic}"]`);
+  await expect(page.locator('#raceBox .racecode')).toBeVisible();
+  return (await page.locator('#raceBox .racecode').textContent()).trim();
+}
+async function joinWith(p, typed){
+  await p.click('#friendBtn');
+  await p.fill('#friendCodeIn', typed);
+  await p.click('#friendJoinForm button[type=submit]');
+}
+const setup = async page => {
+  await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'local'; });
+  await newPlayer(page);
+};
+const classOf = (p, n) => p.locator(`#map path[data-n="${n}"]`).getAttribute('class');
+const trailOf = p => p.evaluate(() => HOP.path.slice());
+async function startGame(page, guest){
+  await expect(page.locator('[data-hop="start"]')).toBeEnabled();
+  await page.click('[data-hop="start"]');
+  for(const p of [page, guest]) await expect(p.locator('#findQ .hoproute')).toBeVisible({timeout: 15_000});
+  for(const p of [page, guest]) await expect(p.locator('#selLabel')).toContainText('Can you do it in', {timeout: 15_000});
+  await mapSettled(page); await mapSettled(guest);
+}
+
+test('Border Hop only shows up once online play is set up, and only on maps with land borders', async ({page}) => {
+  await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'off'; });
+  await newPlayer(page);
+  await openTopic(page, 'Europe', 'eu-countries');
+  await expect(page.locator('.hopmode')).toHaveCount(0);
+});
+
+test('two players hop from country to country: only neighbors, boat hops, going back, stars, the shortest way, and the end', async ({page}) => {
+  await setup(page);
+  await openTopic(page, 'Oceania', 'oc-countries');
+  await expect(page.locator('.modelist')).toBeVisible();
+  await expect(page.locator('.hopmode')).toHaveCount(0);
+  await goHome(page);
+  await openTopic(page, 'Europe', 'eu-countries');
+  await expect(page.locator('.hopmode')).toBeVisible();
+  await goHome(page); await quick(page);
+  const code = await startHosting(page);
+  expect(code).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);
+  await expect(page.locator('#raceBox')).toContainText('Europe · 2 trips');
+
+  const {p: guest, errors} = await secondTab(page); await quick(guest);
+  await joinWith(guest, code.toLowerCase());
+  await expect(guest.locator('#raceBox')).toContainText('to start');
+  // the host turns on the helper glow for the friend, and both see it
+  await page.click('[data-glow="b"][data-on="true"]');
+  await expect(guest.locator('#raceBox')).toContainText('Your map has the helper glow.');
+  await startGame(page, guest);
+
+  // trip 1: Portugal → France
+  await expect(page.locator('#findQ')).toContainText('Portugal → France');
+  await expect(page.locator('#selLabel')).toContainText('Can you do it in 2?');
+  await expect.poll(() => classOf(page, 'Portugal')).toContain('hophere');
+  await expect.poll(() => classOf(page, 'France')).toContain('hopgoal');
+  // the glow lights up the guest's neighbors (Spain), not the host's
+  await expect.poll(() => classOf(guest, 'Spain')).toContain('hophint');
+  expect(await classOf(page, 'Spain')).not.toContain('hophint');
+
+  // a country that doesn't touch: no hop, and a moment's wait
+  await tapPlace(page, 'Italy');
+  await expect(page.locator('#feedback')).toContainText("Italy doesn't touch Portugal");
+  expect(await trailOf(page)).toEqual(['Portugal']);
+  await page.waitForTimeout(400);
+  // the long way round, then back along the trail, then Undo
+  await tapPlace(page, 'Spain');
+  await expect(page.locator('#feedback')).toContainText('Hop to Spain! 1 hop.');
+  await tapPlace(page, 'Andorra');
+  await expect.poll(() => trailOf(page)).toEqual(['Portugal', 'Spain', 'Andorra']);
+  await tapPlace(page, 'Spain');
+  await expect(page.locator('#feedback')).toContainText('Back to Spain.');
+  await expect.poll(() => trailOf(page)).toEqual(['Portugal', 'Spain']);
+  await page.click('[data-hop="undo"]');
+  await expect.poll(() => trailOf(page)).toEqual(['Portugal']);
+  // the shortest way: 3 stars
+  await tapPlace(page, 'Spain');
+  await tapPlace(page, 'France');
+  await expect(page.locator('#feedback')).toContainText('You made it to France in 2 hops! ⭐⭐⭐');
+  await expect(guest.locator('#sub')).toContainText('got there! ✅');
+  await expect(guest.locator('#selLabel')).toContainText('Hurry!');
+  // the guest goes the long way: 3 hops, 2 stars
+  for(const n of ['Spain', 'Andorra', 'France']) await tapPlace(guest, n);
+  // both there: the trip is over, with the shortest way, and how both did
+  await expect(page.locator('#feedback')).toContainText('You found the shortest way!');
+  await expect(guest.locator('#feedback')).toContainText('Portugal → Spain → France, 2 hops');
+  await expect(guest.locator('#feedback')).toContainText('You: 3 hops ⭐⭐');
+  await expect.poll(() => classOf(guest, 'Spain')).toContain('ok');
+  await expect(page.locator('#tally')).toContainText('You ⭐ 3');
+
+  // trip 2: United Kingdom → Belgium, with a boat hop
+  for(const p of [page, guest]) await expect(p.locator('#findQ')).toContainText('United Kingdom → Belgium', {timeout: 15_000});
+  for(const p of [page, guest]) await expect(p.locator('#selLabel')).toContainText('Trip 2 of 2', {timeout: 15_000});
+  await tapPlace(guest, 'France');
+  await expect(guest.locator('#feedback')).toContainText('🚢 Boat hop! Hop to France!');
+  await tapPlace(guest, 'Belgium');
+  await expect(guest.locator('#feedback')).toContainText('in 2 hops! ⭐⭐⭐');
+  await tapPlace(page, 'Ireland');
+  await tapPlace(page, 'France');
+  await tapPlace(page, 'Belgium');
+  await expect(page.locator('#feedback')).toContainText('You: 3 hops ⭐⭐ · ');
+
+  // the end: 5 stars each, so the faster player wins
+  for(const p of [page, guest]) await expect(p.locator('#raceBox h2')).toBeVisible({timeout: 15_000});
+  const heads = [await page.locator('#raceBox h2').textContent(), await guest.locator('#raceBox h2').textContent()];
+  expect(heads.filter(h => h.startsWith('You won! Same stars'))).toHaveLength(1);
+  await expect(page.locator('.hoplist tbody tr')).toHaveCount(2);
+  await expect(page.locator('.hoplist')).toContainText('Portugal → France');
+
+  // the next game, no new code: the guest picks another map, and the host joins it from the end screen
+  await guest.evaluate(() => { window.WGQ_TEST.hopTrips = [{s: 'Chile', g: 'Brazil', best: 2}]; });
+  await guest.click('[data-hop="again"]');
+  await guest.click('.panel [data-hop-topic="sa-countries"]');
+  await expect(guest.locator('#raceBox')).toContainText('can join from their screen. No code needed.');
+  await expect(page.locator('[data-hop="rematch"]')).toContainText('wants to hop across South America! Join');
+  await page.click('[data-hop="rematch"]');
+  await expect(guest.locator('[data-hop="start"]')).toBeEnabled();
+  await page.click('[data-hop="cancel"]');
+  await expect(page.locator('#scrHome')).toBeVisible();
+  await expect(guest.locator('#raceBox')).toContainText('canceled the game.');
+  expect(errors, 'errors on the second tab').toEqual([]);
+});
+
+test('a join link joins the game, running out of time saves the trail so far, and leaving ends it for both', async ({page}) => {
+  await setup(page); await quick(page, {round: 4000}, TRIPS.slice(0, 1));
+  const code = await startHosting(page);
+  const guest = await page.context().newPage(), errors = [];
+  guest.on('pageerror', e => errors.push(e.message));
+  await guest.goto(`/?test&hop=${code}`);
+  await expect(guest.locator('#raceBox')).toContainText('to start', {timeout: 15_000});
+  expect(new URL(guest.url()).search, 'the code leaves the address once used').toBe('?test');
+  await quick(guest, {round: 4000}, TRIPS.slice(0, 1));
+  await startGame(page, guest);
+  await tapPlace(page, 'Spain');
+  // nobody gets there: the trip ends when the time is up, and the shortest way is shown
+  for(const p of [page, guest]) await expect(p.locator('#feedback')).toContainText('A shortest way (in blue): Portugal → Spain → France', {timeout: 15_000});
+  await expect(page.locator('#feedback')).toContainText("You: didn't get there");
+  await expect.poll(() => classOf(page, 'France')).toContain('mate');
+  for(const p of [page, guest]) await expect(p.locator('#raceBox h2')).toHaveText("It's a tie, 0 ⭐ each!", {timeout: 15_000});
+
+  // another game, and the guest leaves partway
+  await page.click('[data-hop="rematch"]');
+  await guest.click('[data-hop="rematch"]');
+  await startGame(page, guest);
+  await guest.click('#backHome');
+  await expect(guest.locator('.panel').filter({has: guest.locator('#dlgYes')})).toContainText('The game ends for both of you.');
+  await guest.click('#dlgYes');
+  await expect(guest.locator('#scrHome')).toBeVisible();
+  await expect(page.locator('#raceBox h2')).toContainText('had to go');
+  expect(errors, 'errors on the second tab').toEqual([]);
+});
+
+test("the game's rules: a trail starts at the start, is saved once, only while the time lasts, and stars count hops", async ({page}) => {
+  await openGame(page);
+  const got = await page.evaluate(() => {
+    WGQ_TEST.hopTimes = {round: 90000, catchup: 30000, grace: 1500, longest: 40};
+    const trip = {s: 'Portugal', g: 'France', best: 2};
+    const r = {trips: [trip], seats: {a: 'u1', b: 'u2'}, status: 'playing', rounds: {0: {at: 1000}}};
+    const a = hopWithResult(r, 'u1', 0, ['Portugal', 'Spain', 'France'], 5000, 6000);
+    return [
+      a && a.rounds[0].a.done, a && a.rounds[0].a.ms,
+      hopWithResult(a, 'u1', 0, ['Portugal', 'Spain', 'France'], 4000, 7000), // only once
+      hopWithResult(r, 'u3', 0, ['Portugal', 'France'], 4000, 7000), // not a player
+      hopWithResult(r, 'u2', 0, ['Spain', 'France'], 4000, 7000), // doesn't start at the start
+      hopWithResult(r, 'u2', 0, ['Portugal', 'Spain'], 0, 7000).rounds[0].b.done, // not there yet: saved, not done
+      hopWithResult(r, 'u2', 0, ['Portugal', 'Spain', 'France'], 4000, 500), // before the start
+      hopDeadline(a, 0), hopWithResult(a, 'u2', 0, ['Portugal', 'Spain', 'France'], 4000, 6000 + 30000 + 1600), // after the catch-up time
+      hopRoundOver(a, 0, 20000), hopRoundOver(a, 0, 6000 + 31500),
+      hopStars(trip, {done: true, path: ['Portugal', 'Spain', 'France']}), hopStars(trip, {done: true, path: ['Portugal', 'Spain', 'Andorra', 'France']}),
+      hopStars(trip, {done: true, path: ['Portugal', 'Spain', 'Andorra', 'Spain', 'France'].slice(0, 5)}), hopStars(trip, {done: false, path: ['Portugal']}),
+      hopWithGlow({...r, status: 'joined'}, 'u1', 'b', true).glow.b, hopWithGlow({...r, status: 'joined'}, 'u2', 'b', true),
+    ];
+  });
+  expect(got).toEqual([true, 5000, null, null, null, false, null, 36000, null, false, true, 3, 2, 1, 0, true, null]);
+});
+
+test('the trips are picked from the borders: a start and a goal a few hops apart, no tiny places', async ({page}) => {
+  await openGame(page);
+  const trips = await page.evaluate(async () => {
+    const out = {};
+    for(const tid of ['eu-countries', 'sa-countries', 'na-countries']){
+      const ts = await hopPickTrips(tid), g = hopGraph(TOPIC[tid].map);
+      out[tid] = ts.map(t => ({...t, check: hopShortest(g, t.s, t.g).length - 1, tiny: !!(MAPDATA[TOPIC[tid].map].by[t.s].dot || MAPDATA[TOPIC[tid].map].by[t.g].dot)}));
+    }
+    return out;
+  });
+  for(const [tid, ts] of Object.entries(trips)){
+    expect(ts, tid).toHaveLength(5);
+    for(const t of ts){
+      expect(t.best, `${tid}: ${t.s} → ${t.g}`).toBe(t.check);
+      expect(t.best).toBeGreaterThanOrEqual(2);
+      expect(t.best).toBeLessThanOrEqual(6);
+      expect(t.tiny).toBe(false);
+    }
+  }
+});

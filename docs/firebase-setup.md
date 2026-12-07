@@ -1,8 +1,13 @@
-# Setting up Firebase for Race a friend
+# Setting up Firebase for Race a friend and Fill a map together
+
+**Already set up for Race a friend?** Fill a map together uses the same project and the same database, so there's
+nothing new to set up. Just paste the updated [`database.rules.json`](../database.rules.json) into **Realtime Database →
+Rules** and click **Publish** (step 3.4 below). Until you do, Race a friend keeps working, and Fill a map together
+says "Couldn't connect" with a note that the database refused it.
 
 **Race a friend** needs a free Firebase project. Until it has one, the game works exactly as before and
-Race a friend doesn't show up anywhere. Setting it up takes about 10 minutes and needs no payment card: the free
-**Spark** plan allows 100 connections at once, which is about 50 races at the same time.
+Race a friend and Fill a map together don't show up anywhere. Setting it up takes about 10 minutes and needs no payment card: the free
+**Spark** plan allows 100 connections at once, which is about 50 races or co-op games at the same time (the two share them).
 
 Use a **new project** for this game, not Chess Quest's. A Firebase project has only one set of database rules, so
 sharing one would mean merging the two games' rules (and a mistake could break chess), and the 100 connections
@@ -85,12 +90,18 @@ the *site key* and `RACE_APP_CHECK_PROVIDER = "v3"`.
 - **What's sent:** a race holds the topic, the 10 places, each player's avatar *number* (one of the game's 12
   animals), their head start, and for each place whether they found it, how many tries and how long it took. No
   names (players' names never leave the device), no chat, no free text.
+- **Fill a map together** is kept under `coops/` in the same database, next to the races (`races/`). A game holds the
+  map, its list of places, each player's avatar *number*, how much time the host picked, the place each player is
+  looking for right now, and who found each place. Again no names, no chat and no free text. Its rules only let the
+  two players change it, let each place be marked found once, only by the player who found it and only while the
+  clock is running, and let anyone delete it once it's past its time, like a race.
 - **Clean-up:** a race that hasn't started is over after 30 minutes; a started one is deleted a day later. Either
   player can cancel a race any time before it starts (**Cancel race**, or ← in the lobby). The game deletes old races
-  whenever someone races.
+  whenever someone races. Co-op games work the same way.
 - **Changing the rules later:** paste the new `database.rules.json` into the **Rules** tab again whenever an update
   says the rules changed. The times in the rules (20 seconds a place, 30 minutes before the start, a day after) match
-  `RACE_TIMES` in `src/20-race.js`: change them together.
+  `RACE_TIMES` in `src/20-race.js`, and the co-op ones (3, 5 or 8 seconds a place) match `COOP_PACES` and `COOP_TIMES` in
+  `src/21-coop.js`: change them together.
 - **Trust:** each device times its own player, from when the place appears on its screen to the right tap, so a slow
   connection doesn't lose a race. The times come from the players' devices, which is fine for friends and family but
   not for prizes or rankings.

@@ -153,7 +153,7 @@ async function racePick(tid, avoid = []){
 
 /* ---- where races are kept: Firebase, or (for the automatic tests) this browser ---- */
 // window.WGQ_RACE_BACKEND = 'local' keeps races in a shared worker (src/race-local.js) that every tab of the game talks to,
-// so two tabs in one browser race each other like two phones would. Each tab is its own player (its id is in sessionStorage).
+// so two tabs in one browser race each other (or fill a map together) like two phones would. Each tab is its own player (its id is in sessionStorage).
 function raceLocalBackend(){
   const port = new SharedWorker('src/race-local.js').port, waiting = {}, subs = {};
   const copy = x => x == null ? null : JSON.parse(JSON.stringify(x));
@@ -176,20 +176,21 @@ function raceLocalBackend(){
     }
     return false;
   }
-  return {
-    kind: 'local', uid, serverNow: () => Date.now(),
-    async create(make){ for(;;){ const code = raceCode(); if((await ask({op: 'cas', code, ver: 0, rec: make(code)})).ok) return code; } },
-    async read(code){ return copy((await ask({op: 'read', code})).rec); },
-    transact,
-    async remove(code){ return transact(code, () => undefined); },
-    watch(code, cb){ (subs[code] = subs[code] || []).push(cb); ask({op: 'read', code}).then(cur => cb(copy(cur.rec))); return () => { subs[code] = subs[code].filter(f => f !== cb); }; },
+  // races under their code, co-op games (src/21-coop.js) under coops/ and their code, like in Firebase
+  const store = root => ({
+    async create(make){ for(;;){ const code = raceCode(); if((await ask({op: 'cas', code: root + code, ver: 0, rec: make(code)})).ok) return code; } },
+    async read(code){ return copy((await ask({op: 'read', code: root + code})).rec); },
+    transact: (code, change) => transact(root + code, change),
+    async remove(code){ return transact(root + code, () => undefined); },
+    watch(code, cb){ const key = root + code; (subs[key] = subs[key] || []).push(cb); ask({op: 'read', code: key}).then(cur => cb(copy(cur.rec))); return () => { subs[key] = subs[key].filter(f => f !== cb); }; },
     setPresence(code, seat){
-      const mark = on => port.postMessage({op: 'presence', code, seat, on}), off = () => mark(false);
+      const mark = on => port.postMessage({op: 'presence', code: root + code, seat, on}), off = () => mark(false);
       mark(true); addEventListener('pagehide', off);
       return () => { removeEventListener('pagehide', off); off(); };
     },
     async sweep(){},
-  };
+  });
+  return {kind: 'local', uid, serverNow: () => Date.now(), ...store(''), coop: store('coops/')};
 }
 const raceOnline = () => window.WGQ_RACE_BACKEND === 'local' || (!!RACE_FIREBASE && window.WGQ_RACE_BACKEND !== 'off'); // 'off': as if not set up (for the tests)
 let raceBackendP = null;
@@ -214,7 +215,7 @@ const raceMyAvatar = () => ((player && player.avatar) || 0) % AVATARS.length;
   try{ history.replaceState(history.state, '', location.pathname + rest + location.hash); }catch(e){}
 })();
 function raceFromLink(){
-  if(!player || RACE || !raceOnline()) return;
+  if(!player || RACE || COOP || !raceOnline()) return;
   let code = null; try{ code = sessionStorage.getItem('wgq-race-link'); sessionStorage.removeItem('wgq-race-link'); }catch(e){}
   if(code){ raceJoin(code); return; }
   // back after the game was closed in the middle of a race: offer to go back to it

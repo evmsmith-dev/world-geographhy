@@ -695,3 +695,13 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .passbtn.racebtn{margin-top:12px}
 .raceerr{color:var(--muted);font-size:.85rem}
 .raceerr code{font-size:.8rem;word-break:break-all}
+
+/* Fill a map together (src/21-coop.js): my finds are green (.ok), my friend's blue */
+:root{--mate:#3b74c4} @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mate:#5b93e0}} :root[data-theme="dark"]{--mate:#5b93e0}
+.map .st.mate,.map .st.mate:hover{fill:var(--mate)}
+.coopkey{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:.9rem}
+.coopkey i{background:var(--ok)}
+.coopkey i.mate{background:var(--mate)}
+.findq .coopskip{margin-left:10px;font-size:.9rem;padding:4px 12px;vertical-align:middle}
+.coopleft{color:var(--muted);max-width:42ch}
+.passbtn.coopbtn{margin-top:12px}

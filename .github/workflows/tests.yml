@@ -93,7 +93,7 @@ jobs:
           CI: true
       - name: Save the report when something fails
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-report-${{ strategy.job-index }}
           path: tests/playwright-report

@@ -336,5 +336,9 @@ test('the list of borders matches the maps: every land border touches, every cou
     const seen = new Set([names[0]]), todo = [names[0]];
     while(todo.length) for(const y of next[todo.pop()] || []) if(!seen.has(y)){ seen.add(y); todo.push(y); }
     expect(names.filter(n => !seen.has(n)), `${map}: countries Border Hop can't reach`).toEqual([]);
+    // the mountains and deserts to cross: each is on the continent's Land & Water map, and touches real countries
+    const geo = JSON.parse(read(`data/maps/${map}-geo.json`)).items.map(i => i.n);
+    expect(Object.keys(borders[map].features).filter(f => !geo.includes(f)), `${map}: features not on its Land & Water map`).toEqual([]);
+    expect(Object.values(borders[map].features).flat().filter(n => !names.includes(n)), `${map}: feature countries not on the map`).toEqual([]);
   }
 });

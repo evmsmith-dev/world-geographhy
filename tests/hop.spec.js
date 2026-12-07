@@ -223,3 +223,94 @@ test('the trips are picked from the borders: a start and a goal a few hops apart
     }
   }
 });
+
+test('mixed trips: from one landmark to another, a mountain range to cross, and a landmark to visit on the way', async ({page}) => {
+  const trips = [
+    {s: 'United Kingdom', g: 'Italy', best: 2, sl: 'Stonehenge', gl: 'Colosseum'},
+    {s: 'Belgium', g: 'Poland', best: 2, via: 'Alps', vk: 'feature', vc: ['Austria', 'France', 'Germany', 'Italy', 'Liechtenstein', 'Slovenia', 'Switzerland']},
+    {s: 'Spain', g: 'Germany', best: 4, via: 'Colosseum', vk: 'landmark', vc: ['Italy']},
+  ];
+  await setup(page); await quick(page, {}, trips);
+  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await expect(page.locator('#hopMix')).toBeChecked(); // Mix it up is on to begin with
+  await page.click('.panel [data-hop-topic="eu-countries"]');
+  await expect(page.locator('#raceBox')).toContainText('landmarks and ⛰️ stops mixed in');
+  const code = (await page.locator('#raceBox .racecode').textContent()).trim();
+  const {p: guest, errors} = await secondTab(page); await quick(guest, {}, trips);
+  await joinWith(guest, code);
+  await expect(page.locator('[data-hop="start"]')).toBeEnabled();
+  await page.click('[data-hop="start"]');
+  for(const p of [page, guest]) await expect(p.locator('#selLabel')).toContainText('First, tap the country Stonehenge is in', {timeout: 15_000});
+  await mapSettled(page); await mapSettled(guest);
+
+  // trip 1: Stonehenge → the Colosseum. The goal isn't shown until 💡 Where?
+  await expect(page.locator('#findQ')).toContainText('Stonehenge → Colosseum');
+  expect(await classOf(page, 'Italy')).not.toContain('hopgoal');
+  await tapPlace(page, 'France');
+  await expect(page.locator('#feedback')).toContainText("Stonehenge isn't there");
+  await page.waitForTimeout(400);
+  await tapPlace(page, 'United Kingdom');
+  await expect(page.locator('#feedback')).toContainText('Yes! Stonehenge is in United Kingdom. Now hop to the Colosseum!');
+  await page.click('[data-hop="hint"]');
+  await expect(page.locator('#feedback')).toContainText('The Colosseum is in Italy');
+  await expect.poll(() => classOf(page, 'Italy')).toContain('hopgoal');
+  await tapPlace(page, 'France'); await tapPlace(page, 'Italy');
+  await expect(page.locator('#feedback')).toContainText('in 2 hops! ⭐⭐'); // asked where: 2 stars at most
+  await expect(page.locator('#feedback')).not.toContainText('⭐⭐⭐');
+  // the guest misses the start 3 times: it's shown, then the shortest way gets 3 stars
+  for(const n of ['Spain', 'Germany', 'Poland']){ await tapPlace(guest, n); await guest.waitForTimeout(400); }
+  await expect(guest.locator('#feedback')).toContainText('Stonehenge is in United Kingdom. Start there');
+  await tapPlace(guest, 'France'); await tapPlace(guest, 'Italy');
+  for(const p of [page, guest]) await expect(p.locator('#feedback')).toContainText('the Colosseum is in Italy. A shortest way');
+  await expect(guest.locator('#feedback')).toContainText('You: 2 hops ⭐⭐⭐');
+
+  // trip 2: cross the Alps, drawn on the map
+  for(const p of [page, guest]) await expect(p.locator('#findQ')).toContainText('Cross the Alps on the way ☐', {timeout: 15_000});
+  await expect(page.locator('#hopStop')).toHaveClass(/hopfeature mtn/);
+  await tapPlace(page, 'Germany');
+  await expect(page.locator('#feedback')).toContainText('You crossed the Alps! ✅');
+  await expect(page.locator('#findQ')).toContainText('Cross the Alps on the way ✅');
+  await tapPlace(page, 'Poland');
+  await expect(page.locator('#feedback')).toContainText('in 2 hops! ⭐⭐⭐');
+  for(const n of ['Netherlands', 'Germany', 'Poland']) await tapPlace(guest, n);
+  await expect(guest.locator('#feedback')).toContainText('You: 3 hops ⭐⭐');
+
+  // trip 3: visit the Colosseum on the way. Getting to the goal first doesn't count; coming back to it does.
+  for(const p of [page, guest]) await expect(p.locator('#findQ')).toContainText('Visit the Colosseum on the way ☐', {timeout: 15_000});
+  await tapPlace(page, 'France'); await tapPlace(page, 'Germany');
+  await expect(page.locator('#feedback')).toContainText("You're in Germany, but don't forget the Colosseum!");
+  for(const n of ['Switzerland', 'Italy', 'Austria', 'Germany']) await tapPlace(page, n);
+  await expect(page.locator('#feedback')).toContainText('You made it to Germany in 6 hops! ⭐');
+  for(const n of ['France', 'Italy', 'Switzerland', 'Germany']) await tapPlace(guest, n);
+  for(const p of [page, guest]) await expect(p.locator('#raceBox h2')).toBeVisible({timeout: 15_000});
+  await expect(guest.locator('#raceBox h2')).toHaveText('You won, 8 ⭐ to 6 ⭐!');
+  await expect(page.locator('.hoplist')).toContainText('Stonehenge → Colosseum');
+  await expect(page.locator('.hoplist')).toContainText('🎒 Alps');
+  expect(errors, 'errors on the second tab').toEqual([]);
+});
+
+test('mixed trips are picked fairly: the fewest hops through the stop, landmarks in their own countries', async ({page}) => {
+  await openGame(page);
+  const got = await page.evaluate(async () => {
+    const out = [];
+    for(const tid of ['eu-countries', 'af-countries', 'as-countries', 'na-countries', 'sa-countries']){
+      const ts = await hopPickTrips(tid, [], true), map = TOPIC[tid].map, g = hopGraph(map), lm = MAPDATA[map + '-landmarks'];
+      out.push({tid, n: ts.length, kinds: ts.map(hopKind), bad: ts.filter(t => hopShortestVia(g, t.s, t.g, t.vc).length - 1 !== t.best || (t.sl && (lm.by[t.sl].country[0] !== t.s || lm.by[t.gl].country[0] !== t.g)) || (t.vc && (t.vc.includes(t.s) || t.vc.includes(t.g))))});
+    }
+    // a trail that skips the stop doesn't count, and asking where a landmark is caps the stars at 2
+    WGQ_TEST.hopTimes = {round: 90000, catchup: 30000, grace: 1500, longest: 40};
+    const trip = {s: 'Spain', g: 'Germany', best: 4, via: 'Colosseum', vk: 'landmark', vc: ['Italy']};
+    const r = {trips: [trip], seats: {a: 'u1', b: 'u2'}, status: 'playing', rounds: {0: {at: 1000}}};
+    const skip = hopWithResult(r, 'u1', 0, ['Spain', 'France', 'Germany'], 4000, 5000).rounds[0].a;
+    const visit = hopWithResult(r, 'u1', 0, ['Spain', 'France', 'Italy', 'Switzerland', 'Germany'], 4000, 5000, true).rounds[0].a;
+    return {out, skip: skip.done, visit: [visit.done, visit.hint, hopStars(trip, visit)], plain: hopStars({s: 'A', g: 'B', best: 1}, {done: true, path: ['A', 'B']})};
+  });
+  for(const t of got.out){
+    expect(t.n, t.tid).toBe(5);
+    expect(t.bad, t.tid).toEqual([]);
+  }
+  expect(got.out.find(t => t.tid === 'eu-countries').kinds).toEqual(['plain', 'landmark', 'stop', 'landmark', 'stop']);
+  expect(got.skip).toBe(false);
+  expect(got.visit).toEqual([true, true, 2]);
+  expect(got.plain).toBe(3);
+});

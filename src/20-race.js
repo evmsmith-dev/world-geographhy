@@ -293,7 +293,20 @@ async function raceOpen(code, seat){
   R0.unwatch = b.watch(code, rec => { if(RACE === R0) raceUpdate(rec); });
   R0.stopPresence = b.setPresence(code, seat);
   R0.timer = setInterval(() => { if(RACE === R0) raceTick(); }, 100);
-  b.sweep();
+  b.sweep(); raceTidy(b, 'races', code);
+}
+// Clean-up: the device remembers each race (and co-op game) it was in, and deletes it once it's past its time, the next
+// time it plays online. (The rules let anyone delete a game that's past its time.) sweep() also looks for any old ones,
+// but Firebase may refuse that search, so this doesn't rely on it.
+function raceTidy(b, root, code){
+  let list = []; try{ list = JSON.parse(LS.get('online-games') || '[]'); }catch(e){}
+  if(!Array.isArray(list)) list = [];
+  const now = b.serverNow();
+  const old = list.filter(x => Array.isArray(x) && x[2] < now - 60000), keep = list.filter(x => Array.isArray(x) && !old.includes(x) && !(x[0] === root && x[1] === code));
+  // a game can be deleted from a day after it starts, and it starts at most 30 minutes after it's made
+  keep.push([root, code, Math.round(now + raceTime('lobby') + raceTime('life'))]);
+  LS.set('online-games', JSON.stringify(keep.slice(-60)));
+  old.forEach(([r, c]) => { const s = r === 'coops' ? b.coop : r === 'races' ? b : null; if(s && raceCleanCode(c)) s.remove(c); });
 }
 // stop watching this race (when leaving it, or moving on to a rematch); the screen stays
 function raceStop(keep){

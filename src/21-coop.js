@@ -168,7 +168,7 @@ async function coopOpen(code, seat){
   C.unwatch = b.watch(code, rec => { if(COOP === C) coopUpdate(rec); });
   C.stopPresence = b.setPresence(code, seat);
   C.timer = setInterval(() => { if(COOP === C) coopTick(); }, 100);
-  b.sweep();
+  b.sweep(); raceTidy(top, 'coops', code);
 }
 // stop watching this game (when leaving it, or moving on to the next one); the screen stays
 function coopStop(keep){

@@ -200,3 +200,21 @@ test("the game's rules: one find for each place, only while the time lasts, and 
   });
   expect(got).toEqual([{0: 'a'}, null, null, null, true, false, true, true, 'b', 'over', 8, null, null]);
 });
+
+test('clean-up: each device deletes the games it was in once they are past their time', async ({page}) => {
+  await setup(page);
+  const got = await page.evaluate(async () => {
+    const b = await raceBackend(), now = Date.now();
+    const old = await b.coop.create(() => ({v: 1, status: 'over', expires: now - 120000}));
+    const race = await b.create(() => ({v: 1, status: 'over', expires: now - 120000}));
+    const fresh = await b.coop.create(() => ({v: 1, status: 'over', expires: now + 60000}));
+    LS.set('online-games', JSON.stringify([['coops', old, now - 120000], ['races', race, now - 120000], ['coops', fresh, now + 60000]]));
+    raceTidy(b, 'races', 'NEW234');
+    await new Promise(done => setTimeout(done, 300));
+    return [await b.coop.read(old), await b.read(race), !!(await b.coop.read(fresh)), JSON.parse(LS.get('online-games')).map(x => x[1])];
+  });
+  expect(got[0]).toBeNull();
+  expect(got[1]).toBeNull();
+  expect(got[2]).toBe(true);
+  expect(got[3]).toEqual([expect.any(String), 'NEW234']);
+});

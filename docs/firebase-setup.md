@@ -96,8 +96,9 @@ the *site key* and `RACE_APP_CHECK_PROVIDER = "v3"`.
   two players change it, let each place be marked found once, only by the player who found it and only while the
   clock is running, and let anyone delete it once it's past its time, like a race.
 - **Clean-up:** a race that hasn't started is over after 30 minutes; a started one is deleted a day later. Either
-  player can cancel a race any time before it starts (**Cancel race**, or ← in the lobby). The game deletes old races
-  whenever someone races. Co-op games work the same way.
+  player can cancel a race any time before it starts (**Cancel race**, or ← in the lobby). Each device remembers the
+  races and co-op games it was in, and deletes them once they're past their time, the next time it plays online.
+  (It also asks Firebase for any other old ones, but Firebase may refuse that search, so it doesn't rely on it.)
 - **Changing the rules later:** paste the new `database.rules.json` into the **Rules** tab again whenever an update
   says the rules changed. The times in the rules (20 seconds a place, 30 minutes before the start, a day after) match
   `RACE_TIMES` in `src/20-race.js`, and the co-op ones (3, 5 or 8 seconds a place) match `COOP_PACES` and `COOP_TIMES` in

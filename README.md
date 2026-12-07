@@ -38,7 +38,7 @@ Removing the app or clearing the browser's site data erases them, so use **⚙ S
 | `index.html` | The page. Its version stamp is filled in when the game is published |
 | `sw.js` | Offline support: the list of files saved on the device. It stays at the top level so it can serve the whole game |
 | `manifest.webmanifest` | App name, colors and icons for installing |
-| `src/` | The game's code, in numbered files (`01-helpers.js` … `22-start.js`, see `src/README.md`), its look (`app.css`), and the online part of Race a friend and Fill a map together |
+| `src/` | The game's code, in numbered files (`01-helpers.js` … `23-start.js`, see `src/README.md`), its look (`app.css`), and the online part of Race a friend and Fill a map together |
 | `data/maps/` | Map shapes: `us.json`, `world.json` and one file per continent (`europe.json`, `africa.json`, …), plus each continent's **Land & Water** places (`europe-geo.json`, …) each continent's **Landmarks** (`europe-landmarks.json`, …), and the US **Regions**, **Cities**, **National Parks**, **Land & Water** and **Landmarks** (`usregions.json`, `uscities.json`, `usparks.json`, `us-geo.json`, `us-landmarks.json`) |
 | `data/` | `flags.json` (country flags), `usflags.json` (state flags), `facts.json` (the “Did you know?” fun facts), `thumbs.json` (small map pictures for the home screen) |
 | `assets/landmarks/` | A drawing of each landmark, shown in Explore, on flashcards and in "Which landmark is this?" questions (made by `tools/build-pictures.mjs`) |

@@ -159,6 +159,7 @@ function select(n){
   if(DAILY){ dailyTap(n); return; }
   if(RACE){ raceTap(n); return; } // Race a friend (src/20-race.js)
   if(COOP){ coopTap(n); return; } // Fill a map together (src/21-coop.js)
+  if(HOP){ hopTap(n); return; } // Border Hop (src/22-hop.js)
   if(!G || G.mode==='flash' || !inPlay(n)) return;
   if(G.mode === 'find' && !reviewing){ findTap(n); return; }
   current = n; focusItem(n);

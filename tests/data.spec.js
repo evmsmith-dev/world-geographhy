@@ -301,3 +301,40 @@ test('the Content Security Policy allows only the page\'s own inline script, and
   const wf = read('.github/workflows/tests.yml'), publish = wf.slice(wf.indexOf('  publish:'));
   expect(publish.indexOf('node tools/csp-hash.mjs _site/index.html'), 'publishing updates the fingerprint after stamping the version').toBeGreaterThan(publish.indexOf(`WGQ_BUILD='$stamp'`));
 });
+
+// Border Hop (src/22-hop.js): which countries touch, in data/borders.json, checked against the maps themselves, so a
+// country that's added, renamed or redrawn can't leave the list wrong.
+test('the list of borders matches the maps: every land border touches, every country can be reached', () => {
+  const borders = JSON.parse(read('data/borders.json'));
+  // places that come close on the map but don't share a border (Monaco and Italy, Taiwan's islands near China…)
+  const NOT_TOUCHING = [['Monaco', 'Italy'], ['Namibia', 'Zimbabwe'], ['Taiwan', 'China'], ['Malaysia', 'Singapore']];
+  const apart = (x, y) => NOT_TOUCHING.some(([a, b]) => (a === x && b === y) || (a === y && b === x));
+  expect(Object.keys(borders).sort()).toEqual(['africa', 'asia', 'europe', 'namerica', 'samerica']);
+  for(const [map, {land, sea}] of Object.entries(borders)){
+    const items = JSON.parse(read(`data/maps/${map}.json`)).items, names = items.map(i => i.n);
+    const named = [...Object.keys(land), ...Object.values(land).flat(), ...sea.flat()];
+    expect(named.filter(n => !names.includes(n)), `${map}: names not on the map`).toEqual([]);
+    const oneWay = Object.entries(land).flatMap(([x, ys]) => ys.filter(y => !(land[y] || []).includes(x)).map(y => `${x} → ${y}`));
+    expect(oneWay, `${map}: borders listed on one side only`).toEqual([]);
+    expect(sea.filter(([x, y]) => (land[x] || []).includes(y)).map(p => p.join(' + ')), `${map}: boat hops between countries that touch`).toEqual([]);
+    // two countries touch when their outlines share a point (to within a pixel); a grid keeps it quick
+    const pts = Object.fromEntries(items.map(i => { const p = i.d.match(/-?\d+(\.\d+)?/g).map(Number), out = []; for(let k = 0; k < p.length; k += 2) out.push([p[k], p[k + 1]]); return [i.n, out]; }));
+    const grid = new Map(), key = (x, y) => `${Math.floor(x / 3)},${Math.floor(y / 3)}`;
+    for(const n of names) for(const [x, y] of pts[n]){ const k = key(x, y); if(!grid.has(k)) grid.set(k, []); grid.get(k).push([n, x, y]); }
+    const touch = new Set();
+    for(const n of names) for(const [x, y] of pts[n]){
+      const cx = Math.floor(x / 3), cy = Math.floor(y / 3);
+      for(let dx = -1; dx <= 1; dx++) for(let dy = -1; dy <= 1; dy++) for(const [o, a, b] of grid.get(`${cx + dx},${cy + dy}`) || [])
+        if(o !== n && Math.abs(a - x) < 1.2 && Math.abs(b - y) < 1.2) touch.add([n, o].sort().join('|'));
+    }
+    const listed = new Set(Object.entries(land).flatMap(([x, ys]) => ys.map(y => [x, y].sort().join('|'))));
+    expect([...listed].filter(p => !touch.has(p)), `${map}: land borders in the list that don't touch on the map`).toEqual([]);
+    expect([...touch].filter(p => !listed.has(p) && !apart(...p.split('|'))), `${map}: countries that touch on the map but aren't in the list`).toEqual([]);
+    // every country can be reached from every other, by land or boat
+    const next = {}; const add = (x, y) => { (next[x] = next[x] || []).push(y); (next[y] = next[y] || []).push(x); };
+    Object.entries(land).forEach(([x, ys]) => ys.forEach(y => add(x, y))); sea.forEach(([x, y]) => add(x, y));
+    const seen = new Set([names[0]]), todo = [names[0]];
+    while(todo.length) for(const y of next[todo.pop()] || []) if(!seen.has(y)){ seen.add(y); todo.push(y); }
+    expect(names.filter(n => !seen.has(n)), `${map}: countries Border Hop can't reach`).toEqual([]);
+  }
+});

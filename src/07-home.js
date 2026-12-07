@@ -62,6 +62,7 @@ async function renderHome(){
       </button>`).join('')}</div></section>`;
   raceFromLink(); // a race link, or a race left open (src/20-race.js)
   coopFromLink(); // the same for Fill a map together (src/21-coop.js)
+  hopFromLink(); // and for Border Hop (src/22-hop.js)
 }
 $('homeGroups').addEventListener('click', e => {
   if(e.target.closest('#dailyBtn')){ startDaily(); return; }
@@ -108,7 +109,7 @@ async function renderRegion(){
     <div class="meter" role="img" aria-label="${st.learned} of ${n} learned"><i style="width:${Math.round(100*st.learned/n)}%"></i></div>
     <p class="stats"><span><b>${st.learned}</b> of ${n} learned${pp ? ` in ${esc(partPhrase(r.name, pp))}` : ''}</span>${done[part] ? `<span class="gotbadge">🏅 Badge earned: <b>${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</b></span>` : ''}${st.best!=null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : ''}</p>
     <div class="modelist">${modeButtons(t, saved, null, pp)}
-      <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mn">⏱️ Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${raceModeButton(t)}${coopModeButton(t)}</div>`;
+      <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mn">⏱️ Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${raceModeButton(t)}${coopModeButton(t)}${hopModeButton(t)}</div>`;
 }
 const modeButtons = (t, saved, current, part) => Object.keys(MODES).map((m,i) => `
   <button class="modebig" data-topic="${t.id}" data-mode="${m}"${part ? ` data-part="${part}"` : ''}${current===m ? ' aria-current="true"' : ''}>

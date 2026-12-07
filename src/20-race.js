@@ -176,7 +176,7 @@ function raceLocalBackend(){
     }
     return false;
   }
-  // races under their code, co-op games (src/21-coop.js) under coops/ and their code, like in Firebase
+  // races under their code, co-op games (src/21-coop.js) under coops/ and Border Hop games (src/22-hop.js) under hops/, like in Firebase
   const store = root => ({
     async create(make){ for(;;){ const code = raceCode(); if((await ask({op: 'cas', code: root + code, ver: 0, rec: make(code)})).ok) return code; } },
     async read(code){ return copy((await ask({op: 'read', code: root + code})).rec); },
@@ -190,7 +190,7 @@ function raceLocalBackend(){
     },
     async sweep(){},
   });
-  return {kind: 'local', uid, serverNow: () => Date.now(), ...store(''), coop: store('coops/')};
+  return {kind: 'local', uid, serverNow: () => Date.now(), ...store(''), coop: store('coops/'), hop: store('hops/')};
 }
 const raceOnline = () => window.WGQ_RACE_BACKEND === 'local' || (!!RACE_FIREBASE && window.WGQ_RACE_BACKEND !== 'off'); // 'off': as if not set up (for the tests)
 let raceBackendP = null;
@@ -215,7 +215,7 @@ const raceMyAvatar = () => ((player && player.avatar) || 0) % AVATARS.length;
   try{ history.replaceState(history.state, '', location.pathname + rest + location.hash); }catch(e){}
 })();
 function raceFromLink(){
-  if(!player || RACE || COOP || !raceOnline()) return;
+  if(!player || RACE || COOP || HOP || !raceOnline()) return;
   let code = null; try{ code = sessionStorage.getItem('wgq-race-link'); sessionStorage.removeItem('wgq-race-link'); }catch(e){}
   if(code){ raceJoin(code); return; }
   // back after the game was closed in the middle of a race: offer to go back to it
@@ -295,7 +295,7 @@ async function raceOpen(code, seat){
   R0.timer = setInterval(() => { if(RACE === R0) raceTick(); }, 100);
   b.sweep(); raceTidy(b, 'races', code);
 }
-// Clean-up: the device remembers each race (and co-op game) it was in, and deletes it once it's past its time, the next
+// Clean-up: the device remembers each race (and co-op or Border Hop game) it was in, and deletes it once it's past its time, the next
 // time it plays online. (The rules let anyone delete a game that's past its time.) sweep() also looks for any old ones,
 // but Firebase may refuse that search, so this doesn't rely on it.
 function raceTidy(b, root, code){
@@ -306,7 +306,7 @@ function raceTidy(b, root, code){
   // a game can be deleted from a day after it starts, and it starts at most 30 minutes after it's made
   keep.push([root, code, Math.round(now + raceTime('lobby') + raceTime('life'))]);
   LS.set('online-games', JSON.stringify(keep.slice(-60)));
-  old.forEach(([r, c]) => { const s = r === 'coops' ? b.coop : r === 'races' ? b : null; if(s && raceCleanCode(c)) s.remove(c); });
+  old.forEach(([r, c]) => { const s = r === 'coops' ? b.coop : r === 'hops' ? b.hop : r === 'races' ? b : null; if(s && raceCleanCode(c)) s.remove(c); });
 }
 // stop watching this race (when leaving it, or moving on to a rematch); the screen stays
 function raceStop(keep){

@@ -1,9 +1,9 @@
-# Setting up Firebase for Race a friend and Fill a map together
+# Setting up Firebase for Race a friend, Fill a map together and Border Hop
 
-**Already set up for Race a friend?** Fill a map together uses the same project and the same database, so there's
+**Already set up for Race a friend?** Fill a map together and Border Hop use the same project and the same database, so there's
 nothing new to set up. Just paste the updated [`database.rules.json`](../database.rules.json) into **Realtime Database →
-Rules** and click **Publish** (step 3.4 below). Until you do, Race a friend keeps working, and Fill a map together
-says "Couldn't connect" with a note that the database refused it.
+Rules** and click **Publish** (step 3.4 below) whenever an update adds a game. Until you do, the games you already had keep
+working, and a new one says "Couldn't connect" with a note that the database refused it.
 
 **Race a friend** needs a free Firebase project. Until it has one, the game works exactly as before and
 Race a friend and Fill a map together don't show up anywhere. Setting it up takes about 10 minutes and needs no payment card: the free

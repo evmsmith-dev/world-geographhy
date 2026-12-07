@@ -309,8 +309,13 @@ test('the list of borders matches the maps: every land border touches, every cou
   // places that come close on the map but don't share a border (Monaco and Italy, Taiwan's islands near China…)
   const NOT_TOUCHING = [['Monaco', 'Italy'], ['Namibia', 'Zimbabwe'], ['Taiwan', 'China'], ['Malaysia', 'Singapore']];
   const apart = (x, y) => NOT_TOUCHING.some(([a, b]) => (a === x && b === y) || (a === y && b === x));
-  expect(Object.keys(borders).sort()).toEqual(['africa', 'asia', 'europe', 'namerica', 'samerica']);
-  for(const [map, {land, sea}] of Object.entries(borders)){
+  const {gateways, ...maps} = borders;
+  expect(Object.keys(maps).sort()).toEqual(['africa', 'asia', 'europe', 'namerica', 'samerica']);
+  // World Trip's gateways join two countries on different continent maps, by land or by sea
+  const mapOf = Object.fromEntries(Object.keys(maps).flatMap(m => JSON.parse(read(`data/maps/${m}.json`)).items.map(i => [i.n, m])));
+  expect(gateways.filter(([x, y, how]) => !mapOf[x] || !mapOf[y] || mapOf[x] === mapOf[y] || !['land', 'sea'].includes(how)).map(g => g.join(' + ')), 'gateways that are wrong').toEqual([]);
+  expect([...new Set(gateways.flatMap(([x, y]) => [mapOf[x], mapOf[y]]))].sort(), 'every continent has a way in').toEqual(Object.keys(maps).sort());
+  for(const [map, {land, sea}] of Object.entries(maps)){
     const items = JSON.parse(read(`data/maps/${map}.json`)).items, names = items.map(i => i.n);
     const named = [...Object.keys(land), ...Object.values(land).flat(), ...sea.flat()];
     expect(named.filter(n => !names.includes(n)), `${map}: names not on the map`).toEqual([]);
@@ -336,5 +341,9 @@ test('the list of borders matches the maps: every land border touches, every cou
     const seen = new Set([names[0]]), todo = [names[0]];
     while(todo.length) for(const y of next[todo.pop()] || []) if(!seen.has(y)){ seen.add(y); todo.push(y); }
     expect(names.filter(n => !seen.has(n)), `${map}: countries Border Hop can't reach`).toEqual([]);
+    // the mountains and deserts to cross: each is on the continent's Land & Water map, and touches real countries
+    const geo = JSON.parse(read(`data/maps/${map}-geo.json`)).items.map(i => i.n);
+    expect(Object.keys(maps[map].features).filter(f => !geo.includes(f)), `${map}: features not on its Land & Water map`).toEqual([]);
+    expect(Object.values(maps[map].features).flat().filter(n => !names.includes(n)), `${map}: feature countries not on the map`).toEqual([]);
   }
 });

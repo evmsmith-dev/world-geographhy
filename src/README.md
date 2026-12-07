@@ -25,7 +25,7 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `19-settings.js` | Settings, How to play, backups, and the offer to install the game (the home screen card and the Settings button) |
 | `20-race.js` | Race a friend: the race itself, its lobby (with Cancel), the end screen, and its Firebase settings (`RACE_FIREBASE`) |
 | `21-coop.js` | Fill a map together: two players on different devices find every place on one map before the time runs out. It uses Race a friend's connection, codes and screen |
-| `22-hop.js` | Border Hop: two players on different devices race from one country to another, hopping across borders; the fewest hops wins. Which countries touch (and the boat hops across the sea) is in `data/borders.json`. It uses Race a friend's connection, codes and screen |
+| `22-hop.js` | Border Hop: two players on different devices race from one country to another, hopping across borders; the fewest hops wins. Which countries touch (and the boat hops across the sea, the mountains and deserts, and World Trip's gateways between continents) is in `data/borders.json`. It uses Race a friend's connection, codes and screen |
 | `race-online.js` | The connection to Firebase for Race a friend (`races/`), Fill a map together (`coops/`) and Border Hop (`hops/`). A module, loaded only when someone plays online, so it's not in `index.html` |
 | `race-local.js` | A stand-in for Firebase that only the automatic tests use (two tabs race each other, fill a map together, or play Border Hop through it) |
 | `vendor/firebase.js` | The parts of Firebase that `race-online.js` uses, made by `tools/build-firebase.mjs`. Don't edit by hand |

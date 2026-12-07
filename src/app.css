@@ -719,3 +719,24 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .findq .hoptools button{font-size:.9rem;padding:4px 14px}
 .hoplist td:first-child{white-space:normal}
 .passbtn.hopbtn{margin-top:12px}
+/* the boat hops: a dashed line across the sea, with a 🚢 halfway */
+.map .hopsea{stroke:var(--mate);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.map .hopboat{text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.coopkey .hopseakey{font-weight:400;font-size:1rem;border-bottom:2px dashed var(--mate);line-height:1.1}
+/* Border Hop's landmark trips and stops: the landmark drawings, the stop to tick off, and the striped mountains or desert */
+.findq .hoproute img.lmpic.hoplm,.findq .hopstop img.lmpic.hoplm{display:inline-block;width:auto;height:34px;margin:0 6px 0 0;vertical-align:middle}
+.findq .hopstop{display:block;margin-top:4px;font-size:1rem;color:var(--muted)}
+.findq .hopstop.ok{color:var(--ok)}
+.findq .hoptools button + button{margin-left:8px}
+.map .hopfeature{pointer-events:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
+.map .hopfeature.mtn{fill:color-mix(in srgb,#8a6a4a 35%,transparent);stroke:#8a6a4a}
+.map .hopfeature.desert{fill:color-mix(in srgb,#d9a441 40%,transparent);stroke:#b9852a}
+.map .st.hopvia,.map .st.hopvia:hover{fill:color-mix(in srgb,var(--goal) 30%,var(--land))}
+.hopmix{display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px;font-size:.95rem;cursor:pointer}
+.hopmix input{margin-top:4px;width:20px;height:20px;flex:none}
+/* World Trip: the signs on gateway countries, and the buttons to cross */
+.map .hopgate{text-anchor:middle;dominant-baseline:central;font-family:var(--body);font-weight:800;fill:var(--ink);stroke:var(--sheet);stroke-width:3;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.findq .hopgates{display:block;margin-top:8px;font-size:.95rem}
+.findq .hopgatebtn{margin:4px 6px 0 0;font-size:.95rem;padding:4px 12px}
+.findq .hopgatebtn small{color:var(--muted);font-weight:600;margin-left:4px}
+.passbtn.hopworld{margin-top:12px}

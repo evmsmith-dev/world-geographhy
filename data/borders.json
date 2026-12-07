@@ -55,7 +55,15 @@
    ["Denmark", "Norway"],
    ["Finland", "Estonia"],
    ["Greece", "Italy"]
-  ]
+  ],
+  "features": {
+   "Alps": ["Austria", "France", "Germany", "Italy", "Liechtenstein", "Slovenia", "Switzerland"],
+   "Pyrenees": ["Andorra", "France", "Spain"],
+   "Ural Mountains": ["Russia"],
+   "Caucasus Mountains": ["Russia"],
+   "Scandinavian Mountains": ["Norway", "Sweden"],
+   "Carpathian Mountains": ["Czechia", "Poland", "Romania", "Slovakia", "Ukraine"]
+  }
  },
  "africa": {
   "land": {
@@ -117,7 +125,15 @@
    ["Mauritius", "Madagascar"],
    ["Cape Verde", "Senegal"],
    ["São Tomé and Príncipe", "Gabon"]
-  ]
+  ],
+  "features": {
+   "Sahara": ["Algeria", "Chad", "Egypt", "Libya", "Mali", "Mauritania", "Niger", "Sudan"],
+   "Kalahari Desert": ["Angola", "Botswana", "Namibia", "South Africa"],
+   "Namib Desert": ["Angola", "Namibia"],
+   "Ethiopian Highlands": ["Eritrea", "Ethiopia"],
+   "Atlas Mountains": ["Algeria", "Morocco", "Tunisia"],
+   "Drakensberg": ["Eswatini", "Lesotho", "South Africa"]
+  }
  },
  "asia": {
   "land": {
@@ -164,7 +180,6 @@
   },
   "sea": [
    ["Japan", "South Korea"],
-   ["Japan", "China"],
    ["Taiwan", "China"],
    ["Taiwan", "Philippines"],
    ["Philippines", "Malaysia"],
@@ -178,7 +193,17 @@
    ["Bahrain", "Qatar"],
    ["Cyprus", "Turkey"],
    ["Cyprus", "Lebanon"]
-  ]
+  ],
+  "features": {
+   "Arabian Desert": ["Oman", "Saudi Arabia", "United Arab Emirates", "Yemen"],
+   "Gobi Desert": ["China", "Mongolia"],
+   "Taklamakan Desert": ["China"],
+   "Thar Desert": ["India", "Pakistan"],
+   "Himalayas": ["Bhutan", "China", "India", "Nepal"],
+   "Hindu Kush": ["Afghanistan", "Pakistan", "Tajikistan"],
+   "Tian Shan": ["China", "Kazakhstan", "Kyrgyzstan"],
+   "Zagros Mountains": ["Iran"]
+  }
  },
  "namerica": {
   "land": {
@@ -212,7 +237,16 @@
    ["Saint Vincent and the Grenadines", "Barbados"],
    ["Saint Vincent and the Grenadines", "Grenada"],
    ["Grenada", "Trinidad and Tobago"]
-  ]
+  ],
+  "features": {
+   "Sonoran Desert": ["Mexico", "United States"],
+   "Chihuahuan Desert": ["Mexico", "United States"],
+   "Mojave Desert": ["United States"],
+   "Rocky Mountains": ["Canada", "United States"],
+   "Appalachian Mountains": ["Canada", "United States"],
+   "Sierra Madre": ["Mexico"],
+   "Sierra Nevada": ["United States"]
+  }
  },
  "samerica": {
   "land": {
@@ -229,6 +263,32 @@
    "Uruguay": ["Argentina", "Brazil"],
    "Venezuela": ["Brazil", "Colombia", "Guyana"]
   },
-  "sea": []
- }
+  "sea": [],
+  "features": {
+   "Patagonia": ["Argentina", "Chile"],
+   "Brazilian Highlands": ["Brazil", "Paraguay"],
+   "Guiana Highlands": ["Brazil", "Guyana", "Venezuela"],
+   "Andes": ["Argentina", "Bolivia", "Chile", "Colombia", "Ecuador", "Peru", "Venezuela"],
+   "Atacama Desert": ["Chile"]
+  }
+ },
+ "gateways": [
+  ["Russia", "Kazakhstan", "land"],
+  ["Russia", "China", "land"],
+  ["Russia", "Mongolia", "land"],
+  ["Russia", "Georgia", "land"],
+  ["Russia", "Azerbaijan", "land"],
+  ["Russia", "North Korea", "land"],
+  ["Turkey", "Greece", "land"],
+  ["Turkey", "Bulgaria", "land"],
+  ["Cyprus", "Greece", "sea"],
+  ["Egypt", "Israel", "land"],
+  ["Egypt", "Saudi Arabia", "sea"],
+  ["Djibouti", "Yemen", "sea"],
+  ["Spain", "Morocco", "sea"],
+  ["Italy", "Tunisia", "sea"],
+  ["Panama", "Colombia", "land"],
+  ["Trinidad and Tobago", "Venezuela", "sea"],
+  ["Russia", "United States", "sea"]
+ ]
 }

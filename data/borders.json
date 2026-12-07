@@ -271,5 +271,24 @@
    "Andes": ["Argentina", "Bolivia", "Chile", "Colombia", "Ecuador", "Peru", "Venezuela"],
    "Atacama Desert": ["Chile"]
   }
- }
+ },
+ "gateways": [
+  ["Russia", "Kazakhstan", "land"],
+  ["Russia", "China", "land"],
+  ["Russia", "Mongolia", "land"],
+  ["Russia", "Georgia", "land"],
+  ["Russia", "Azerbaijan", "land"],
+  ["Russia", "North Korea", "land"],
+  ["Turkey", "Greece", "land"],
+  ["Turkey", "Bulgaria", "land"],
+  ["Cyprus", "Greece", "sea"],
+  ["Egypt", "Israel", "land"],
+  ["Egypt", "Saudi Arabia", "sea"],
+  ["Djibouti", "Yemen", "sea"],
+  ["Spain", "Morocco", "sea"],
+  ["Italy", "Tunisia", "sea"],
+  ["Panama", "Colombia", "land"],
+  ["Trinidad and Tobago", "Venezuela", "sea"],
+  ["Russia", "United States", "sea"]
+ ]
 }

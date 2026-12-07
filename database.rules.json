@@ -208,7 +208,7 @@
         ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{6}$/) && ((!data.exists() && newData.child('seats/a').val() === auth.uid && newData.child('status').val() === 'waiting') || (data.exists() && (data.child('seats/a').val() === auth.uid || data.child('seats/b').val() === auth.uid) && (newData.exists() || data.child('status').val() !== 'playing')) || (data.exists() && newData.exists() && data.child('status').val() === 'waiting' && !data.child('seats/b').exists() && newData.child('seats/b').val() === auth.uid && data.child('expires').val() > now) || (data.exists() && !newData.exists() && data.child('expires').val() < now))",
         ".validate": "newData.hasChildren(['v', 'created', 'expires', 'topic', 'trips', 'seats', 'avatars', 'status'])",
         "v": {
-          ".validate": "(newData.val() === 1 || newData.val() === 2) && (!data.exists() || newData.val() === data.val())"
+          ".validate": "(newData.val() === 1 || newData.val() === 2 || newData.val() === 3) && (!data.exists() || newData.val() === data.val())"
         },
         "created": {
           ".validate": "newData.isNumber() && (newData.val() === data.val() || (!data.exists() && newData.val() >= now - 60000 && newData.val() <= now + 60000))"
@@ -217,7 +217,7 @@
           ".validate": "newData.isNumber() && (newData.val() === data.val() || (!data.exists() && newData.val() <= now + 1860000) || (data.exists() && data.parent().child('status').val() === 'joined' && newData.parent().child('status').val() === 'playing' && newData.val() <= now + 86460000))"
         },
         "topic": {
-          ".validate": "newData.isString() && newData.val().matches(/^(eu|af|as|na|sa)-countries$/) && (!data.exists() || newData.val() === data.val())"
+          ".validate": "newData.isString() && newData.val().matches(/^((eu|af|as|na|sa)-countries|world-trip)$/) && (!data.exists() || newData.val() === data.val())"
         },
         "mix": {
           ".validate": "newData.isBoolean() && (newData.val() === data.val() || !root.child('hops/' + $code).exists())"
@@ -321,7 +321,7 @@
                 }
               },
               "ms": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 90000 && newData.val() % 1 === 0 && (newData.val() >= 250 || newData.parent().child('done').val() === false) && (!data.exists() || newData.val() === data.val())"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150000 && newData.val() % 1 === 0 && (newData.val() >= 250 || newData.parent().child('done').val() === false) && (!data.exists() || newData.val() === data.val())"
               },
               "t": {
                 ".validate": "newData.isNumber() && (newData.val() === data.val() || (!data.exists() && newData.val() >= now - 10000 && newData.val() <= now + 10000 && newData.val() >= newData.parent().parent().child('at').val()))"

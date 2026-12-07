@@ -314,3 +314,56 @@ test('mixed trips are picked fairly: the fewest hops through the stop, landmarks
   expect(got.visit).toEqual([true, true, 2]);
   expect(got.plain).toBe(3);
 });
+
+test('World Trip: from one continent to another through a gateway, with the map changing on the way', async ({page}) => {
+  // Portugal → Morocco: Spain, then a boat across the Strait of Gibraltar to Africa. Then France → the Pyramids of Giza.
+  const trips = [{s: 'Portugal', g: 'Morocco', best: 2}, {s: 'Greece', g: 'Egypt', best: 4, gl: 'Pyramids of Giza'}];
+  await setup(page); await quick(page, {}, trips);
+  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click(`.panel [data-hop-topic="world-trip"]`);
+  await expect(page.locator('#raceBox')).toContainText('World Trip');
+  await expect(page.locator('#raceBox')).toContainText('across the continents');
+  const code = (await page.locator('#raceBox .racecode').textContent()).trim();
+  const {p: guest, errors} = await secondTab(page); await quick(guest, {}, trips);
+  await joinWith(guest, code);
+  await startGame(page, guest);
+
+  // trip 1 starts on the Europe map, with signs on the gateway countries
+  await expect(page.locator('#chipText')).toContainText('World Trip · Europe');
+  await expect(page.locator('#hopGates text').filter({hasText: 'Africa'}).first()).toBeAttached();
+  await tapPlace(page, 'Spain');
+  await expect(page.locator('[data-hop-gate="Morocco"]')).toBeVisible();
+  await page.click('[data-hop-gate="Morocco"]');
+  await expect(page.locator('#feedback')).toContainText('🚢 Crossing to Africa!');
+  await expect(page.locator('#feedback')).toContainText('You made it to Morocco in 2 hops! ⭐⭐⭐');
+  await expect(page.locator('#chipText')).toContainText('World Trip · Africa');
+  // Undo from the other side goes back to Europe's map (the guest hops into Africa, then back)
+  await tapPlace(guest, 'Spain'); await guest.click('[data-hop-gate="Morocco"]');
+  await expect(guest.locator('#chipText')).toContainText('World Trip · Africa');
+  for(const p of [page, guest]) await expect(p.locator('#feedback')).toContainText('A shortest way', {timeout: 15_000});
+
+  // trip 2: a landmark on another continent; across the land gateway from Turkey to Egypt… via Israel
+  for(const p of [page, guest]) await expect(p.locator('#findQ')).toContainText('Greece → Pyramids of Giza', {timeout: 15_000});
+  await expect(page.locator('#chipText')).toContainText('World Trip · Europe');
+  await page.click('[data-hop-gate="Turkey"]');
+  await expect(page.locator('#chipText')).toContainText('World Trip · Asia');
+  await page.click('[data-hop="undo"]');
+  await expect(page.locator('#chipText')).toContainText('World Trip · Europe');
+  await page.click('[data-hop-gate="Cyprus"]');
+  await expect(page.locator('#feedback')).toContainText('Crossing to Asia!');
+  await tapPlace(page, 'Lebanon'); await tapPlace(page, 'Israel');
+  await page.click('[data-hop-gate="Egypt"]');
+  await expect(page.locator('#feedback')).toContainText('where the Pyramids of Giza is');
+  await expect(page.locator('#chipText')).toContainText('World Trip · Africa');
+  expect(errors, 'errors on the second tab').toEqual([]);
+});
+
+test('World Trip picks 3 trips between continents, a country, a landmark and a country, a few hops long', async ({page}) => {
+  await openGame(page);
+  const got = await page.evaluate(async () => {
+    const ts = await hopPickTrips(HOP_WORLD), {g, where} = hopWorldGraph();
+    return ts.map(t => ({kind: hopKind(t), apart: where[t.s] !== where[t.g], ok: hopShortest(g, t.s, t.g).length - 1 === t.best, best: t.best}));
+  });
+  expect(got.map(t => t.kind)).toEqual(['plain', 'landmark', 'plain']);
+  for(const t of got){ expect(t.apart).toBe(true); expect(t.ok).toBe(true); expect(t.best).toBeGreaterThanOrEqual(4); expect(t.best).toBeLessThanOrEqual(10); }
+});

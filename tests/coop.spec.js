@@ -19,15 +19,16 @@ async function secondTab(page){
   return {p, errors};
 }
 async function startHosting(page, topic = 'eu-countries'){
+  await page.click('#friendBtn');
   await page.click('#coopBtn');
   await page.click(`.panel [data-coop-topic="${topic}"]`);
   await expect(page.locator('#raceBox .racecode')).toBeVisible();
   return (await page.locator('#raceBox .racecode').textContent()).trim();
 }
 async function joinWith(p, typed){
-  await p.click('#coopBtn');
-  await p.fill('#coopCodeIn', typed);
-  await p.click('#coopJoinForm button[type=submit]');
+  await p.click('#friendBtn');
+  await p.fill('#friendCodeIn', typed);
+  await p.click('#friendJoinForm button[type=submit]');
 }
 const setup = async page => {
   await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'local'; });
@@ -46,7 +47,7 @@ async function startGame(page, guest){
 test('Fill a map together only shows up once online play is set up', async ({page}) => {
   await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'off'; });
   await newPlayer(page);
-  await expect(page.locator('#coopBtn')).toHaveCount(0);
+  await expect(page.locator('#friendBtn')).toHaveCount(0);
   await openTopic(page, 'Europe', 'eu-countries');
   await expect(page.locator('.coopmode')).toHaveCount(0);
 });
@@ -217,4 +218,22 @@ test('clean-up: each device deletes the games it was in once they are past their
   expect(got[1]).toBeNull();
   expect(got[2]).toBe(true);
   expect(got[3]).toEqual([expect.any(String), 'NEW234']);
+});
+
+test('Play with a friend: one card on the home screen, one code box for both games, then Race or Team up', async ({page}) => {
+  await setup(page);
+  await expect(page.locator('#homeGroups #friendBtn')).toBeVisible();
+  await expect(page.locator('#homeGroups #raceBtn, #homeGroups #coopBtn')).toHaveCount(0);
+  await page.click('#friendBtn');
+  await page.fill('#friendCodeIn', 'AB');
+  await page.click('#friendJoinForm button[type=submit]');
+  await expect(page.locator('#friendMsg')).toContainText('A game code has 6 letters and numbers');
+  // Team up opens the maps over the panel, and closing them goes back to the choice
+  await page.click('#coopBtn');
+  await expect(page.locator('.panel [data-coop-topic="eu-countries"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.panel [data-coop-topic]')).toHaveCount(0);
+  await expect(page.locator('#friendCodeIn')).toBeVisible();
+  await page.click('#raceBtn');
+  await expect(page.locator('.panel [data-race-topic="eu-countries"]')).toBeVisible();
 });

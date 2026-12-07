@@ -153,7 +153,7 @@ async function racePick(tid, avoid = []){
 
 /* ---- where races are kept: Firebase, or (for the automatic tests) this browser ---- */
 // window.WGQ_RACE_BACKEND = 'local' keeps races in a shared worker (src/race-local.js) that every tab of the game talks to,
-// so two tabs in one browser race each other like two phones would. Each tab is its own player (its id is in sessionStorage).
+// so two tabs in one browser race each other (or fill a map together) like two phones would. Each tab is its own player (its id is in sessionStorage).
 function raceLocalBackend(){
   const port = new SharedWorker('src/race-local.js').port, waiting = {}, subs = {};
   const copy = x => x == null ? null : JSON.parse(JSON.stringify(x));
@@ -176,20 +176,21 @@ function raceLocalBackend(){
     }
     return false;
   }
-  return {
-    kind: 'local', uid, serverNow: () => Date.now(),
-    async create(make){ for(;;){ const code = raceCode(); if((await ask({op: 'cas', code, ver: 0, rec: make(code)})).ok) return code; } },
-    async read(code){ return copy((await ask({op: 'read', code})).rec); },
-    transact,
-    async remove(code){ return transact(code, () => undefined); },
-    watch(code, cb){ (subs[code] = subs[code] || []).push(cb); ask({op: 'read', code}).then(cur => cb(copy(cur.rec))); return () => { subs[code] = subs[code].filter(f => f !== cb); }; },
+  // races under their code, co-op games (src/21-coop.js) under coops/ and their code, like in Firebase
+  const store = root => ({
+    async create(make){ for(;;){ const code = raceCode(); if((await ask({op: 'cas', code: root + code, ver: 0, rec: make(code)})).ok) return code; } },
+    async read(code){ return copy((await ask({op: 'read', code: root + code})).rec); },
+    transact: (code, change) => transact(root + code, change),
+    async remove(code){ return transact(root + code, () => undefined); },
+    watch(code, cb){ const key = root + code; (subs[key] = subs[key] || []).push(cb); ask({op: 'read', code: key}).then(cur => cb(copy(cur.rec))); return () => { subs[key] = subs[key].filter(f => f !== cb); }; },
     setPresence(code, seat){
-      const mark = on => port.postMessage({op: 'presence', code, seat, on}), off = () => mark(false);
+      const mark = on => port.postMessage({op: 'presence', code: root + code, seat, on}), off = () => mark(false);
       mark(true); addEventListener('pagehide', off);
       return () => { removeEventListener('pagehide', off); off(); };
     },
     async sweep(){},
-  };
+  });
+  return {kind: 'local', uid, serverNow: () => Date.now(), ...store(''), coop: store('coops/')};
 }
 const raceOnline = () => window.WGQ_RACE_BACKEND === 'local' || (!!RACE_FIREBASE && window.WGQ_RACE_BACKEND !== 'off'); // 'off': as if not set up (for the tests)
 let raceBackendP = null;
@@ -214,7 +215,7 @@ const raceMyAvatar = () => ((player && player.avatar) || 0) % AVATARS.length;
   try{ history.replaceState(history.state, '', location.pathname + rest + location.hash); }catch(e){}
 })();
 function raceFromLink(){
-  if(!player || RACE || !raceOnline()) return;
+  if(!player || RACE || COOP || !raceOnline()) return;
   let code = null; try{ code = sessionStorage.getItem('wgq-race-link'); sessionStorage.removeItem('wgq-race-link'); }catch(e){}
   if(code){ raceJoin(code); return; }
   // back after the game was closed in the middle of a race: offer to go back to it
@@ -292,7 +293,20 @@ async function raceOpen(code, seat){
   R0.unwatch = b.watch(code, rec => { if(RACE === R0) raceUpdate(rec); });
   R0.stopPresence = b.setPresence(code, seat);
   R0.timer = setInterval(() => { if(RACE === R0) raceTick(); }, 100);
-  b.sweep();
+  b.sweep(); raceTidy(b, 'races', code);
+}
+// Clean-up: the device remembers each race (and co-op game) it was in, and deletes it once it's past its time, the next
+// time it plays online. (The rules let anyone delete a game that's past its time.) sweep() also looks for any old ones,
+// but Firebase may refuse that search, so this doesn't rely on it.
+function raceTidy(b, root, code){
+  let list = []; try{ list = JSON.parse(LS.get('online-games') || '[]'); }catch(e){}
+  if(!Array.isArray(list)) list = [];
+  const now = b.serverNow();
+  const old = list.filter(x => Array.isArray(x) && x[2] < now - 60000), keep = list.filter(x => Array.isArray(x) && !old.includes(x) && !(x[0] === root && x[1] === code));
+  // a game can be deleted from a day after it starts, and it starts at most 30 minutes after it's made
+  keep.push([root, code, Math.round(now + raceTime('lobby') + raceTime('life'))]);
+  LS.set('online-games', JSON.stringify(keep.slice(-60)));
+  old.forEach(([r, c]) => { const s = r === 'coops' ? b.coop : r === 'races' ? b : null; if(s && raceCleanCode(c)) s.remove(c); });
 }
 // stop watching this race (when leaving it, or moving on to a rematch); the screen stays
 function raceStop(keep){

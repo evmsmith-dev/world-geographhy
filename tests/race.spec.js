@@ -21,15 +21,16 @@ async function secondTab(page){
   return {p, errors};
 }
 async function startHosting(page, topic = 'eu-countries'){
+  await page.click('#friendBtn');
   await page.click('#raceBtn');
   await page.click(`.panel [data-race-topic="${topic}"]`);
   await expect(page.locator('#raceBox .racecode')).toBeVisible();
   return (await page.locator('#raceBox .racecode').textContent()).trim();
 }
 async function joinWith(p, typed){
-  await p.click('#raceBtn');
-  await p.fill('#raceCodeIn', typed);
-  await p.click('#raceJoinForm button[type=submit]');
+  await p.click('#friendBtn');
+  await p.fill('#friendCodeIn', typed);
+  await p.click('#friendJoinForm button[type=submit]');
 }
 // (the stand-in needs shared workers: every browser the game is tested on has them, and a test says so if one doesn't)
 const setup = async page => {
@@ -42,7 +43,7 @@ test('Race a friend only shows up once online play is set up', async ({page}) =>
   await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'off'; }); // as if RACE_FIREBASE were null
   await newPlayer(page);
   await expect(page.locator('#homeGroups .mysterybtn')).toBeVisible();
-  await expect(page.locator('#raceBtn')).toHaveCount(0);
+  await expect(page.locator('#friendBtn')).toHaveCount(0);
   await openTopic(page, 'Europe', 'eu-countries');
   await expect(page.locator('.racemode')).toHaveCount(0);
 });
@@ -133,7 +134,7 @@ test('a race that never starts can always be canceled: before anyone joins, by e
   await expect(page.locator('#scrHome')).toBeVisible();
   await expect(page.locator('.toast')).toContainText('Race canceled.');
   await joinWith(guest, code);
-  await expect(guest.locator('#raceBox')).toContainText("There's no race with the code");
+  await expect(guest.locator('#raceBox')).toContainText("There's no game with the code");
   await guest.click('[data-race="home"]');
 
   // the guest cancels after joining: the host is told
@@ -168,7 +169,7 @@ test('a race that never starts can always be canceled: before anyone joins, by e
 
   // a code that was never made
   await joinWith(guest, 'Q2W3E4');
-  await expect(guest.locator('#raceBox')).toContainText("There's no race with the code");
+  await expect(guest.locator('#raceBox')).toContainText("There's no game with the code");
   expect(errors, 'errors on the second tab').toEqual([]);
 });
 

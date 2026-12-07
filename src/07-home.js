@@ -50,7 +50,7 @@ async function renderHome(){
   // a brand-new player starts with Up next ("Start here"), not a Daily 10 about things they haven't met yet
   const isNew = !regions.some(x => x.learned) && !games.length && !(player.daily || {}).last;
   const upnext = (await upNextCard()).replace('<h2>Up next</h2>', isNew ? '<h2>Start here</h2>' : '<h2>Up next</h2>');
-  $('homeGroups').innerHTML = (isNew ? upnext + dailyCard() : dailyCard() + upnext) + mysteryCard() + raceCard() + coopCard() +
+  $('homeGroups').innerHTML = (isNew ? upnext + dailyCard() : dailyCard() + upnext) + mysteryCard() + friendCard() +
     (games.length ? `<section class="group"><h2>Keep going</h2><div class="resumes">${games.map(g => { const t = TOPIC[g.topic]; return `
       <button class="resumebtn" data-topic="${g.topic}" data-mode="${g.mode}"${g.part ? ` data-part="${esc(g.part)}"` : ''}><span class="rt">${esc(t.name)}${g.part ? ` · ${esc(g.part)}` : ''}</span><span class="rm">${MODES[g.mode]} · ${Object.keys(g.answers).length} of ${g.part && t.parts ? t.parts[g.part].length : t.count} done${g.round>1 ? ` · round ${g.round}` : ''}</span><span class="go" aria-hidden="true">▶</span></button>`; }).join('')}</div></section>` : '') +
     `<section class="group"><h2>Pick a place</h2><div class="regions">${regions.map(({r, learned, total}) => `

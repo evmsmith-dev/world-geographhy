@@ -256,7 +256,7 @@ function coopLobby(){
       <p class="muted racewait">Waiting for ${C.invite} to join…</p>
       <p class="racehow">Not there anymore? Send them this code: <b class="racecodesmall">${esc(C.code)}</b></p>`;
   } else if(r.status === 'waiting'){
-    html += `<p>Send your friend this code. They tap <b>${COOP_TITLE}</b> on the home screen and type it in.</p>
+    html += `<p>Send your friend this code. They tap <b>👫 Play with a friend</b> on the home screen and type it in.</p>
       <p class="racecode" aria-label="Game code ${[...C.code].join(' ')}">${esc(C.code)}</p>
       <div class="rowbtns center"><button data-coop="share">📤 Send the link</button></div>
       <p class="muted racewait">Waiting for your friend to join…</p>`;
@@ -511,34 +511,57 @@ $('findQ').addEventListener('click', e => {
   else if(a.dataset.coop === 'score'){ raceRestoreBar(); coopEndView(); }
 });
 
-/* ---- ways in: a card on the home screen, a button on each map's screen, and join links ---- */
-function coopCard(){
-  return raceOnline() ? `<button class="passbtn racebtn coopbtn" id="coopBtn"><span class="pi" aria-hidden="true">🤝</span>
-    <span class="pt">Fill a map together</span><span class="pd">Team up with a friend on another phone, tablet or computer to find every place on a map before the time runs out.</span></button>` : '';
-}
+/* ---- ways in: Team up in Play with a friend on the home screen, a button on each map's screen, and join links ---- */
 const coopModeButton = t => raceOnline() && COOP_TOPIC_RE.test(t.id) ? `<button class="modebig coopmode" data-coop-topic="${t.id}"><span class="mn">${COOP_TITLE}</span><span class="md">Team up with a friend on another device to find all ${t.count} ${esc(t.flags ? 'flags' : t.nouns)} before the time runs out.</span></button>` : '';
 // every map to fill, by place, as buttons (data-coop-topic)
 function coopTopicButtons(){
   return REGIONS.map(r => ({r, ts: r.topics.filter(t => COOP_TOPIC_RE.test(t.id))})).filter(g => g.ts.length)
     .map(g => `<div class="racegroup"><span class="rgn">${esc(g.r.name)}</span><div class="chips pick">${g.ts.map(t => `<button data-coop-topic="${t.id}">${esc(t.tab)}</button>`).join('')}</div></div>`).join('');
 }
+// which map to fill, opened over Play with a friend: picking one closes both panels and makes the game
 function openCoopPanel(){
-  const panel = openPanel({title: 'Fill a map together', html: `
-    <p class="sect">Got a code from a friend?</p>
-    <form class="racejoin" id="coopJoinForm"><input id="coopCodeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABC234" aria-label="Game code"><button class="primary" type="submit">Join</button></form>
-    <p class="racemsg" id="coopMsg" aria-live="polite"></p>
-    <p class="sect">Or start a game</p>
+  const panel = openPanel({title: COOP_TITLE, html: `
     <p class="muted">Pick a map to fill in. You'll get a code to send your friend.</p>
     ${coopTopicButtons()}`});
-  panel.querySelector('#coopJoinForm').onsubmit = e => {
-    e.preventDefault();
-    const code = raceCleanCode(panel.querySelector('#coopCodeIn').value);
-    if(!code){ panel.querySelector('#coopMsg').textContent = 'A game code has 6 letters and numbers, like K7QF2M.'; return; }
-    popLayer(() => coopJoin(code));
-  };
-  panel.addEventListener('click', e => { const b = e.target.closest('[data-coop-topic]'); if(b) popLayer(() => coopCreate(b.dataset.coopTopic)); });
+  panel.addEventListener('click', e => { const b = e.target.closest('[data-coop-topic]'); if(b) popLayer(() => popLayer(() => coopCreate(b.dataset.coopTopic))); });
 }
-$('homeGroups').addEventListener('click', e => { if(e.target.closest('#coopBtn')) openCoopPanel(); });
+
+/* ---- Play with a friend: one card on the home screen for both online games ----
+   One code box joins either kind of game (races and co-op games have their own codes, so it looks in both),
+   then Race or Team up starts a new one. */
+function friendCard(){
+  return raceOnline() ? `<button class="passbtn racebtn" id="friendBtn"><span class="pi" aria-hidden="true">👫</span>
+    <span class="pt">Play with a friend</span><span class="pd">Race or team up with a friend on another phone, tablet or computer.</span></button>` : '';
+}
+function openFriendPanel(){
+  const panel = openPanel({title: 'Play with a friend', html: `
+    <p class="sect">Got a code from a friend?</p>
+    <form class="racejoin" id="friendJoinForm"><input id="friendCodeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABC234" aria-label="Game code"><button class="primary" type="submit">Join</button></form>
+    <p class="racemsg" id="friendMsg" aria-live="polite"></p>
+    <p class="sect">Or start a game</p>
+    <button class="passbtn racebtn" id="raceBtn"><span class="pi" aria-hidden="true">🏁</span><span class="pt">Race</span><span class="pd">Who can find it first?</span></button>
+    <button class="passbtn racebtn coopbtn" id="coopBtn"><span class="pi" aria-hidden="true">🤝</span><span class="pt">Team up</span><span class="pd">Fill in a whole map together before the time runs out.</span></button>`});
+  const form = panel.querySelector('#friendJoinForm'), msg = panel.querySelector('#friendMsg');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const code = raceCleanCode(panel.querySelector('#friendCodeIn').value);
+    if(!code){ msg.textContent = 'A game code has 6 letters and numbers, like K7QF2M.'; return; }
+    const go = form.querySelector('button'); go.disabled = true; msg.textContent = '';
+    try{
+      const b = await raceBackend(), [race, coop] = await Promise.all([b.read(code), b.coop.read(code)]), now = b.serverNow();
+      if(!panel.isConnected) return; // closed while looking
+      // a team-up game when only that code is there (or only it is still open); otherwise the race join, which also says when there's no game
+      const together = coop && (!race || (race.expires < now && coop.expires >= now));
+      popLayer(() => together ? coopJoin(code) : raceJoin(code));
+    }catch(err){
+      if(!panel.isConnected) return;
+      go.disabled = false; msg.textContent = "Couldn't connect. Check your internet connection, then try again.";
+    }
+  };
+  panel.querySelector('#raceBtn').onclick = openRacePanel;
+  panel.querySelector('#coopBtn').onclick = openCoopPanel;
+}
+$('homeGroups').addEventListener('click', e => { if(e.target.closest('#friendBtn')) openFriendPanel(); });
 $('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-coop-topic]'); if(b) coopCreate(b.dataset.coopTopic); });
 // ← in the middle of a game asks first
 {

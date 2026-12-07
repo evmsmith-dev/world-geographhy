@@ -275,7 +275,7 @@ async function raceJoin(code){
   try{
     const b = await raceBackend(), r = await b.read(code);
     if(RACE !== here) return;
-    if(!r || r.expires < b.serverNow()) return fail(`There's no race with the code <b>${esc(code)}</b>. Check the code, or ask your friend for a new one.`);
+    if(!r || r.expires < b.serverNow()) return fail(`There's no game with the code <b>${esc(code)}</b>. Check the code, or ask your friend for a new one.`);
     if(!TOPIC[r.topic] || r.v !== 1) return fail('This race is from a newer version of the game. Update the game (⚙ Settings), then try again.');
     const mine = raceSeat(r, b.uid);
     if(mine) return raceOpen(code, mine);
@@ -391,7 +391,7 @@ function raceLobby(){
       <p class="muted racewait">Waiting for ${R0.invite} to join…</p>
       <p class="racehow">Not there anymore? Send them this code: <b class="racecodesmall">${esc(R0.code)}</b></p>`;
   } else if(r.status === 'waiting'){
-    html += `<p>Send your friend this code. They tap <b>🏁 Race a friend</b> on the home screen and type it in.</p>
+    html += `<p>Send your friend this code. They tap <b>👫 Play with a friend</b> on the home screen and type it in.</p>
       <p class="racecode" aria-label="Race code ${[...R0.code].join(' ')}">${esc(R0.code)}</p>
       <div class="rowbtns center"><button data-race="share">📤 Send the link</button></div>
       <p class="muted racewait">Waiting for your friend to join…</p>`;
@@ -602,34 +602,20 @@ $('raceBox').addEventListener('click', e => {
   else if(what === 'practice'){ const tid = RACE.rec.topic, only = RACE.misses; popLayer(() => enterGame(tid, 'find', false, only)); }
 });
 
-/* ---- ways in: a card on the home screen, a button on each place's screen, and join links ---- */
-function raceCard(){
-  return raceOnline() ? `<button class="passbtn racebtn" id="raceBtn"><span class="pi" aria-hidden="true">🏁</span>
-    <span class="pt">Race a friend</span><span class="pd">Who can find it first? Race a friend on any other phone, tablet or computer.</span></button>` : '';
-}
+/* ---- ways in: Race in Play with a friend on the home screen (src/21-coop.js), a button on each place's screen, and join links ---- */
 const raceModeButton = t => raceOnline() && RACE_TOPIC_RE.test(t.id) ? `<button class="modebig racemode" data-race-topic="${t.id}"><span class="mn">🏁 Race a friend</span><span class="md">Who can find ${Math.min(raceTime('rounds'), t.count)} ${esc(t.flags ? 'flags' : t.nouns)} first? Race a friend on any other phone, tablet or computer.</span></button>` : '';
 // every topic to race on, by place, as buttons (data-race-topic)
 function raceTopicButtons(){
   return REGIONS.map(r => ({r, ts: r.topics.filter(t => RACE_TOPIC_RE.test(t.id))})).filter(g => g.ts.length)
     .map(g => `<div class="racegroup"><span class="rgn">${esc(g.r.name)}</span><div class="chips pick">${g.ts.map(t => `<button data-race-topic="${t.id}">${esc(t.tab)}</button>`).join('')}</div></div>`).join('');
 }
+// what to race on, opened over Play with a friend: picking one closes both panels and makes the race
 function openRacePanel(){
-  const panel = openPanel({title: 'Race a friend', html: `
-    <p class="sect">Got a code from a friend?</p>
-    <form class="racejoin" id="raceJoinForm"><input id="raceCodeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABC234" aria-label="Race code"><button class="primary" type="submit">Join</button></form>
-    <p class="racemsg" id="raceMsg" aria-live="polite"></p>
-    <p class="sect">Or start a race</p>
+  const panel = openPanel({title: '🏁 Race a friend', html: `
     <p class="muted">Pick what to race on. You'll get a code to send your friend.</p>
     ${raceTopicButtons()}`});
-  panel.querySelector('#raceJoinForm').onsubmit = e => {
-    e.preventDefault();
-    const code = raceCleanCode(panel.querySelector('#raceCodeIn').value);
-    if(!code){ panel.querySelector('#raceMsg').textContent = 'A race code has 6 letters and numbers, like K7QF2M.'; return; }
-    popLayer(() => raceJoin(code));
-  };
-  panel.addEventListener('click', e => { const b = e.target.closest('[data-race-topic]'); if(b) popLayer(() => raceCreate(b.dataset.raceTopic)); });
+  panel.addEventListener('click', e => { const b = e.target.closest('[data-race-topic]'); if(b) popLayer(() => popLayer(() => raceCreate(b.dataset.raceTopic))); });
 }
-$('homeGroups').addEventListener('click', e => { if(e.target.closest('#raceBtn')) openRacePanel(); });
 $('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-race-topic]'); if(b) raceCreate(b.dataset.raceTopic); });
 // ← in the middle of a race asks first: leaving ends it for both players
 {

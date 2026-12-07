@@ -26,6 +26,13 @@ jobs:
   tests:
     name: tests (${{ matrix.name }})
     runs-on: ubuntu-latest
+    # The iPad jobs run inside Playwright's own Docker image, which already has WebKit and everything it needs.
+    # (Installing those onto GitHub's machine meant downloading from Ubuntu's package server, which sometimes stalled
+    # for over twenty minutes.) The image's version must match @playwright/test in tests/package.json; a data check
+    # makes sure it does. The phone jobs leave the image empty, which means they run straight on GitHub's machine.
+    container:
+      image: ${{ matrix.browser == 'webkit' && 'mcr.microsoft.com/playwright:v1.65.1-noble' || '' }}
+      options: --ipc=host
     timeout-minutes: 30
     strategy:
       fail-fast: false # finish every job, so one failure doesn't hide another
@@ -78,15 +85,26 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - name: Keep the downloaded browsers between runs
+      # The Docker image runs as a different user from the one that owns the checked-out files, so git would refuse
+      # to read the history that the upgrade test needs; this tells it the folder is ours
+      - name: Let git read the history inside the iPad image
+        if: matrix.browser == 'webkit'
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # the tests' little web server is Python's; GitHub's machine has it, Playwright's image doesn't
+      - uses: actions/setup-python@v7
+        if: matrix.browser == 'webkit'
+        with:
+          python-version: '3.12'
+      # Chromium runs on the system libraries GitHub's machines already have (they come with Google Chrome).
+      - name: Keep the downloaded browser between runs
+        if: matrix.browser == 'chromium'
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ matrix.browser }}-${{ hashFiles('tests/package-lock.json') }}
-      # Chromium runs on the system libraries GitHub's machines already have (they come with Google Chrome).
-      # Only WebKit needs extra ones from Ubuntu's package server, which is sometimes very slow (once over four minutes).
-      - name: Install the browser (Chromium for the phone, WebKit, the engine in Safari, for the iPad)
-        run: npx playwright install ${{ matrix.browser == 'webkit' && '--with-deps' || '' }} ${{ matrix.browser }}
+      - name: Install the browser (Chromium, for the phone; the iPad's WebKit is already in its image)
+        if: matrix.browser == 'chromium'
+        run: npx playwright install chromium
       - name: Run the tests
         run: npx playwright test ${{ matrix.args }}
         env:

@@ -228,6 +228,13 @@ test('on GitHub, each group of tests is split into shards that together cover al
   }
 });
 
+test('the iPad jobs on GitHub use the Docker image made for the same Playwright version as the tests', () => {
+  const want = JSON.parse(read('tests/package.json')).devDependencies['@playwright/test'];
+  const got = read('.github/workflows/tests.yml').match(/mcr\.microsoft\.com\/playwright:v([\d.]+)-noble/);
+  expect(got, 'the workflow names a Playwright image').toBeTruthy();
+  expect(got[1], 'change the image in .github/workflows/tests.yml whenever @playwright/test changes in tests/package.json').toBe(want);
+});
+
 test('every country and US state has its real area and middle (for Mystery Country), from tools/add-areas.mjs', () => {
   const bad = [];
   for(const m of ['europe', 'africa', 'asia', 'oceania', 'namerica', 'samerica', 'us']){

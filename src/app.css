@@ -719,3 +719,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .findq .hoptools button{font-size:.9rem;padding:4px 14px}
 .hoplist td:first-child{white-space:normal}
 .passbtn.hopbtn{margin-top:12px}
+/* the boat hops: a dashed line across the sea, with a 🚢 halfway */
+.map .hopsea{stroke:var(--mate);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.map .hopboat{text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.coopkey .hopseakey{font-weight:400;font-size:1rem;border-bottom:2px dashed var(--mate);line-height:1.1}

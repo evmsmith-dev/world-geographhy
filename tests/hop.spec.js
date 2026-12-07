@@ -72,6 +72,12 @@ test('two players hop from country to country: only neighbors, boat hops, going 
   await expect(guest.locator('#raceBox')).toContainText('Your map has the helper glow.');
   await startGame(page, guest);
 
+  // the boat hops are drawn on the map, one dashed line with a 🚢 each, and named in the key
+  const boats = await page.evaluate(() => [...document.querySelectorAll('#hopBoats line')].map(l => l.dataset.route));
+  expect(boats).toContain('United Kingdom|France');
+  expect(boats).toHaveLength(await page.evaluate(() => BORDERS.europe.sea.length));
+  await expect(page.locator('#hopBoats text')).toHaveCount(boats.length);
+  await expect(page.locator('#legend')).toContainText('Boat hop');
   // trip 1: Portugal → France
   await expect(page.locator('#findQ')).toContainText('Portugal → France');
   await expect(page.locator('#selLabel')).toContainText('Can you do it in 2?');

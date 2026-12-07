@@ -345,13 +345,53 @@ async function hopShare(){
 function hopStartView(){
   const H = HOP, r = H.rec;
   H.view = 'play'; H.round = -1;
-  T = TOPIC[r.topic]; M = MAPDATA[T.map]; drawMap(); current = null;
+  T = TOPIC[r.topic]; M = MAPDATA[T.map]; drawMap(); hopDrawBoats(); current = null;
   $('raceBox').hidden = true; $('mapSheet').hidden = false; $('play').hidden = false;
   raceHideBar(); $('findQ').hidden = false; $('clock').hidden = false;
-  $('legend').innerHTML = `<span class="coopkey"><i></i>Your trail</span><span class="coopkey"><i class="hopgoalkey"></i>Where you're going</span>`;
+  $('legend').innerHTML = `<span class="coopkey"><i></i>Your trail</span><span class="coopkey"><i class="hopgoalkey"></i>Where you're going</span>${hopBoatLines(T.map).length ? '<span class="coopkey"><b class="hopseakey" aria-hidden="true">🚢</b>Boat hop</span>' : ''}`;
   $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(T.name)}</small>`;
   showWholeMap(true);
 }
+// The boat hops, drawn on the map as dashed lines across the sea with a 🚢, so players can see which countries a boat
+// joins. Each line runs between the two coasts' nearest points (worked out once for each map), on each country's big
+// pieces of land only (so Norway's boat to Iceland leaves from Norway, not from its far-off Arctic islands). A short
+// crossing (the English Channel) is drawn a little longer, into both countries, so it can be seen.
+const HOP_BOATS = {};
+const HOP_BOAT_MIN = 0.06; // the shortest line, as a share of the map's width
+function hopBigLand(n){
+  const it = ITEM[n]; if(it.dot) return [it.dot];
+  const rings = it.d.split(/(?=M)/).map(r => { const p = r.match(/-?\d+(\.\d+)?/g), out = []; if(p) for(let k = 0; k + 1 < p.length; k += 2) out.push([+p[k], +p[k + 1]]); return out; }).filter(r => r.length > 2);
+  const area = r => Math.abs(r.reduce((s, [x, y], k) => { const [u, v] = r[(k + 1) % r.length]; return s + x * v - u * y; }, 0)) / 2;
+  const big = Math.max(...rings.map(area));
+  return rings.filter(r => area(r) >= big * 0.25).flat();
+}
+function hopBoatLines(map){
+  if(HOP_BOATS[map]) return HOP_BOATS[map];
+  return HOP_BOATS[map] = ((BORDERS[map] && BORDERS[map].sea) || []).filter(([x, y]) => ITEM[x] && ITEM[y]).map(([x, y]) => {
+    let best = [Infinity];
+    const b = hopBigLand(y);
+    for(const p of hopBigLand(x)) for(const q of b){ const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if(d < best[0]) best = [d, p, q]; }
+    let [, p, q] = best; const len = Math.sqrt(best[0]), min = VW * HOP_BOAT_MIN;
+    if(len < min){ // stretch it the same amount at both ends
+      const ux = len ? (q[0] - p[0]) / len : 1, uy = len ? (q[1] - p[1]) / len : 0, e = (min - len) / 2;
+      p = [p[0] - ux * e, p[1] - uy * e]; q = [q[0] + ux * e, q[1] + uy * e];
+    }
+    return {x, y, p, q};
+  });
+}
+function hopDrawBoats(){
+  const old = svg.querySelector('#hopBoats'); if(old) old.remove();
+  const g = document.createElementNS(SVGNS, 'g'); g.id = 'hopBoats'; g.setAttribute('aria-hidden', 'true');
+  const size = VW * 0.02;
+  for(const {x, y, p, q} of hopBoatLines(T.map)){
+    const l = document.createElementNS(SVGNS, 'line'); l.setAttribute('class', 'hopsea'); l.dataset.route = x + '|' + y;
+    [['x1', p[0]], ['y1', p[1]], ['x2', q[0]], ['y2', q[1]]].forEach(([k, v]) => l.setAttribute(k, v)); g.appendChild(l);
+    const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('class', 'hopboat');
+    t.setAttribute('x', (p[0] + q[0]) / 2); t.setAttribute('y', (p[1] + q[1]) / 2); t.setAttribute('font-size', size); t.textContent = '🚢'; g.appendChild(t);
+  }
+  svg.appendChild(g);
+}
+const hopRaiseBoats = () => { const g = svg.querySelector('#hopBoats'); if(g) svg.appendChild(g); };
 function hopSet(id, html){ const d = HOP.drawn || (HOP.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = html; } } // only what changed, ten times a second
 const hopHere = () => HOP.path[HOP.path.length - 1];
 const hopNext = (from, to) => (HOP.graph[from] || {})[to]; // 'land', 'sea', or nothing
@@ -364,6 +404,7 @@ function hopPaint(){
   if(sig === H.paintSig) return; H.paintSig = sig;
   NAMES.forEach(n => setPlaceClass(n, cls(n)));
   if(!sinks(ITEM[here])){ svg.appendChild(els[here]); raiseDots(here); } // the outline of where I am shows over its neighbors
+  hopRaiseBoats();
 }
 function hopEnterRound(i){
   const H = HOP, r = H.rec, R = raceRoundList(r)[i], trip = r.trips[i];
@@ -479,6 +520,7 @@ function hopReveal(i){
   const mine = R[me], my = mine ? mine.path : H.path, best = hopShortest(H.graph, trip.s, trip.g);
   const on = new Set(my), way = new Set(best);
   NAMES.forEach(n => setPlaceClass(n, on.has(n) && (mine && mine.done) ? 'ok' : way.has(n) ? 'mate' : on.has(n) ? 'ok' : ''));
+  hopRaiseBoats();
   const line = (x, who) => x && x.done ? `${who}: ${hopHopsText(hopHops(x))} ${hopStarText(hopStars(trip, x))}` : `${who}: didn't get there`;
   const short = mine && mine.done && hopHops(mine) <= trip.best;
   const blue = short && best.every(n => on.has(n)) ? '' : ` (in blue)`;

@@ -91,17 +91,30 @@ function hopShortestVia(g, from, to, via){
 }
 // Does a trail visit the trip's must-go-through stop (if it has one)? The start and the goal don't count.
 const hopViaOk = (trip, path) => !trip.vc || path.slice(1).some(n => n !== trip.g && trip.vc.includes(n));
+// ...and keep out of the closed countries (if the trip has some)?
+const hopTrailOk = (trip, path) => hopViaOk(trip, path) && !(trip.nc && path.some(n => trip.nc.includes(n)));
+// a map's countries without the closed ones
+function hopWithout(g, closed){
+  if(!closed || !closed.length) return g;
+  const out = {}, shut = new Set(closed);
+  for(const x in g) if(!shut.has(x)){ out[x] = {}; for(const y in g[x]) if(!shut.has(y)) out[x][y] = g[x][y]; }
+  return out;
+}
+// one shortest way that keeps a trip's rules
+const hopShortestTrip = (g, trip) => hopShortestVia(hopWithout(g, trip.nc), trip.s, trip.g, trip.vc);
 // Kinds of trip. Plain: a start and a goal, both named. Landmark: from one landmark to another, so the player first works
 // out which countries they're in (sl, gl: the landmarks). Stop: a plain trip that must go through a mountain range, a
 // desert or a landmark on the way (via: its name; vk: 'feature' or 'landmark'; vc: the countries that count).
-const hopKind = trip => trip.sl || trip.gl ? 'landmark' : trip.via ? 'stop' : 'plain';
+// Closed: a plain trip where a desert or mountain range is closed, so its countries can't be hopped through and the
+// player goes around (no: its name; nc: the closed countries). The shortest way around is longer than the usual one.
+const hopKind = trip => trip.sl || trip.gl ? 'landmark' : trip.via ? 'stop' : trip.no ? 'closed' : 'plain';
 // The landmarks a trip can use: each in one country on the map (not tiny ones)
 async function hopLandmarks(map){
   try{ const l = await loadMap(map + '-landmarks'); return l.items.filter(i => i.country && i.country.length === 1).map(i => ({n: i.n, c: i.country[0]})); }catch(e){ return []; }
 }
 // The trips for a game: a start and a goal 3 to 6 hops apart (fewer on a small map), not tiny places (with tap circles),
 // no country twice as a start or a goal, and none from the last game if there are enough others.
-// Mixed: the trips take turns being plain, landmark and must-go-through ones (a kind the map can't make is a plain one).
+// Mixed: the trips take turns being plain, closed, landmark and must-go-through ones (a kind the map can't make is a plain one).
 async function hopPickTrips(tid, avoid = [], mix = false){
   if(window.WGQ_TEST && WGQ_TEST.hopTrips) return WGQ_TEST.hopTrips.map(x => ({...x}));
   if(tid === HOP_WORLD) return hopPickWorld(avoid);
@@ -115,7 +128,7 @@ async function hopPickTrips(tid, avoid = [], mix = false){
   let pool = shuffle(pairs.filter(p => p.best >= lo && p.best <= hi));
   const fresh = pool.filter(p => !avoid.includes(p.s) && !avoid.includes(p.g)); if(fresh.length >= hopTime('rounds') * 2) pool = fresh;
   const n = hopTime('rounds'), used = new Set(), out = [];
-  const free = (...xs) => xs.every(x => !used.has(x)), take = t => { out.push(t); used.add(t.s); used.add(t.g); if(t.sl){ used.add(t.sl); used.add(t.gl); } if(t.via) used.add(t.via); return true; };
+  const free = (...xs) => xs.every(x => !used.has(x)), take = t => { out.push(t); used.add(t.s); used.add(t.g); if(t.sl){ used.add(t.sl); used.add(t.gl); } if(t.via) used.add(t.via); if(t.no) used.add(t.no); return true; };
   const plain = () => { for(const p of pool) if(free(p.s, p.g)) return take(p); return false; };
   const lms = mix ? (await hopLandmarks(map)).filter(l => names.includes(l.c)) : [];
   const landmark = () => {
@@ -137,8 +150,23 @@ async function hopPickTrips(tid, avoid = [], mix = false){
     }
     return false;
   };
-  const order = mix ? ['plain', 'landmark', 'stop', 'landmark', 'stop'] : ['plain'];
-  for(let k = 0; out.length < n && k < n * 3; k++){ const kind = order[out.length % order.length]; if(!(kind === 'landmark' ? landmark() : kind === 'stop' ? stop() : false)) plain(); }
+  // a closed desert or mountain range that's in the way: going around takes 1 to 3 more hops (3 to 8 in all)
+  const shut = mix ? Object.entries((BORDERS[map] && BORDERS[map].features) || {}).map(([no, nc]) => ({no, nc: nc.filter(c => g[c])})).filter(x => x.nc.length) : [];
+  const closed = () => {
+    for(const x of shuffle(shut.slice())){
+      if(!free(x.no)) continue;
+      const g2 = hopWithout(g, x.nc), far = {};
+      for(const p of shuffle(pairs.slice())){
+        if(!free(p.s, p.g) || x.nc.includes(p.s) || x.nc.includes(p.g)) continue;
+        const best = (far[p.s] = far[p.s] || hopDistances(g2, p.s).dist)[p.g];
+        if(best > p.best && best - p.best <= 3 && best >= 3 && best <= 8) return take({s: p.s, g: p.g, best, no: x.no, nc: x.nc.slice()});
+      }
+    }
+    return false;
+  };
+  const order = mix ? ['plain', 'closed', 'landmark', 'stop', 'closed'] : ['plain'];
+  const make = {landmark, stop, closed, plain: () => false};
+  for(let k = 0; out.length < n && k < n * 3; k++){ if(!make[order[out.length % order.length]]()) plain(); }
   for(const p of pool){ if(out.length >= n) break; if(!out.includes(p)) out.push(p); } // a small map (South America)
   return out.slice(0, n);
 }
@@ -168,9 +196,10 @@ async function hopPickWorld(avoid = []){
 
 /* ---- the game's record, as saved online ----
   hops/{code}: {
-    v: 1, 2 or 3, created, expires, // ms; a game is deleted after expires (30 minutes before it starts, a day after).
-                                // 2: mixed trips, 3: a World Trip, which an older version of the game can't play (it asks to update)
-    topic, trips: [{s, g, best, sl, gl, via, vk, vc}], // each trip's start, goal and fewest hops, the same for both (hopKind)
+    v: 1 to 4, created, expires, // ms; a game is deleted after expires (30 minutes before it starts, a day after).
+                                // 2: mixed trips, 3: a World Trip, 4: mixed with closed trips, which an older version of
+                                // the game can't play (it asks to update)
+    topic, trips: [{s, g, best, sl, gl, via, vk, vc, no, nc}], // each trip's start, goal and fewest hops, the same for both (hopKind)
     mix,                        // true: the trips mix landmark and must-go-through ones in
     seats: {a, b},              // anonymous player ids; a made the game (the host), b joined
     avatars: {a, b},            // numbers into AVATARS: no names
@@ -187,7 +216,7 @@ async function hopPickWorld(avoid = []){
   Each change below returns the new record, or null when it isn't allowed. database.rules.json makes the same checks.
   Joining, getting ready, canceling, leaving and the next game work like a race's (raceWithJoin and the others in src/20-race.js). */
 function hopNewRecord({uid, avatar, topic, trips, now, mix = false}){
-  return {v: topic === HOP_WORLD ? 3 : mix ? 2 : 1, created: Math.round(now), expires: Math.round(now + hopTime('lobby')), topic, trips, mix: !!mix, seats: {a: uid}, avatars: {a: avatar}, glow: {a: false, b: false}, status: 'waiting'};
+  return {v: topic === HOP_WORLD ? 3 : trips.some(t => t.no) ? 4 : mix ? 2 : 1, created: Math.round(now), expires: Math.round(now + hopTime('lobby')), topic, trips, mix: !!mix, seats: {a: uid}, avatars: {a: avatar}, glow: {a: false, b: false}, status: 'waiting'};
 }
 function hopWithGlow(r, uid, seat, on){
   return raceSeat(r, uid) === 'a' && raceNotStarted(r) && (seat === 'a' || seat === 'b') && typeof on === 'boolean' ? {...r, glow: {...r.glow, [seat]: on}} : null;
@@ -202,12 +231,12 @@ function hopDeadline(r, i){
   const done = ['a', 'b'].map(s => R[s]).filter(x => x && x.done).map(x => x.t);
   return Math.min(R.at + hopRoundMs(r), done.length ? Math.min(...done) + hopTime(hopIsWorld(r) ? 'worldCatchup' : 'catchup') : Infinity);
 }
-// A player's trail for trip i: done when it gets to the goal (through the stop, if the trip has one). Saved once.
+// A player's trail for trip i: done when it gets to the goal (through the stop, and around what's closed). Saved once.
 function hopWithResult(r, uid, i, path, ms, now, hint = false){
   const s = raceSeat(r, uid), R = r && raceRoundList(r)[i], trip = r && r.trips && r.trips[i];
   if(!s || r.status !== 'playing' || !R || !trip || R.end || R[s] || now < R.at || now > hopDeadline(r, i) + hopTime('grace')) return null;
   if(!Array.isArray(path) || !path.length || path.length > hopTime('longest') || path[0] !== trip.s || path.some(n => typeof n !== 'string' || !n || n.length > 60)) return null;
-  const done = path.length > 1 && path[path.length - 1] === trip.g && hopViaOk(trip, path);
+  const done = path.length > 1 && path[path.length - 1] === trip.g && hopTrailOk(trip, path);
   const res = {done, path: path.slice(), ms: done ? Math.max(250, Math.min(hopRoundMs(r), Math.round(ms))) : 0, t: Math.round(Math.max(now, R.at))};
   if(hint) res.hint = true;
   return {...r, rounds: raceRoundsWith(r, i, {...R, [s]: res})};
@@ -230,7 +259,7 @@ const hopHops = res => res && res.path ? res.path.length - 1 : 0;
 // Stars for one trip: 3 for the fewest hops, 2 for one more, 1 for getting there at all, 0 for not getting there.
 // Asking where a landmark is: 2 at most.
 function hopStars(trip, res){
-  if(!res || !res.done || !hopViaOk(trip, res.path || [])) return 0;
+  if(!res || !res.done || !hopTrailOk(trip, res.path || [])) return 0;
   const h = hopHops(res), k = h <= trip.best ? 3 : h === trip.best + 1 ? 2 : 1;
   return res.hint ? Math.min(2, k) : k;
 }
@@ -312,7 +341,7 @@ async function hopJoin(code){
     const b = await raceBackend(), r = await b.hop.read(code);
     if(HOP !== here) return;
     if(!r || r.expires < b.serverNow()) return fail(`There's no game with the code <b>${esc(code)}</b>. Check the code, or ask your friend for a new one.`);
-    if(!hopTopic(r.topic) || ![1, 2, 3].includes(r.v)) return fail('This game is from a newer version of the game. Update the game (⚙ Settings), then try again.');
+    if(!hopTopic(r.topic) || ![1, 2, 3, 4].includes(r.v)) return fail('This game is from a newer version of the game. Update the game (⚙ Settings), then try again.');
     const mine = raceSeat(r, b.uid);
     if(mine) return hopOpen(code, mine);
     if(r.status !== 'waiting' || r.seats.b) return fail(r.status === 'canceled' ? 'That game was canceled. Ask your friend for a new code.' : 'That game already has two players. Ask your friend for a new code.');
@@ -368,9 +397,9 @@ async function hopPrepare(){
     } else {
       const m = await loadMap(t.map); await loadFlags(t.map);
       // the mountains and deserts to go through are drawn from the Land & Water map
-      if(r.trips.some(x => x.vk === 'feature')) await loadMap(t.map + '-geo');
+      if(r.trips.some(x => x.vk === 'feature' || x.no)) await loadMap(t.map + '-geo');
       if(r.trips.some(x => x.sl || x.gl || x.vk === 'landmark')) await loadMap(t.map + '-landmarks');
-      if(r.trips.some(x => !m.by[x.s] || !m.by[x.g] || (x.vk === 'feature' && !MAPDATA[t.map + '-geo'].by[x.via]))) throw new Error('update'); // a place this version of the game doesn't have
+      if(r.trips.some(x => !m.by[x.s] || !m.by[x.g] || (x.vk === 'feature' && !MAPDATA[t.map + '-geo'].by[x.via]) || (x.no && !MAPDATA[t.map + '-geo'].by[x.no]))) throw new Error('update'); // a place this version of the game doesn't have
       if(HOP !== H) return;
       H.graph = hopGraph(t.map); H.where = null;
     }
@@ -407,12 +436,12 @@ function hopRender(){
 /* ---- before the start: the code, who's here, the helper glow, and Cancel ---- */
 const hopHow = '<p class="racehow">Hop from one country to the other by tapping countries that touch. 🚢 Boat hops cross a short stretch of sea. Take the shortest way for ⭐⭐⭐, one extra hop for ⭐⭐, and any way there for ⭐. Most stars wins!</p>';
 const hopHowWorld = '<p class="racehow">🌍 World Trip: the map changes when you cross to another continent. Look for the 🌍 signs on the gateway countries, then tap a crossing button.</p>';
-const hopHowMix = '<p class="racehow">🏛️ Landmark trips: first tap the country the landmark is in. 🎒 Stops: go through the mountains, desert or landmark on the way.</p>';
+const hopHowMix = '<p class="racehow">🏛️ Landmark trips: first tap the country the landmark is in. 🎒 Stops: go through the mountains, desert or landmark on the way. 🚧 Closed: a desert or mountains is closed, so go around it.</p>';
 function hopLobby(){
   const H = HOP, r = H.rec, me = H.seat, them = raceOther(me), t = hopTopic(r.topic), av = hopAvOf;
   H.view = 'lobby';
   $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(t ? t.name : '')}</small>`;
-  let html = `${hopHead}<p class="racetopic"><b>${esc(t ? t.name.replace(/^Countries of /, '') : '')}</b> · ${r.trips.length} ${r.trips.length === 1 ? 'trip' : 'trips'}${r.mix ? ' · 🏛️ landmarks and ⛰️ stops mixed in' : ''}${hopIsWorld(r) ? ' across the continents' : ''}</p>`;
+  let html = `${hopHead}<p class="racetopic"><b>${esc(t ? t.name.replace(/^Countries of /, '') : '')}</b> · ${r.trips.length} ${r.trips.length === 1 ? 'trip' : 'trips'}${r.mix ? ' · 🏛️ landmarks, ⛰️ stops and 🚧 closed places mixed in' : ''}${hopIsWorld(r) ? ' across the continents' : ''}</p>`;
   const now = H.now();
   if(H.prepared === 'update') html += `<p>This game has places this version of the game doesn't know. Update the game (⚙ Settings), or ask your friend to update theirs.</p>`;
   else if(H.prepared === 'failed') html += `<p>The map couldn't load. Check your internet connection.</p><div class="rowbtns center"><button data-hop="retry">Try again</button></div>`;
@@ -468,7 +497,7 @@ function hopShowMap(map){
   const H = HOP;
   T = TOPIC[HOP_WORLD_MAPS[map] || HOP.rec.topic]; M = MAPDATA[map]; drawMap(); H.map = map; H.paintSig = ''; current = null;
   hopDrawBoats(); hopDrawGates();
-  $('legend').innerHTML = `<span class="coopkey"><i></i>Your trail</span><span class="coopkey"><i class="hopgoalkey"></i>Where you're going</span>${hopBoatLines(map).length ? '<span class="coopkey"><b class="hopseakey" aria-hidden="true">🚢</b>Boat hop</span>' : ''}${H.where ? '<span class="coopkey"><b aria-hidden="true">🌍</b>Way to another continent</span>' : ''}`;
+  $('legend').innerHTML = `<span class="coopkey"><i></i>Your trail</span><span class="coopkey"><i class="hopgoalkey"></i>Where you're going</span>${hopBoatLines(map).length ? '<span class="coopkey"><b class="hopseakey" aria-hidden="true">🚢</b>Boat hop</span>' : ''}${H.where ? '<span class="coopkey"><b aria-hidden="true">🌍</b>Way to another continent</span>' : ''}${H.rec.trips.some(t => t.nc) ? '<span class="coopkey"><i class="hopclosedkey"></i>Closed</span>' : ''}`;
   $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(hopIsWorld(H.rec) ? `World Trip · ${HOP_CONTINENT[map]}` : T.name)}</small>`;
 }
 // World Trip: the map follows the player: the continent of the country they're in (or the trip's start)
@@ -540,8 +569,8 @@ function hopPaint(){
   const H = HOP, trip = H.rec.trips[H.round]; if(!trip) return;
   hopSyncMap();
   const here = hopHere(), on = new Set(H.path), helped = hopHelped(), glow = here && H.rec.glow && H.rec.glow[H.seat] && !H.done ? H.graph[here] || {} : {};
-  const goal = !trip.gl || helped, stop = trip.vk === 'landmark' && helped ? new Set(trip.vc) : new Set();
-  const cls = n => n === trip.g && !on.has(n) && goal ? 'hopgoal' + (glow[n] ? ' hophint' : '') : n === here ? 'ok hophere' : on.has(n) ? 'ok'
+  const goal = !trip.gl || helped, stop = trip.vk === 'landmark' && helped ? new Set(trip.vc) : new Set(), shut = new Set(trip.nc || []);
+  const cls = n => shut.has(n) ? 'hopclosed' : n === trip.g && !on.has(n) && goal ? 'hopgoal' + (glow[n] ? ' hophint' : '') : n === here ? 'ok hophere' : on.has(n) ? 'ok'
     : !here && n === trip.s && helped ? 'hophint' : stop.has(n) ? 'hopvia' + (glow[n] ? ' hophint' : '') : glow[n] ? 'hophint' : '';
   const sig = NAMES.map(cls).join(',');
   if(sig === H.paintSig) return; H.paintSig = sig;
@@ -549,12 +578,12 @@ function hopPaint(){
   if(here && !sinks(ITEM[here])){ svg.appendChild(els[here]); raiseDots(here); } // the outline of where I am shows over its neighbors
   hopRaiseBoats();
 }
-// A mountain range or desert to go through is drawn over the countries, striped, for the whole trip
+// A mountain range or desert to go through (or a closed one) is drawn over the countries, striped, for the whole trip
 function hopDrawStop(trip){
   const old = svg.querySelector('#hopStop'); if(old) old.remove();
-  const geo = MAPDATA[HOP.map + '-geo'], it = trip.vk === 'feature' && geo && geo.by[trip.via]; if(!it) return;
+  const geo = MAPDATA[HOP.map + '-geo'], it = geo && (trip.vk === 'feature' ? geo.by[trip.via] : trip.no ? geo.by[trip.no] : null); if(!it) return;
   const p = document.createElementNS(SVGNS, 'path'); p.id = 'hopStop'; p.setAttribute('d', it.d); p.setAttribute('aria-hidden', 'true');
-  p.setAttribute('class', 'hopfeature ' + (it.kind === 'desert' ? 'desert' : 'mtn')); svg.appendChild(p);
+  p.setAttribute('class', 'hopfeature ' + (it.kind === 'desert' ? 'desert' : 'mtn') + (trip.no ? ' closed' : '')); svg.appendChild(p);
 }
 // "the Alps", "the Eiffel Tower", but "Stonehenge" and "Mount Fuji"
 function hopThe(trip, n){
@@ -579,9 +608,11 @@ function hopRouteHtml(trip, path){
     const ok = path && hopViaOk(trip, path);
     html += `<span class="hopstop${ok ? ' ok' : ''}">🎒 ${trip.vk === 'landmark' ? `${picImg(trip.via, 'hoplm', '')}Visit` : 'Cross'} ${esc(hopThe(trip, trip.via))} on the way ${ok ? '✅' : '☐'}</span>`;
   }
+  if(trip.no) html += `<span class="hopstop hopno">🚧 ${esc(hopCap(hopThe({vk: 'feature'}, trip.no)))} ${hopIsAre(trip.no)} closed! Go around ${hopIsAre(trip.no) === 'are' ? 'them' : 'it'}.</span>`;
   return html;
 }
 const hopCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const hopIsAre = n => /s$/.test(n) ? 'are' : 'is'; // "the Alps are", "the Sahara is"
 const hopHopsText = k => `${k} ${k === 1 ? 'hop' : 'hops'}`;
 function hopTick(){
   const H = HOP, r = H && H.rec; if(!r || !H.backend) return;
@@ -654,10 +685,16 @@ function hopTap(n){
   }
   const here = hopHere();
   if(n === here){ feedback(`You're in <b>${esc(n)}</b>. Tap a country that touches it.`); return; }
-  const k = H.path.indexOf(n), finish = n === trip.g && hopNext(here, n) && hopViaOk(trip, [...H.path, n]);
+  const k = H.path.indexOf(n), finish = n === trip.g && hopNext(here, n) && hopTrailOk(trip, [...H.path, n]);
   if(k >= 0 && !finish){ // a country already on the trail: go back to it (but the goal, once the stop is done, finishes the trip)
     H.path = H.path.slice(0, k + 1); sound('tap');
     feedback(`Back to <b>${esc(n)}</b>.`); hopTick(); return;
+  }
+  if(trip.nc && trip.nc.includes(n)){ // closed: no hopping in
+    sound('wrong'); flashWrong(n);
+    H.lockUntil = at + hopTime('lock'); $('mapSheet').classList.add('racelocked');
+    feedback(`🚧 ${esc(n)} is closed, because ${esc(hopThe({vk: 'feature'}, trip.no))} ${hopIsAre(trip.no)}. Find a way around!`, 'bad');
+    return;
   }
   const how = hopNext(here, n);
   if(!how){
@@ -670,7 +707,7 @@ function hopTap(n){
   H.path.push(n);
   const hops = H.path.length - 1, cross = how.startsWith('gate') && H.where && H.where[n] !== H.where[here];
   const boat = cross ? `${how === 'gate-sea' ? '🚢' : '🌍'} Crossing to ${HOP_CONTINENT[H.where[n]]}! ` : how === 'sea' || how === 'gate-sea' ? '🚢 Boat hop! ' : '';
-  if(n === trip.g && hopViaOk(trip, H.path)){
+  if(n === trip.g && hopTrailOk(trip, H.path)){
     H.done = true; sound('right');
     const stars = hopStars(trip, {done: true, path: H.path, hint: H.hint});
     feedback(`${boat}You made it to <b>${esc(n)}</b>${trip.gl ? `, where ${esc(hopThe({vk: 'landmark'}, trip.gl))} is,` : ''} in ${hopHopsText(hops)}! ${hopStarText(stars)}`, 'ok');
@@ -707,7 +744,7 @@ async function hopSend(i, path, ms){
 function hopReveal(i){
   const H = HOP, r = H.rec, me = H.seat, them = raceOther(me), R = raceRoundList(r)[i], trip = r.trips[i], av = hopAvOf;
   H.revealed = true; H.lockUntil = 0; $('mapSheet').classList.remove('racelocked');
-  const mine = R[me], my = mine ? mine.path : H.path, best = hopShortestVia(H.graph, trip.s, trip.g, trip.vc);
+  const mine = R[me], my = mine ? mine.path : H.path, best = hopShortestTrip(H.graph, trip);
   const on = new Set(my), way = new Set(best);
   NAMES.forEach(n => setPlaceClass(n, on.has(n) && (mine && mine.done) ? 'ok' : way.has(n) ? 'mate' : on.has(n) ? 'ok' : ''));
   hopRaiseBoats();
@@ -745,7 +782,7 @@ function hopEndView(){
   const nextName = theirNext && H.next && hopTopic(H.next.topic) ? hopTopic(H.next.topic).name.replace(/^Countries of /, '') : '';
   raceBox(`<h2>${esc(head)}</h2><p>${esc(sub)}</p>
     ${list.length ? `<p class="racenote">You found the shortest way ${shortest === 1 ? 'once' : `${shortest} times`}!${onTime ? ` Your time: ${raceSecs(time[me])}. ${av(them)}: ${raceSecs(time[them])}.` : ''}</p>` : ''}
-    ${list.length ? `<table class="racelist hoplist"><thead><tr><th scope="col">Trip</th><th scope="col">Shortest</th><th scope="col">${av(me)} You</th><th scope="col">${av(them)}</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(x.trip.sl || x.trip.s)} → ${esc(x.trip.gl || x.trip.g)}${x.trip.via ? `<br><small>🎒 ${esc(x.trip.via)}</small>` : ''}</td><td>${hopHopsText(x.trip.best)}</td><td>${cell(x, me)}</td><td>${cell(x, them)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${list.length ? `<table class="racelist hoplist"><thead><tr><th scope="col">Trip</th><th scope="col">Shortest</th><th scope="col">${av(me)} You</th><th scope="col">${av(them)}</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(x.trip.sl || x.trip.s)} → ${esc(x.trip.gl || x.trip.g)}${x.trip.via ? `<br><small>🎒 ${esc(x.trip.via)}</small>` : ''}${x.trip.no ? `<br><small>🚧 ${esc(x.trip.no)} closed</small>` : ''}</td><td>${hopHopsText(x.trip.best)}</td><td>${cell(x, me)}</td><td>${cell(x, them)}</td></tr>`).join('')}</tbody></table>` : ''}
     <div class="rowbtns center">
       ${r.left ? '' : theirNext ? `<button class="primary" data-hop="rematch">${nextName && H.next.topic !== r.topic ? `${av(them)} wants to hop across ${esc(nextName)}! Join` : `${av(them)} wants to play again! Join`}</button>`
         : `<button class="primary" data-hop="rematch">Play again</button><button data-hop="again">Another map</button>`}
@@ -805,7 +842,7 @@ function hopTopicButtons(){
 function openHopPanel(){
   const panel = openPanel({title: HOP_TITLE, html: `
     <p class="muted">Pick a map. You'll both get the same trips, from one country to another. You'll get a code to send your friend.</p>
-    <label class="hopmix"><input type="checkbox" id="hopMix"${hopMixPref() ? ' checked' : ''}> <span><b>Mix it up</b>: trips from one landmark to another, and stops at mountains, deserts and landmarks on the way</span></label>
+    <label class="hopmix"><input type="checkbox" id="hopMix"${hopMixPref() ? ' checked' : ''}> <span><b>Mix it up</b>: trips from one landmark to another, stops at mountains, deserts and landmarks on the way, and closed places to go around</span></label>
     ${hopTopicButtons()}`});
   panel.querySelector('#hopMix').onchange = e => LS.set('hop-mix', e.target.checked ? 'yes' : 'no');
   panel.addEventListener('click', e => { const b = e.target.closest('[data-hop-topic]'); if(b) popLayer(() => popLayer(() => hopCreate(b.dataset.hopTopic))); });

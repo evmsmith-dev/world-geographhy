@@ -461,28 +461,55 @@ test('World Trip: a closed place shows on its own continent\'s map, and its coun
   expect(errors, 'errors on the second tab').toEqual([]);
 });
 
-test('World Trip with Mix it up: the last trip has a closed place, and there is always a way around it', async ({page}) => {
+test('World Trip with Mix it up: a stop on the way, a landmark, then a closed place, each one possible', async ({page}) => {
   test.setTimeout(120_000);
   await openGame(page);
   const got = await page.evaluate(async () => {
     await hopPickTrips(HOP_WORLD, [], true); // loads every continent's map
-    const {g, where} = hopWorldGraph(), bad = [], kinds = new Set(), closed = new Set();
+    const {g, where} = hopWorldGraph(), bad = [], kinds = new Set(), closed = new Set(), stops = new Set();
     for(let k = 0; k < 60; k++){
-      const ts = await hopPickTrips(HOP_WORLD, [], true), t = ts[2];
+      const ts = await hopPickTrips(HOP_WORLD, [], true);
       kinds.add(ts.map(hopKind).join(','));
-      if(!t || !t.no) continue;
-      closed.add(t.no);
-      const usual = hopShortest(g, t.s, t.g).length - 1, around = hopShortestTrip(g, t);
-      // possible (a way around that keeps out of every closed country), the closure is in the way, and not too far round
-      if(!around.length || around.length - 1 !== t.best || around.some(n => t.nc.includes(n)) || t.nc.includes(t.s) || t.nc.includes(t.g)
-        || !(t.best > usual && t.best <= usual + 3 && t.best <= 12) || where[t.s] === where[t.g]) bad.push(t);
+      for(const t of ts){
+        const usual = hopShortest(g, t.s, t.g).length - 1, way = hopShortestTrip(g, t);
+        if(where[t.s] === where[t.g] || !way.length || way.length - 1 !== t.best || !hopTrailOk(t, way)) bad.push(t);
+        if(t.no){ // the closure is in the way, and not too far round
+          closed.add(t.no);
+          if(t.nc.includes(t.s) || t.nc.includes(t.g) || !(t.best > usual && t.best <= usual + 3 && t.best <= 12)) bad.push(t);
+        }
+        if(t.via){ // the stop is on the way, or close to it
+          stops.add(t.vk);
+          if(t.vc.includes(t.s) || t.vc.includes(t.g) || !(t.best >= usual && t.best <= usual + 3 && t.best <= 12)) bad.push(t);
+        }
+      }
     }
     const rec = hopNewRecord({uid: 'u1', avatar: 0, topic: HOP_WORLD, trips: (await hopPickTrips(HOP_WORLD, [], true)), now: 0, mix: true});
-    return {bad, kinds: [...kinds], closed: closed.size, v: rec.v, plain: (await hopPickTrips(HOP_WORLD, [], false)).some(t => t.no)};
+    return {bad, kinds: [...kinds], closed: closed.size, stops: [...stops].sort(), v: rec.v, plain: (await hopPickTrips(HOP_WORLD, [], false)).some(t => t.no || t.via)};
   });
   expect(got.bad).toEqual([]);
-  expect(got.kinds).toEqual(['plain,landmark,closed']);
+  expect(got.kinds).toEqual(['stop,landmark,closed']);
   expect(got.closed, 'different places get closed').toBeGreaterThan(3);
+  expect(got.stops, 'mountains and deserts, and landmarks, to go through').toEqual(['feature', 'landmark']);
   expect(got.v).toBe(4);
-  expect(got.plain, 'no closed trips without Mix it up').toBe(false);
+  expect(got.plain, 'no stops or closed trips without Mix it up').toBe(false);
+});
+
+test('World Trip keeps Mix it up: a mountain range to cross on the way, drawn on its own continent', async ({page}) => {
+  const alps = ['Austria', 'France', 'Germany', 'Italy', 'Liechtenstein', 'Slovenia', 'Switzerland'];
+  const trips = [{s: 'Denmark', g: 'Morocco', best: 9, via: 'Alps', vk: 'feature', vc: alps}];
+  await setup(page); await quick(page, {round: 4000, worldRound: 4000}, trips);
+  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await expect(page.locator('.panel #hopMix')).toBeChecked();
+  await page.click(`.panel [data-hop-topic="world-trip"]`);
+  await expect(page.locator('#raceBox')).toContainText('across the continents, one with 🎒 a stop on the way');
+  await expect(page.locator('#raceBox')).toContainText('🎒 Stop: go through the mountains, desert or landmark on the way.');
+  expect(await page.evaluate(() => HOP.rec.mix), 'the game is saved as mixed').toBe(true);
+  const code = (await page.locator('#raceBox .racecode').textContent()).trim();
+  const {p: guest, errors} = await secondTab(page); await quick(guest, {round: 4000, worldRound: 4000}, trips);
+  await joinWith(guest, code); await startGame(page, guest);
+  await expect(page.locator('#findQ')).toContainText('Cross the Alps on the way');
+  await expect(page.locator('#hopStop')).toHaveClass(/mtn/);
+  await tapPlace(page, 'Germany');
+  await expect(page.locator('#feedback')).toContainText('You crossed the Alps!');
+  expect(errors, 'errors on the second tab').toEqual([]);
 });

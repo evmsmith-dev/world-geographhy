@@ -868,7 +868,7 @@ const hopModeButton = t => raceOnline() && HOP_TOPIC_RE.test(t.id) ? `<button cl
 function hopTopicButtons(){
   const ts = REGIONS.flatMap(r => r.topics.filter(t => HOP_TOPIC_RE.test(t.id)).map(t => ({r, t})));
   return `<div class="chips pick">${ts.map(({r, t}) => `<button data-hop-topic="${t.id}">${esc(r.name)}</button>`).join('')}</div>
-    <button class="passbtn racebtn hopworld" data-hop-topic="${HOP_WORLD}"><span class="pi" aria-hidden="true">🌍</span><span class="pt">World Trip</span><span class="pd">3 long trips from one continent to another, to a country or a landmark</span></button>`;
+    <button class="passbtn racebtn hopworld" data-hop-topic="${HOP_WORLD}"><span class="pi" aria-hidden="true">🌍</span><span class="pt">World Trip</span><span class="pd">3 long trips from one continent to another, to a country or a landmark. With Mix it up, one has a stop on the way and one has a closed place to go around.</span></button>`;
 }
 // which map to hop across, opened over Play with a friend: picking one closes both panels and makes the game
 function openHopPanel(){

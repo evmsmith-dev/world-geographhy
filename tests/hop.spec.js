@@ -234,7 +234,7 @@ test('mixed trips: from one landmark to another, a mountain range to cross, and 
   await page.click('#friendBtn'); await page.click('#hopBtn');
   await expect(page.locator('#hopMix')).toBeChecked(); // Mix it up is on to begin with
   await page.click('.panel [data-hop-topic="eu-countries"]');
-  await expect(page.locator('#raceBox')).toContainText('landmarks and ⛰️ stops mixed in');
+  await expect(page.locator('#raceBox')).toContainText('landmarks, ⛰️ stops and 🚧 closed places mixed in');
   const code = (await page.locator('#raceBox .racecode').textContent()).trim();
   const {p: guest, errors} = await secondTab(page); await quick(guest, {}, trips);
   await joinWith(guest, code);
@@ -289,13 +289,44 @@ test('mixed trips: from one landmark to another, a mountain range to cross, and 
   expect(errors, 'errors on the second tab').toEqual([]);
 });
 
+test('a closed trip: the Alps are closed, their countries can\'t be hopped into, and the shortest way goes around', async ({page}) => {
+  // Denmark → Poland is 2 hops through Germany. With the Alps closed, Germany is closed too: around by Norway and Russia.
+  const trips = [{s: 'Denmark', g: 'Poland', best: 3, no: 'Alps', nc: ['Austria', 'France', 'Germany', 'Italy', 'Liechtenstein', 'Slovenia', 'Switzerland']}];
+  await setup(page); await quick(page, {}, trips);
+  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click('.panel [data-hop-topic="eu-countries"]');
+  const code = (await page.locator('#raceBox .racecode').textContent()).trim();
+  const {p: guest, errors} = await secondTab(page); await quick(guest, {}, trips);
+  await joinWith(guest, code);
+  await startGame(page, guest);
+  await mapSettled(page); await mapSettled(guest);
+  for(const p of [page, guest]) await expect(p.locator('#findQ')).toContainText('🚧 The Alps are closed! Go around them.');
+  await expect(page.locator('#hopStop')).toHaveClass(/hopfeature mtn closed/);
+  expect(await classOf(page, 'Germany')).toContain('hopclosed');
+  await expect(page.locator('#legend')).toContainText('Closed');
+  await tapPlace(page, 'Germany');
+  await expect(page.locator('#feedback')).toContainText('Germany is closed, because the Alps are. Find a way around!');
+  expect(await trailOf(page)).toEqual(['Denmark']);
+  await page.waitForTimeout(800);
+  for(const n of ['Norway', 'Russia', 'Poland']) await tapPlace(page, n);
+  await expect(page.locator('#feedback')).toContainText('You made it to Poland in 3 hops! ⭐⭐⭐');
+  for(const n of ['Sweden', 'Finland', 'Russia', 'Poland']) await tapPlace(guest, n);
+  for(const p of [page, guest]) await expect(p.locator('#feedback')).toContainText(': Denmark → Norway → Russia → Poland, 3 hops', {timeout: 15_000});
+  await expect(guest.locator('#feedback')).toContainText('You: 4 hops ⭐⭐');
+  for(const p of [page, guest]) await expect(p.locator('#raceBox h2')).toBeVisible({timeout: 15_000});
+  await expect(page.locator('.hoplist')).toContainText('🚧 Alps closed');
+  expect(errors, 'errors on the second tab').toEqual([]);
+});
+
 test('mixed trips are picked fairly: the fewest hops through the stop, landmarks in their own countries', async ({page}) => {
   await openGame(page);
   const got = await page.evaluate(async () => {
     const out = [];
     for(const tid of ['eu-countries', 'af-countries', 'as-countries', 'na-countries', 'sa-countries']){
       const ts = await hopPickTrips(tid, [], true), map = TOPIC[tid].map, g = hopGraph(map), lm = MAPDATA[map + '-landmarks'];
-      out.push({tid, n: ts.length, kinds: ts.map(hopKind), bad: ts.filter(t => hopShortestVia(g, t.s, t.g, t.vc).length - 1 !== t.best || (t.sl && (lm.by[t.sl].country[0] !== t.s || lm.by[t.gl].country[0] !== t.g)) || (t.vc && (t.vc.includes(t.s) || t.vc.includes(t.g))))});
+      out.push({tid, n: ts.length, kinds: ts.map(hopKind), bad: ts.filter(t => hopShortestTrip(g, t).length - 1 !== t.best || (t.sl && (lm.by[t.sl].country[0] !== t.s || lm.by[t.gl].country[0] !== t.g)) || (t.vc && (t.vc.includes(t.s) || t.vc.includes(t.g)))
+        // closed: the start and the goal are open, and going around takes 1 to 3 more hops than the usual way
+        || (t.nc && (t.nc.includes(t.s) || t.nc.includes(t.g) || !(t.best > hopShortest(g, t.s, t.g).length - 1 && t.best <= hopShortest(g, t.s, t.g).length + 2))))});
     }
     // a trail that skips the stop doesn't count, and asking where a landmark is caps the stars at 2
     WGQ_TEST.hopTimes = {round: 90000, catchup: 30000, grace: 1500, longest: 40};
@@ -303,13 +334,23 @@ test('mixed trips are picked fairly: the fewest hops through the stop, landmarks
     const r = {trips: [trip], seats: {a: 'u1', b: 'u2'}, status: 'playing', rounds: {0: {at: 1000}}};
     const skip = hopWithResult(r, 'u1', 0, ['Spain', 'France', 'Germany'], 4000, 5000).rounds[0].a;
     const visit = hopWithResult(r, 'u1', 0, ['Spain', 'France', 'Italy', 'Switzerland', 'Germany'], 4000, 5000, true).rounds[0].a;
-    return {out, skip: skip.done, visit: [visit.done, visit.hint, hopStars(trip, visit)], plain: hopStars({s: 'A', g: 'B', best: 1}, {done: true, path: ['A', 'B']})};
+    // a trail through a closed country doesn't count
+    const shut = {s: 'Morocco', g: 'Egypt', best: 9, no: 'Sahara', nc: ['Algeria', 'Libya']};
+    const r2 = {trips: [shut], seats: {a: 'u1', b: 'u2'}, status: 'playing', rounds: {0: {at: 1000}}};
+    const through = hopWithResult(r2, 'u1', 0, ['Morocco', 'Algeria', 'Libya', 'Egypt'], 4000, 5000).rounds[0].a;
+    const rec = hopNewRecord({uid: 'u1', avatar: 0, topic: 'af-countries', trips: [shut], now: 0, mix: true});
+    return {out, skip: skip.done, visit: [visit.done, visit.hint, hopStars(trip, visit)], plain: hopStars({s: 'A', g: 'B', best: 1}, {done: true, path: ['A', 'B']}),
+      through: [through.done, hopStars(shut, {done: true, path: ['Morocco', 'Algeria', 'Libya', 'Egypt']})], v: rec.v,
+      kinds: await Promise.all(Array.from({length: 6}, () => hopPickTrips('af-countries', [], true).then(ts => ts.map(hopKind).join(','))))};
   });
   for(const t of got.out){
     expect(t.n, t.tid).toBe(5);
     expect(t.bad, t.tid).toEqual([]);
   }
-  expect(got.out.find(t => t.tid === 'eu-countries').kinds).toEqual(['plain', 'landmark', 'stop', 'landmark', 'stop']);
+  expect(got.out.find(t => t.tid === 'eu-countries').kinds).toEqual(['plain', 'closed', 'landmark', 'stop', 'closed']);
+  for(const k of got.kinds) expect(k, 'Africa always has closed trips').toBe('plain,closed,landmark,stop,closed');
+  expect(got.through, 'through a closed country').toEqual([false, 0]);
+  expect(got.v, 'a game with closed trips needs this version of the game').toBe(4);
   expect(got.skip).toBe(false);
   expect(got.visit).toEqual([true, true, 2]);
   expect(got.plain).toBe(3);

@@ -741,6 +741,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .hopmix input{margin-top:4px;width:20px;height:20px;flex:none}
 /* World Trip: the signs on gateway countries, and the buttons to cross */
 .map .hopgate{text-anchor:middle;dominant-baseline:central;font-family:var(--body);font-weight:800;fill:var(--ink);stroke:var(--sheet);stroke-width:3;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.map .hopgate.side{text-anchor:start} .map .hopgate.side.left{text-anchor:end}
 .findq .hopgates{display:block;margin-top:8px;font-size:.95rem}
 .findq .hopgatebtn{margin:4px 6px 0 0;font-size:.95rem;padding:4px 12px}
 .findq .hopgatebtn small{color:var(--muted);font-weight:600;margin-left:4px}

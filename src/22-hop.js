@@ -514,7 +514,10 @@ function hopDrawGates(){
   const g = document.createElementNS(SVGNS, 'g'); g.id = 'hopGates'; g.setAttribute('aria-hidden', 'true');
   for(const it of M.items){
     const to = [...new Set(hopGatesOut(it.n).map(x => HOP_CONTINENT[x.map]))]; if(!to.length || !it.c) continue;
-    const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('class', 'hopgate'); t.setAttribute('x', it.c[0]); t.setAttribute('y', it.c[1]);
+    // a tiny country's sign goes beside its tap circle, not over it, so the circle (and where you are) can still be seen
+    // (on its left near the map's right edge: Trinidad and Tobago)
+    const left = it.dot && it.dot[0] > VW * 0.85, [x, y] = it.dot ? [it.dot[0] + VW * 0.022 * (left ? -1 : 1), it.dot[1]] : it.c;
+    const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('class', 'hopgate' + (it.dot ? left ? ' side left' : ' side' : '')); t.setAttribute('x', x); t.setAttribute('y', y);
     t.setAttribute('font-size', VW * 0.018); t.textContent = '🌍 ' + to.join(' · '); g.appendChild(t);
   }
   svg.appendChild(g);
@@ -700,7 +703,10 @@ function hopTap(n){
   if(!how){
     sound('wrong'); flashWrong(n);
     H.lockUntil = at + hopTime('lock'); $('mapSheet').classList.add('racelocked');
-    feedback(`${esc(n)} doesn't touch ${esc(here)}. Look for a country next to ${esc(here)}!`, 'bad');
+    // say where the player is (a tiny country can be hard to see), and if the country touches one further back on the
+    // trail, how to get there
+    const back = H.path.slice(0, -1).reverse().find(x => hopNext(x, n));
+    feedback(`${esc(n)} doesn't touch ${esc(here)}, where you are now. ${back ? `Tap <b>${esc(back)}</b> to go back there first, then hop to ${esc(n)}!` : `Look for a country next to ${esc(here)}!`}`, 'bad');
     return;
   }
   if(H.path.length >= hopTime('longest')){ feedback("That's a very long trip! Tap ↩ Undo, or tap a country on your trail to go back.", 'bad'); return; }

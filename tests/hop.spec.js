@@ -308,7 +308,12 @@ test('a closed trip: the Alps are closed, their countries can\'t be hopped into,
   await expect(page.locator('#feedback')).toContainText('Germany is closed, because the Alps are. Find a way around!');
   expect(await trailOf(page)).toEqual(['Denmark']);
   await page.waitForTimeout(800);
-  for(const n of ['Norway', 'Russia', 'Poland']) await tapPlace(page, n);
+  for(const n of ['Norway', 'Russia']) await tapPlace(page, n);
+  // a country that touches one further back on the trail: it says how to get there
+  await tapPlace(page, 'Sweden');
+  await expect(page.locator('#feedback')).toContainText("Sweden doesn't touch Russia, where you are now. Tap Norway to go back there first, then hop to Sweden!");
+  await page.waitForTimeout(800);
+  await tapPlace(page, 'Poland');
   await expect(page.locator('#feedback')).toContainText('You made it to Poland in 3 hops! ⭐⭐⭐');
   for(const n of ['Sweden', 'Finland', 'Russia', 'Poland']) await tapPlace(guest, n);
   for(const p of [page, guest]) await expect(p.locator('#feedback')).toContainText(': Denmark → Norway → Russia → Poland, 3 hops', {timeout: 15_000});
@@ -396,6 +401,30 @@ test('World Trip: from one continent to another through a gateway, with the map 
   await page.click('[data-hop-gate="Egypt"]');
   await expect(page.locator('#feedback')).toContainText('where the Pyramids of Giza is');
   await expect(page.locator('#chipText')).toContainText('World Trip · Africa');
+  expect(errors, 'errors on the second tab').toEqual([]);
+});
+
+test("World Trip: a tiny country's sign to another continent sits beside its tap circle, not over it", async ({page}) => {
+  const trips = [{s: 'Ethiopia', g: 'Yemen', best: 2}];
+  await setup(page); await quick(page, {}, trips);
+  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click(`.panel [data-hop-topic="world-trip"]`);
+  const code = (await page.locator('#raceBox .racecode').textContent()).trim();
+  const {p: guest, errors} = await secondTab(page); await quick(guest, {}, trips);
+  await joinWith(guest, code); await startGame(page, guest);
+  const at = await page.evaluate(() => {
+    const t = [...document.querySelectorAll('#hopGates text')].find(t => Math.abs(+t.getAttribute('y') - ITEM.Djibouti.dot[1]) < 1);
+    return t && {x: +t.getAttribute('x'), dot: ITEM.Djibouti.dot[0], side: t.classList.contains('side')};
+  });
+  expect(at, "Djibouti's sign").toBeTruthy();
+  expect(at.side).toBe(true);
+  expect(at.x).toBeGreaterThan(at.dot);
+  // Djibouti, then Sudan (which touches Ethiopia, further back): it says where you are and how to get there
+  await tapPlace(page, 'Djibouti');
+  await expect(page.locator('#feedback')).toContainText('Hop to Djibouti!');
+  await page.waitForTimeout(300);
+  await tapPlace(page, 'Sudan');
+  await expect(page.locator('#feedback')).toContainText("Sudan doesn't touch Djibouti, where you are now. Tap Ethiopia to go back there first");
   expect(errors, 'errors on the second tab').toEqual([]);
 });
 

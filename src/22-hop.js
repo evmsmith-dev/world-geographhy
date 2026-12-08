@@ -117,7 +117,7 @@ async function hopLandmarks(map){
 // Mixed: the trips take turns being plain, closed, landmark and must-go-through ones (a kind the map can't make is a plain one).
 async function hopPickTrips(tid, avoid = [], mix = false){
   if(window.WGQ_TEST && WGQ_TEST.hopTrips) return WGQ_TEST.hopTrips.map(x => ({...x}));
-  if(tid === HOP_WORLD) return hopPickWorld(avoid);
+  if(tid === HOP_WORLD) return hopPickWorld(avoid, mix);
   const map = TOPIC[tid].map, m = await loadMap(map); await loadBorders();
   const g = hopGraph(map), tiny = new Set(m.items.filter(i => i.dot).map(i => i.n));
   const names = m.items.map(i => i.n).filter(n => g[n] && !tiny.has(n)), dist = {};
@@ -171,19 +171,28 @@ async function hopPickTrips(tid, avoid = [], mix = false){
   return out.slice(0, n);
 }
 
-// World Trip's trips: a country, then a landmark, then a country, each on another continent from the start, 4 to 10 hops away
-async function hopPickWorld(avoid = []){
+// World Trip's trips: a country, then a landmark, then a country, each on another continent from the start, 4 to 10 hops away.
+// Mixed: the last one has a desert or mountain range closed (on any continent) that's in the way. It's picked only when
+// there's still a way around, worked out on the map without the closed countries: 1 to 3 more hops, 12 at most.
+// So closing the Gobi (China and Mongolia) or the Rockies (the United States and Canada) never leaves a trip impossible.
+async function hopPickWorld(avoid = [], mix = false){
   await loadBorders();
   const maps = Object.keys(HOP_WORLD_MAPS);
   await Promise.all(maps.map(m => loadMap(m)));
   const {g, where} = hopWorldGraph(), tiny = new Set(maps.flatMap(m => MAPDATA[m].items.filter(i => i.dot).map(i => i.n)));
   const names = Object.keys(where).filter(n => g[n] && !tiny.has(n)), lms = (await Promise.all(maps.map(hopLandmarks))).flat().filter(l => where[l.c]);
   const n = hopTime('worldRounds'), out = [], used = new Set(avoid);
+  const shut = mix ? maps.flatMap(m => Object.entries((BORDERS[m] && BORDERS[m].features) || {}).map(([no, nc]) => ({no, nc: nc.filter(c => g[c])}))).filter(x => x.nc.length) : [];
   for(let k = 0; out.length < n && k < 400; k++){
     const s = names[Math.floor(Math.random() * names.length)], dist = hopDistances(g, s).dist;
     const far = x => where[x] !== where[s] && dist[x] >= 4 && dist[x] <= 10;
     if(used.has(s)) continue;
-    if(out.length % 2 === 1){ // a landmark to get to
+    if(shut.length && out.length === n - 1 && k < 300){ // the closed trip (after 300 tries, a plain one)
+      const x = shut[Math.floor(Math.random() * shut.length)]; if(x.nc.includes(s) || used.has(x.no)) continue;
+      const around = hopDistances(hopWithout(g, x.nc), s).dist;
+      const t = shuffle(names.filter(y => far(y) && !used.has(y) && !x.nc.includes(y) && around[y] > dist[y] && around[y] - dist[y] <= 3 && around[y] <= 12))[0]; if(!t) continue;
+      out.push({s, g: t, best: around[t], no: x.no, nc: x.nc.slice()}); used.add(s); used.add(t); used.add(x.no);
+    } else if(out.length % 2 === 1){ // a landmark to get to
       const l = shuffle(lms.filter(l => far(l.c) && !used.has(l.n) && !used.has(l.c)))[0]; if(!l) continue;
       out.push({s, g: l.c, best: dist[l.c], gl: l.n}); used.add(s); used.add(l.c); used.add(l.n);
     } else {
@@ -197,7 +206,7 @@ async function hopPickWorld(avoid = []){
 /* ---- the game's record, as saved online ----
   hops/{code}: {
     v: 1 to 4, created, expires, // ms; a game is deleted after expires (30 minutes before it starts, a day after).
-                                // 2: mixed trips, 3: a World Trip, 4: mixed with closed trips, which an older version of
+                                // 2: mixed trips, 3: a World Trip, 4: closed trips (on a continent or a World Trip), which an older version of
                                 // the game can't play (it asks to update)
     topic, trips: [{s, g, best, sl, gl, via, vk, vc, no, nc}], // each trip's start, goal and fewest hops, the same for both (hopKind)
     mix,                        // true: the trips mix landmark and must-go-through ones in
@@ -216,7 +225,7 @@ async function hopPickWorld(avoid = []){
   Each change below returns the new record, or null when it isn't allowed. database.rules.json makes the same checks.
   Joining, getting ready, canceling, leaving and the next game work like a race's (raceWithJoin and the others in src/20-race.js). */
 function hopNewRecord({uid, avatar, topic, trips, now, mix = false}){
-  return {v: topic === HOP_WORLD ? 3 : trips.some(t => t.no) ? 4 : mix ? 2 : 1, created: Math.round(now), expires: Math.round(now + hopTime('lobby')), topic, trips, mix: !!mix, seats: {a: uid}, avatars: {a: avatar}, glow: {a: false, b: false}, status: 'waiting'};
+  return {v: trips.some(t => t.no) ? 4 : topic === HOP_WORLD ? 3 : mix ? 2 : 1, created: Math.round(now), expires: Math.round(now + hopTime('lobby')), topic, trips, mix: !!mix, seats: {a: uid}, avatars: {a: avatar}, glow: {a: false, b: false}, status: 'waiting'};
 }
 function hopWithGlow(r, uid, seat, on){
   return raceSeat(r, uid) === 'a' && raceNotStarted(r) && (seat === 'a' || seat === 'b') && typeof on === 'boolean' ? {...r, glow: {...r.glow, [seat]: on}} : null;
@@ -389,9 +398,11 @@ async function hopPrepare(){
     if(!t) throw new Error('topic');
     await loadBorders();
     if(hopIsWorld(r)){ // every continent's map, its flags and its landmarks
-      await Promise.all(Object.keys(HOP_WORLD_MAPS).map(async m => { await loadMap(m); await loadFlags(m); await loadMap(m + '-landmarks'); }));
+      // (and the Land & Water maps, for a closed desert or mountain range)
+      const geo = r.trips.some(x => x.no);
+      await Promise.all(Object.keys(HOP_WORLD_MAPS).map(async m => { await loadMap(m); await loadFlags(m); await loadMap(m + '-landmarks'); if(geo) await loadMap(m + '-geo'); }));
       const w = hopWorldGraph();
-      if(r.trips.some(x => !w.where[x.s] || !w.where[x.g])) throw new Error('update');
+      if(r.trips.some(x => !w.where[x.s] || !w.where[x.g] || (x.no && !Object.keys(HOP_WORLD_MAPS).some(m => MAPDATA[m + '-geo'].by[x.no])))) throw new Error('update');
       if(HOP !== H) return;
       H.graph = w.g; H.where = w.where;
     } else {
@@ -441,7 +452,7 @@ function hopLobby(){
   const H = HOP, r = H.rec, me = H.seat, them = raceOther(me), t = hopTopic(r.topic), av = hopAvOf;
   H.view = 'lobby';
   $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(t ? t.name : '')}</small>`;
-  let html = `${hopHead}<p class="racetopic"><b>${esc(t ? t.name.replace(/^Countries of /, '') : '')}</b> · ${r.trips.length} ${r.trips.length === 1 ? 'trip' : 'trips'}${r.mix ? ' · 🏛️ landmarks, ⛰️ stops and 🚧 closed places mixed in' : ''}${hopIsWorld(r) ? ' across the continents' : ''}</p>`;
+  let html = `${hopHead}<p class="racetopic"><b>${esc(t ? t.name.replace(/^Countries of /, '') : '')}</b> · ${r.trips.length} ${r.trips.length === 1 ? 'trip' : 'trips'}${hopIsWorld(r) ? ` across the continents${r.trips.some(x => x.no) ? ', one with 🚧 a closed place' : ''}` : r.mix ? ' · 🏛️ landmarks, ⛰️ stops and 🚧 closed places mixed in' : ''}</p>`;
   const now = H.now();
   if(H.prepared === 'update') html += `<p>This game has places this version of the game doesn't know. Update the game (⚙ Settings), or ask your friend to update theirs.</p>`;
   else if(H.prepared === 'failed') html += `<p>The map couldn't load. Check your internet connection.</p><div class="rowbtns center"><button data-hop="retry">Try again</button></div>`;

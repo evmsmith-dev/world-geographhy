@@ -263,6 +263,7 @@ test('mixed trips: from one landmark to another, a mountain range to cross, and 
   await tapPlace(guest, 'France'); await tapPlace(guest, 'Italy');
   for(const p of [page, guest]) await expect(p.locator('#feedback')).toContainText('the Colosseum is in Italy. A shortest way');
   await expect(guest.locator('#feedback')).toContainText('You: 2 hops ⭐⭐⭐');
+  await expect(guest.locator('#feedback')).toContainText('2 hops ⭐⭐ (💡 asked where, so ⭐⭐ at most)');
 
   // trip 2: cross the Alps, drawn on the map
   for(const p of [page, guest]) await expect(p.locator('#findQ')).toContainText('Cross the Alps on the way ☐', {timeout: 15_000});
@@ -286,6 +287,11 @@ test('mixed trips: from one landmark to another, a mountain range to cross, and 
   await expect(guest.locator('#raceBox h2')).toHaveText('You won, 8 ⭐ to 6 ⭐!');
   await expect(page.locator('.hoplist')).toContainText('Stonehenge → Colosseum');
   await expect(page.locator('.hoplist')).toContainText('🎒 Alps');
+  // the host asked where on trip 1: 2 hops (the shortest) but ⭐⭐, and both end screens say why
+  for(const p of [page, guest]){
+    await expect(p.locator('.hoplist tbody tr').first()).toContainText('2 hops💡⭐⭐');
+    await expect(p.locator('.hophintnote')).toContainText('asked Where? to find a landmark, so that trip could earn ⭐⭐ at most');
+  }
   expect(errors, 'errors on the second tab').toEqual([]);
 });
 
@@ -329,10 +335,15 @@ test('mixed trips are picked fairly: the fewest hops through the stop, landmarks
     const out = [];
     for(const tid of ['eu-countries', 'af-countries', 'as-countries', 'na-countries', 'sa-countries']){
       const ts = await hopPickTrips(tid, [], true), map = TOPIC[tid].map, g = hopGraph(map), lm = MAPDATA[map + '-landmarks'];
-      out.push({tid, n: ts.length, kinds: ts.map(hopKind), bad: ts.filter(t => hopShortestTrip(g, t).length - 1 !== t.best || (t.sl && (lm.by[t.sl].country[0] !== t.s || lm.by[t.gl].country[0] !== t.g)) || (t.vc && (t.vc.includes(t.s) || t.vc.includes(t.g)))
+      out.push({tid, n: ts.length, kinds: ts.map(hopKind), bad: ts.filter(t => hopShortestTrip(g, t).length - 1 !== t.best || (t.sl && (lm.by[t.sl].country[0] !== t.s || lm.by[t.gl].country[0] !== t.g)) || (t.vc && (t.vc.includes(t.s) || t.vc.includes(t.g) || !hopSimple(hopShortestTrip(g, t))))
         // closed: the start and the goal are open, and going around takes 1 to 3 more hops than the usual way
         || (t.nc && (t.nc.includes(t.s) || t.nc.includes(t.g) || !(t.best > hopShortest(g, t.s, t.g).length - 1 && t.best <= hopShortest(g, t.s, t.g).length + 2))))});
     }
+    // a stop's shortest way never doubles back (a trail can't go through a country twice): North America's Sierra Nevada
+    // used to be picked for trips like Belize → Mexico → the United States → Mexico → Guatemala
+    const ng = hopGraph('namerica'), back = [];
+    for(let k = 0; k < 40; k++) for(const t of await hopPickTrips('na-countries', [], true)) if(t.via && !hopSimple(hopShortestTrip(ng, t))) back.push(hopShortestTrip(ng, t).join(' → '));
+    out.push({tid: 'na-countries, 40 games', n: 5, bad: back});
     // a trail that skips the stop doesn't count, and asking where a landmark is caps the stars at 2
     WGQ_TEST.hopTimes = {round: 90000, catchup: 30000, grace: 1500, longest: 40};
     const trip = {s: 'Spain', g: 'Germany', best: 4, via: 'Colosseum', vk: 'landmark', vc: ['Italy']};
@@ -479,7 +490,7 @@ test('World Trip with Mix it up: a stop on the way, a landmark, then a closed pl
         }
         if(t.via){ // the stop is on the way, or close to it
           stops.add(t.vk);
-          if(t.vc.includes(t.s) || t.vc.includes(t.g) || !(t.best >= usual && t.best <= usual + 3 && t.best <= 12)) bad.push(t);
+          if(t.vc.includes(t.s) || t.vc.includes(t.g) || !hopSimple(way) || !(t.best >= usual && t.best <= usual + 3 && t.best <= 12)) bad.push(t);
         }
       }
     }

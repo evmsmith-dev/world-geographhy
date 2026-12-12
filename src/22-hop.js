@@ -780,7 +780,7 @@ function hopReveal(i){
   const on = new Set(my), way = new Set(best);
   NAMES.forEach(n => setPlaceClass(n, on.has(n) && (mine && mine.done) ? 'ok' : way.has(n) ? 'mate' : on.has(n) ? 'ok' : ''));
   hopRaiseBoats();
-  const line = (x, who) => x && x.done ? `${who}: ${hopHopsText(hopHops(x))} ${hopStarText(hopStars(trip, x))}` : `${who}: didn't get there`;
+  const line = (x, who) => x && x.done ? `${who}: ${hopHopsText(hopHops(x))} ${hopStarText(hopStars(trip, x))}${x.hint ? ' (💡 asked where, so ⭐⭐ at most)' : ''}` : `${who}: didn't get there`;
   const short = mine && mine.done && hopHops(mine) <= trip.best;
   const blue = short && best.every(n => on.has(n)) ? '' : ` (in blue)`;
   const lms = trip.sl ? `${hopCap(esc(hopThe({vk: 'landmark'}, trip.sl)))} is in ${esc(trip.s)}, and ${esc(hopThe({vk: 'landmark'}, trip.gl))} is in ${esc(trip.g)}. `
@@ -805,7 +805,9 @@ function hopEndView(){
     : `It's a tie, ${my} ⭐ each!`;
   const sub = r.left ? `The stars were ${my} to ${their}.` : winner === me ? 'Great hopping!' : winner === them ? 'Great hopping! Every star counts.' : 'Neck and neck!';
   const shortest = list.filter(x => x.stars[me] === 3).length;
-  const cell = (x, s) => x.R[s] && x.R[s].done ? `${hopHopsText(hopHops(x.R[s]))}<br>${hopStarText(x.stars[s])}` : '—';
+  // 💡 by the stars: that player asked Where? on that trip, so it could earn ⭐⭐ at most (a note under the table says so)
+  const cell = (x, s) => x.R[s] && x.R[s].done ? `${hopHopsText(hopHops(x.R[s]))}<br>${x.R[s].hint ? '<span class="hophintmark" title="Asked where: ⭐⭐ at most">💡</span>' : ''}${hopStarText(x.stars[s])}` : '—';
+  const hinted = list.some(x => ['a', 'b'].some(s => x.R[s] && x.R[s].done && x.R[s].hint));
   const theirNext = r.rematch && r.rematch !== H.madeRematch;
   if(theirNext && (!H.next || H.next.code !== r.rematch)){
     H.next = {code: r.rematch, topic: null};
@@ -814,7 +816,7 @@ function hopEndView(){
   const nextName = theirNext && H.next && hopTopic(H.next.topic) ? hopTopic(H.next.topic).name.replace(/^Countries of /, '') : '';
   raceBox(`<h2>${esc(head)}</h2><p>${esc(sub)}</p>
     ${list.length ? `<p class="racenote">You found the shortest way ${shortest === 1 ? 'once' : `${shortest} times`}!${onTime ? ` Your time: ${raceSecs(time[me])}. ${av(them)}: ${raceSecs(time[them])}.` : ''}</p>` : ''}
-    ${list.length ? `<table class="racelist hoplist"><thead><tr><th scope="col">Trip</th><th scope="col">Shortest</th><th scope="col">${av(me)} You</th><th scope="col">${av(them)}</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(x.trip.sl || x.trip.s)} → ${esc(x.trip.gl || x.trip.g)}${x.trip.via ? `<br><small>🎒 ${esc(x.trip.via)}</small>` : ''}${x.trip.no ? `<br><small>🚧 ${esc(x.trip.no)} closed</small>` : ''}</td><td>${hopHopsText(x.trip.best)}</td><td>${cell(x, me)}</td><td>${cell(x, them)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${list.length ? `<table class="racelist hoplist"><thead><tr><th scope="col">Trip</th><th scope="col">Shortest</th><th scope="col">${av(me)} You</th><th scope="col">${av(them)}</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(x.trip.sl || x.trip.s)} → ${esc(x.trip.gl || x.trip.g)}${x.trip.via ? `<br><small>🎒 ${esc(x.trip.via)}</small>` : ''}${x.trip.no ? `<br><small>🚧 ${esc(x.trip.no)} closed</small>` : ''}</td><td>${hopHopsText(x.trip.best)}</td><td>${cell(x, me)}</td><td>${cell(x, them)}</td></tr>`).join('')}</tbody></table>${hinted ? '<p class="racenote hophintnote">💡 = asked Where? to find a landmark, so that trip could earn ⭐⭐ at most.</p>' : ''}` : ''}
     <div class="rowbtns center">
       ${r.left ? '' : theirNext ? `<button class="primary" data-hop="rematch">${nextName && H.next.topic !== r.topic ? `${av(them)} wants to hop across ${esc(nextName)}! Join` : `${av(them)} wants to play again! Join`}</button>`
         : `<button class="primary" data-hop="rematch">Play again</button><button data-hop="again">Another map</button>`}

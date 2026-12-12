@@ -263,6 +263,7 @@ test('mixed trips: from one landmark to another, a mountain range to cross, and 
   await tapPlace(guest, 'France'); await tapPlace(guest, 'Italy');
   for(const p of [page, guest]) await expect(p.locator('#feedback')).toContainText('the Colosseum is in Italy. A shortest way');
   await expect(guest.locator('#feedback')).toContainText('You: 2 hops ⭐⭐⭐');
+  await expect(guest.locator('#feedback')).toContainText('2 hops ⭐⭐ (💡 asked where, so ⭐⭐ at most)');
 
   // trip 2: cross the Alps, drawn on the map
   for(const p of [page, guest]) await expect(p.locator('#findQ')).toContainText('Cross the Alps on the way ☐', {timeout: 15_000});
@@ -286,6 +287,11 @@ test('mixed trips: from one landmark to another, a mountain range to cross, and 
   await expect(guest.locator('#raceBox h2')).toHaveText('You won, 8 ⭐ to 6 ⭐!');
   await expect(page.locator('.hoplist')).toContainText('Stonehenge → Colosseum');
   await expect(page.locator('.hoplist')).toContainText('🎒 Alps');
+  // the host asked where on trip 1: 2 hops (the shortest) but ⭐⭐, and both end screens say why
+  for(const p of [page, guest]){
+    await expect(p.locator('.hoplist tbody tr').first()).toContainText('2 hops💡⭐⭐');
+    await expect(p.locator('.hophintnote')).toContainText('asked Where? to find a landmark, so that trip could earn ⭐⭐ at most');
+  }
   expect(errors, 'errors on the second tab').toEqual([]);
 });
 

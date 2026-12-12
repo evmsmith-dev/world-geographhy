@@ -84,11 +84,16 @@ function hopShortestVia(g, from, to, via){
   if(!via || !via.length) return hopShortest(g, from, to);
   let best = [];
   for(const c of via){
-    const a = hopShortest(g, from, c), b = hopShortest(g, c, to);
-    if(a.length && b.length && (!best.length || a.length + b.length - 1 < best.length)) best = [...a, ...b.slice(1)];
+    const a = hopShortest(g, from, c), b = hopShortest(g, c, to); if(!a.length || !b.length) continue;
+    const way = [...a, ...b.slice(1)]; // with the same hops, a way that never comes back through a country wins
+    if(!best.length || way.length < best.length || (way.length === best.length && hopSimple(way) && !hopSimple(best))) best = way;
   }
   return best;
 }
+// A trail can't go through a country twice (tapping one already on it goes back there), so a stop is only picked when
+// its shortest way never doubles back: no "Mexico → the United States → Mexico" to cross the Sierra Nevada.
+const hopSimple = way => way.length > 0 && new Set(way).size === way.length;
+const hopStopFits = (g, s, t, vc, best) => { const way = hopShortestVia(g, s, t, vc); return hopSimple(way) && way.length - 1 === best; };
 // Does a trail visit the trip's must-go-through stop (if it has one)? The start and the goal don't count.
 const hopViaOk = (trip, path) => !trip.vc || path.slice(1).some(n => n !== trip.g && trip.vc.includes(n));
 // ...and keep out of the closed countries (if the trip has some)?
@@ -145,7 +150,7 @@ async function hopPickTrips(tid, avoid = [], mix = false){
       for(const p of shuffle(pairs.slice())){
         if(!free(p.s, p.g) || v.vc.includes(p.s) || v.vc.includes(p.g)) continue;
         const best = Math.min(...v.vc.map(c => (dist[p.s][c] ?? 99) + (dist[c][p.g] ?? 99)));
-        if(best >= 2 && best <= 7 && best - p.best <= 3) return take({s: p.s, g: p.g, best, via: v.via, vk: v.vk, vc: v.vc.slice()});
+        if(best >= 2 && best <= 7 && best - p.best <= 3 && hopStopFits(g, p.s, p.g, v.vc, best)) return take({s: p.s, g: p.g, best, via: v.via, vk: v.vk, vc: v.vc.slice()});
       }
     }
     return false;
@@ -173,7 +178,8 @@ async function hopPickTrips(tid, avoid = [], mix = false){
 
 // World Trip's trips: a country, then a landmark, then a country, each on another continent from the start, 4 to 10 hops away.
 // Mixed (Mix it up): a stop on the way, then a landmark, then a closed place to go around.
-// The stop: a mountain range, desert or landmark (on any continent) to go through, costing 0 to 3 more hops, 12 at most.
+// The stop: a mountain range, desert or landmark (on any continent) to go through, costing 0 to 3 more hops, 12 at most,
+// on a way that never doubles back through a country (hopStopFits).
 // The closed trip: a desert or mountain range closed (on any continent) that's in the way. It's picked only when
 // there's still a way around, worked out on the map without the closed countries: 1 to 3 more hops, 12 at most.
 // So closing the Gobi (China and Mongolia) or the Rockies (the United States and Canada) never leaves a trip impossible.
@@ -203,7 +209,7 @@ async function hopPickWorld(avoid = [], mix = false){
     } else if(kind === 'stop' && stops.length){
       const v = pick(stops); if(v.vc.includes(s) || used.has(v.via)) continue;
       const via = y => Math.min(...v.vc.map(c => (dist[c] ?? 99) + (distFrom(c)[y] ?? 99)));
-      const t = shuffle(names.filter(y => far(y) && !used.has(y) && !v.vc.includes(y))).find(y => { const b = via(y); return b - dist[y] <= 3 && b <= 12; }); if(!t) continue;
+      const t = shuffle(names.filter(y => far(y) && !used.has(y) && !v.vc.includes(y))).find(y => { const b = via(y); return b - dist[y] <= 3 && b <= 12 && hopStopFits(g, s, y, v.vc, b); }); if(!t) continue;
       trip = {s, g: t, best: via(t), via: v.via, vk: v.vk, vc: v.vc.slice()};
     } else if(kind === 'landmark'){ // a landmark to get to
       const l = shuffle(lms.filter(l => far(l.c) && !used.has(l.n) && !used.has(l.c)))[0]; if(!l) continue;

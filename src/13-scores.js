@@ -134,6 +134,7 @@ async function renderScores(){
             ${off.length ? `<p class="muted notyet">${on.length ? 'Not started yet' : 'Nobody has started these yet'}: ${off.map(t => esc(t.tab === t.name ? t.name : t.tab)).join(' · ')}</p>` : ''}`; })()}
       </section>`;
   }
+  screenReady('scrScores');
 }
 $('scoresBody').addEventListener('click', e => {
   if(e.target.closest('#badgesBtn')){ openBadges(); return; }

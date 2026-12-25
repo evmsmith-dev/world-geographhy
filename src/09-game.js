@@ -133,7 +133,7 @@ function fitMap(reset){
 // a new game starts at the top of the page, with the map sized to fit
 function showWholeMap(fresh){
   if(fresh){ barReserve = 0; window.scrollTo(0, 0); }
-  requestAnimationFrame(() => fitMap());
+  requestAnimationFrame(() => { fitMap(); screenReady('scrPlay'); });
 }
 if('ResizeObserver' in window){ const ro = new ResizeObserver(() => fitMap()); ro.observe($('play')); ro.observe($('results')); }
 addEventListener('resize', () => fitMap());

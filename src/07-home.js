@@ -61,7 +61,7 @@ async function renderHome(){
         <span class="meter" aria-hidden="true"><i style="width:${Math.round(100*learned/total)}%"></i></span>
         <span class="rprog">${learned} of ${total} learned</span>
       </button>`).join('')}</div></section>`;
-  growBars($('homeGroups'), `home ${player.id}`);
+  growBars($('homeGroups'), `home ${player.id}`); screenReady('scrHome');
   raceFromLink(); // a race link, or a race left open (src/20-race.js)
   coopFromLink(); // the same for Fill a map together (src/21-coop.js)
   hopFromLink(); // and for Border Hop (src/22-hop.js)
@@ -115,7 +115,7 @@ async function renderRegion(){
     <h2 class="more">More ways to play</h2>
     <div class="modelist">
       <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mi">${ICON.clock}</span><span class="mn">Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${raceModeButton(t)}${coopModeButton(t)}${hopModeButton(t)}</div>`;
-  growBars($('regionBody'), `${player.id} ${t.id} ${pp}`);
+  growBars($('regionBody'), `${player.id} ${t.id} ${pp}`); screenReady('scrRegion');
 }
 // which of the four steps (Learn, Find it, Practice, Test) to do now; 4 means all of them are done
 const stepNow = (st, n) => st.best === n ? 4 : st.learned >= n ? 3 : st.learned >= n / 2 ? 2 : st.learned || st.items.filter(i => i.studied).length >= n / 2 ? 1 : 0;

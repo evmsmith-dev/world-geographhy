@@ -458,17 +458,17 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
 /* ---------- overlays: bottom sheet, dialog, guide ---------- */
-:is(.scrim,.scrimaway){position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease-out}
-:is(.panel,.panelaway){position:relative;background:var(--sheet);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgb(0 0 0 / .25);outline:none;animation:up .22s cubic-bezier(.3,.7,.3,1)}
+:is(.scrim,.scrimaway){position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;animation:fade .3s ease-out}
+:is(.panel,.panelaway){position:relative;background:var(--sheet);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgb(0 0 0 / .25);outline:none;animation:up .36s cubic-bezier(.33,.6,.4,1)}
 :is(.panel,.panelaway) .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 :is(.panel,.panelaway) h2{font-size:1.45rem;margin-bottom:12px;padding-right:44px}
 :is(.panel,.panelaway) .x{position:absolute;top:10px;right:10px;width:42px;height:42px;padding:0;font-size:1.4rem;line-height:1;border-color:transparent;background:transparent}
 :is(.scrim,.scrimaway).center{align-items:center;padding:16px}
-:is(.scrim,.scrimaway).center :is(.panel,.panelaway){border-radius:14px;max-width:420px;padding:20px;animation:pop .18s ease-out}
+:is(.scrim,.scrimaway).center :is(.panel,.panelaway){border-radius:14px;max-width:420px;padding:20px;animation:pop .28s ease-out}
 :is(.scrim,.scrimaway).full :is(.panel,.panelaway){max-width:620px;max-height:100%;height:100%;border-radius:0;padding-top:calc(16px + env(safe-area-inset-top,0px))}
 @media (min-width:700px){
   :is(.scrim,.scrimaway){align-items:center;padding:24px}
-  :is(.panel,.panelaway){border-radius:14px;padding-bottom:20px;animation:pop .18s ease-out}
+  :is(.panel,.panelaway){border-radius:14px;padding-bottom:20px;animation:pop .28s ease-out}
   :is(.panel,.panelaway) .grab{display:none}
   :is(.scrim,.scrimaway).full :is(.panel,.panelaway){height:auto;max-height:100%;border-radius:14px;padding-top:20px}
 }
@@ -484,17 +484,17 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .hasbar .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
 @keyframes fade{from{opacity:0}}
 /* a closed panel slides away (panelAway in src/26-motion.js) */
-.scrimaway{pointer-events:none;animation:fadeaway .17s ease-in forwards}
-.scrimaway .panelaway{animation:downaway .17s ease-in forwards}
+.scrimaway{pointer-events:none;animation:fadeaway .26s ease-in-out forwards}
+.scrimaway .panelaway{animation:downaway .26s ease-in-out forwards}
 .scrimaway .panelaway *{animation:none!important}
-.scrimaway.center .panelaway{animation:popaway .17s ease-in forwards}
+.scrimaway.center .panelaway{animation:popaway .26s ease-in-out forwards}
 @keyframes fadeaway{to{opacity:0}}
-@keyframes downaway{to{transform:translateY(60px)}}
+@keyframes downaway{to{transform:translateY(90px)}}
 @keyframes popaway{to{transform:scale(.96)}}
-.toast.going{pointer-events:none;animation:toastaway .16s ease-in forwards}
+.toast.going{pointer-events:none;animation:toastaway .22s ease-in-out forwards}
 @keyframes toastin{from{opacity:0;translate:0 14px}}
 @keyframes toastaway{to{opacity:0;translate:0 14px}}
-@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes up{from{transform:translateY(70px);opacity:0}}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .field label,.fieldlabel{font-family:var(--display);font-weight:500;letter-spacing:.05em;color:var(--muted)}
@@ -520,7 +520,7 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .note{color:var(--muted);font-size:.95rem;margin:16px 0}
 
 /* ---------- toast ---------- */
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--btn);color:var(--btn-fg);border-radius:10px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0 / .25);width:max-content;max-width:calc(100% - 32px);animation:toastin .2s ease-out}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--btn);color:var(--btn-fg);border-radius:10px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0 / .25);width:max-content;max-width:calc(100% - 32px);animation:toastin .32s cubic-bezier(.33,.6,.4,1)}
 /* on the end screen it sits over the map, so it doesn't cover the stars and the score */
 body:has(#scrPlay:not([hidden]) #results:not([hidden])) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 76px)}
 .toast > svg{width:52px;height:52px;flex:none}

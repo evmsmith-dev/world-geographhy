@@ -37,7 +37,7 @@ async function renderTour(t, draw){
       <button class="modebig" data-tour="${t.id}" data-tmode="${m}"><span class="mi">${m === 'find' ? ICON.pin : m === 'name' ? ICON.pencil : m === 'country' ? ICON.flag : ICON.world}</span>
         <span class="mn">${x.name}</span><span class="md">${esc(x.desc(t))}</span>${saved[i] ? `<span class="resume">Keep going: ${saved[i].i} of ${saved[i].qs.length}</span>` : `<span class="mgo">${ICON.go}</span>`}
       </button>`).join('')}</div>`;
-  growBars($('regionBody'), `${player.id} ${t.id}`);
+  growBars($('regionBody'), `${player.id} ${t.id}`); screenReady('scrRegion');
 }
 $('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-tmode]'); if(b) startTour(TOUR[b.dataset.tour], b.dataset.tmode); });
 

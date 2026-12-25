@@ -172,7 +172,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .dailybtn .streak{grid-row:1/3;grid-column:2;align-self:center;display:flex;flex-direction:column;align-items:center;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums}
 .dailybtn .streak small{font-family:var(--body);font-weight:500;font-size:.75rem;opacity:.85;margin-top:2px}
 .dailybtn.done{background:var(--sheet);border-color:var(--line);box-shadow:none}
-.dailydone{max-width:560px;margin:0 auto;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.dailydone{max-width:560px;margin:40px auto 0;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .dailydone h2{font-size:1.8rem}
 .dailydone p{color:var(--muted);max-width:40ch}
 .bigstreak{display:block;font-family:var(--display);font-weight:800;font-size:1.6rem;color:var(--ink);margin-bottom:4px}
@@ -264,7 +264,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .tchip #chipText small{font-family:var(--body);font-weight:500;font-size:.85rem;letter-spacing:0;color:var(--muted)}
 .tchip .caret{flex:none;color:var(--muted);font-size:.8rem}
 .clock{font-family:var(--display);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.04em;padding:0 6px;white-space:nowrap}
-.statusline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.statusline{position:relative;margin:8px 0;padding-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
 .sub2{color:var(--muted);max-width:60ch}
 .tally{font-family:var(--display);font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tally b{font-size:1.4rem}
@@ -328,8 +328,12 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 .opts li .tag{color:var(--muted);font-size:.85rem}
 .opts .none{color:var(--muted);cursor:default}
 .nav{display:flex;gap:6px}
-.feedback{flex-basis:100%;margin:0;min-height:1.4em}
-.feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+.feedback{flex-basis:100%;margin:0;min-height:40px;line-height:1.35} /* room for one line of right or wrong, so the map keeps its size */
+/* right and wrong: a tinted box with a round check or cross in front */
+.feedback.ok,.feedback.bad{position:relative;padding:7px 12px 7px 44px;border-radius:12px;min-height:40px;line-height:1.35;color:var(--ink)}
+.feedback.ok{background:var(--ok-bg)} .feedback.bad{background:var(--bad-bg)}
+.feedback.ok::before,.feedback.bad::before{content:'';position:absolute;left:9px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--ok) center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E")}
+.feedback.bad::before{background-color:var(--bad);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11m0-11l-11 11'/%3E%3C/svg%3E")}
 .feedback b{color:var(--ink)}
 
 /* ---------- Find it & Easy answers ---------- */
@@ -337,6 +341,18 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 .choices{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .choices button{min-height:54px;font-size:1.1rem;font-weight:700;background:var(--bg);white-space:normal;line-height:1.2}
 .choices button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+/* as you play (src/25-play-feel.js) */
+.map .st{transform-box:fill-box;transform-origin:center}
+.map .spark{pointer-events:none;transform-box:fill-box;transform-origin:center}
+.map .nametag{pointer-events:none;text-anchor:middle;font-family:var(--display);font-weight:800;fill:var(--deepink);stroke:#fff;paint-order:stroke;stroke-linejoin:round;transition:opacity .25s}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:8px;display:flex;gap:4px;border-radius:9px;overflow:hidden}
+.pbar.whole{gap:0;background:rgb(255 255 255 / .22)}
+.pbar i{flex:1;border-radius:9px;background:rgb(255 255 255 / .22)}
+.pbar.whole i{flex:none;border-radius:0;transition:width .25s}
+.pbar .y{background:var(--go)} .pbar .n{background:rgb(255 255 255 / .62)}
+.soundbtn{width:42px;height:42px;min-height:0;padding:0;flex:none;margin-right:auto;display:inline-grid;place-items:center;background:var(--sheet);box-shadow:0 1px 4px rgb(0 0 0 / .15)}
+.soundbtn .icon{width:22px;height:22px}
+.soundbtn[aria-pressed="false"]{color:var(--muted)}
 .map .st.wrongflash,.map .st.wrongflash:hover{fill:var(--bad)}
 .bars i.f{background:var(--sel)}
 .cap .k.f{background:var(--sel)}
@@ -355,8 +371,20 @@ img.lmpic{display:block;aspect-ratio:5/4;height:auto;border-radius:12px;box-shad
 svg.shape .flagframe{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
 
 /* ---------- review ---------- */
-.rbar{position:static;box-shadow:none}
-.score{font-family:var(--display);font-size:1.2rem;letter-spacing:.03em}
+.rbar{position:relative;box-shadow:none;justify-content:center;text-align:center;margin-top:34px;padding-top:0;gap:8px 10px}
+.rbar .feedback{min-height:0}
+.rbar .scoreh{flex-basis:100%;font-size:1.7rem;line-height:1.1}
+.score{flex-basis:100%;font-size:1.1rem;line-height:1.3;text-wrap:balance}
+/* the stars stand on the top edge of the card */
+.stars{flex-basis:100%;display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:-30px}
+.stars:empty{display:none}
+.stars svg{width:54px;height:54px;overflow:visible}
+.stars svg:nth-child(2){width:72px;height:72px}
+.stars path{fill:#dfe6e4;stroke:#a9b8b9;stroke-width:1.6;stroke-linejoin:round}
+.stars .on path{fill:var(--go);stroke:var(--goedge)}
+.stars.land .on{animation:starin .48s cubic-bezier(.3,1.5,.5,1) backwards}
+.stars.land .on:nth-child(1){animation-delay:.15s} .stars.land .on:nth-child(2){animation-delay:.37s} .stars.land .on:nth-child(3){animation-delay:.59s}
+@keyframes starin{from{transform:scale(0) rotate(-40deg)}}
 .review{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .review h2{font-size:1.25rem;margin:0 0 8px}
 .review ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -453,6 +481,8 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--btn);color:var(--btn-fg);border-radius:10px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0 / .25);width:max-content;max-width:calc(100% - 32px);animation:pop .2s ease-out}
+/* on the end screen it sits over the map, so it doesn't cover the stars and the score */
+body:has(#scrPlay:not([hidden]) #results:not([hidden])) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 76px)}
 .toast > svg{width:52px;height:52px;flex:none}
 .toast span{font-weight:700}
 .toast > svg + span{flex:1 1 180px}
@@ -525,7 +555,7 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 
 /* short screens during a map game: the instructions line goes so the whole game fits without scrolling */
 #scrPlay.compact .statusline .sub2{display:none}
-#scrPlay.compact .statusline{margin:4px 0 6px!important}
+#scrPlay.compact .statusline{margin:4px 0 6px}
 
 /* the place screen is one centered column: header, Explore button, tabs and modes all line up */
 #scrRegion > *{width:100%;max-width:640px;margin-inline:auto}

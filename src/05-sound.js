@@ -49,21 +49,31 @@ function sayParts(n){
   const R = REGIONS.find(r => r.topics.some(t => t.id === T.id)) || {topics:[T]}, cap = capitalOf(R, n);
   return cap && cap !== n ? [n, '. Its capital is', cap] : [n];
 }
-const sayBtn = (label, parts) => CAN_SAY ? `<button class="say" type="button" data-say="${esc(JSON.stringify(parts))}" aria-label="Say ${esc(label)}">🔊</button>` : '';
+const sayBtn = (label, parts) => CAN_SAY ? `<button class="say" type="button" data-say="${esc(JSON.stringify(parts))}" aria-label="Say ${esc(label)}">${ICON.speaker}</button>` : '';
 document.addEventListener('click', e => { const b = e.target.closest('.say'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ say(...JSON.parse(b.dataset.say)); }catch(err){} }, true);
 
+// A soft wooden sound, like a marimba: a plain tone with a short, quiet one four times higher on top.
+const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319]; // notes that sound good in any order
+let inARow = 0;
+function woodNote(f, at, len){
+  [[f, .3, len], [f * 4, .06, len * .3]].forEach(([freq, loud, l]) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(loud, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + l);
+    o.connect(g).connect(actx.destination); o.start(at); o.stop(at + l);
+  });
+}
 function sound(kind){
+  // each right answer in a row starts one step higher, up to the top of the scale; a miss starts over
+  const step = kind === 'right' ? inARow = Math.min(inARow + 1, 6) : 0;
+  if(kind !== 'right' && kind !== 'tap') inARow = 0;
   if(!player || !player.prefs.sound) return;
   try{
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = {right:[[660,0],[880,.09]], wrong:[[240,0],[190,.13]], done:[[523,0],[659,.11],[784,.22],[1047,.33]], tap:[[740,0]]}[kind];
-    const t0 = actx.currentTime;
-    notes.forEach(([f,dt]) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0+dt); g.gain.exponentialRampToValueAtTime(0.16, t0+dt+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+dt+0.24);
-      o.connect(g).connect(actx.destination); o.start(t0+dt); o.stop(t0+dt+0.26);
-    });
+    if(actx.state === 'suspended') actx.resume(); // browsers put it to sleep when the game was in the background
+    const notes = {right:[[SCALE[step - 1], 0], [SCALE[step + 1], .09]], late:[[SCALE[0], 0]], wrong:[[196, 0, .3], [165, .12, .35]], tap:[[587, 0, .2]],
+      end:[[523, .1], [659, .26]], done:[[523, .1, .8], [659, .26, .8], [784, .42, .8], [1047, .58, .9]]}[kind];
+    notes.forEach(([f, dt, len = .5]) => woodNote(f, actx.currentTime + dt, len));
   }catch(e){}
 }
 function confetti(){

@@ -1,0 +1,51 @@
+// What a game shows as you play: the name on the map, the progress bar, the stars at the end, and the sound button.
+import { test, expect, newPlayer, goHome, openTopic, startMode, tapPlace, findTarget, mapSettled } from './helpers.js';
+
+const TOPIC = 'oc-landmarks'; // six places
+const otherThan = (page, t) => page.evaluate(t => [...document.querySelectorAll('#map path.st:not(.ok)')].map(p => p.dataset.n).find(n => n !== t), t);
+async function findAll(page, missFirst){
+  await newPlayer(page);
+  await openTopic(page, 'Oceania', TOPIC);
+  await startMode(page, 'find');
+  await mapSettled(page);
+  for(let i = 0; i < 6; i++){
+    const before = await page.textContent('#findQ'), t = await findTarget(page, TOPIC);
+    if(missFirst && i === 0){ await tapPlace(page, await otherThan(page, t)); await expect(page.locator('#feedback')).toHaveClass(/bad/); }
+    await tapPlace(page, t);
+    await expect(page.locator('#feedback')).toHaveClass(/ok/);
+    if(i < 5){ await expect(page.locator('#map .nametag')).toHaveText(t); await expect(page.locator('#findQ')).not.toHaveText(before); }
+    if(i === 2) expect(await page.$eval('.pbar .y', e => e.style.width), 'half way along the progress bar').toBe('50%');
+  }
+  await expect(page.locator('#results')).toBeVisible();
+}
+
+test('every place found on the first try is Perfect!, with three stars', async ({page}) => {
+  await findAll(page, false);
+  await expect(page.locator('#scoreH')).toHaveText('Perfect!');
+  await expect(page.locator('#stars')).toHaveAttribute('aria-label', '3 of 3 stars');
+  await expect(page.locator('#map .spark')).toHaveCount(0); // the sparks clean up after themselves
+});
+
+test('a place found on the second try counts as found, but the game is not Perfect', async ({page}) => {
+  await findAll(page, true);
+  await expect(page.locator('#scoreH')).toHaveText('You found them all!');
+  await expect(page.locator('#score')).toContainText('6 out of 6 found, 5 on the first try');
+  await expect(page.locator('#stars')).toHaveAttribute('aria-label', '2 of 3 stars');
+  await expect(page.locator('#goodList')).toContainText('took 2 tries');
+});
+
+test('the sound button next to the map turns sounds off, and it stays off', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'Oceania', TOPIC);
+  await startMode(page, 'find');
+  const b = page.locator('#soundBtn');
+  await expect(b).toHaveAttribute('aria-pressed', 'true');
+  await b.click();
+  await expect(b).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await page.waitForFunction(() => window.WGQ_TEST);
+  if(await page.locator('.ptile').first().isVisible()) await page.locator('.ptile').first().click();
+  await openTopic(page, 'Oceania', TOPIC);
+  await startMode(page, 'find');
+  await expect(b).toHaveAttribute('aria-pressed', 'false');
+});

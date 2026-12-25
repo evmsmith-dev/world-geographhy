@@ -132,13 +132,13 @@ function mixTip(right, wrong){
   const a = ITEM[right], b = ITEM[wrong]; if(!a || !b || right === wrong || a.kind === 'ocean' || b.kind === 'ocean') return '';
   const lead = T.showsItem ? `${key(wrong)} is the capital of ${wrong}. ` : '';
   const look = lookalikeTip(right, wrong);
-  if(look) return `<span class="mixtip">💡 ${esc(lead)}${esc(look)}</span>`;
+  if(look) return `<span class="mixtip">${ICON.bulb} ${esc(lead)}${esc(look)}</span>`;
   if((MIXMEM[T.id + ':' + pairKey(right, wrong)] || 0) < 2) return '';
   const dx = a.c[0] - b.c[0], dy = a.c[1] - b.c[1];
   const dir = Math.abs(dy) > Math.abs(dx) * 0.7 ? (dy < 0 ? 'north' : 'south') : (dx < 0 ? 'west' : 'east');
   const area = it => Math.max(1, (it.b[2]-it.b[0]) * (it.b[3]-it.b[1])), k = area(a) / area(b);
   const size = k > 1.8 ? ' and bigger' : k < 1/1.8 ? ' and smaller' : '';
-  return `<span class="mixtip">💡 You've mixed up ${esc(right)} and ${esc(wrong)}. ${esc(lead)}${esc(right)} is ${dir} of ${esc(wrong)}${size}.</span>`;
+  return `<span class="mixtip">${ICON.bulb} You've mixed up ${esc(right)} and ${esc(wrong)}. ${esc(lead)}${esc(right)} is ${dir} of ${esc(wrong)}${size}.</span>`;
 }
 // the mixed-up place stays marked for a few seconds, even when the map repaints
 let MIX = null;
@@ -148,15 +148,16 @@ function flashMix(n){
   const mark = on => [els[n], DOTS[n]].forEach(el => el && el.classList.toggle('mixup', on));
   setTimeout(() => mark(true), 0); setTimeout(() => { if(MIX && MIX.n === n && Date.now() >= MIX.until - 50){ mark(false); MIX = null; } }, 2600);
 }
-function flashWrong(n){ [els[n], DOTS[n]].forEach(el => { if(!el) return; el.classList.add('wrongflash'); setTimeout(() => el.classList.remove('wrongflash'), 700); }); }
+function flashWrong(n){ [els[n], DOTS[n]].forEach(el => { if(!el) return; el.classList.add('wrongflash'); setTimeout(() => el.classList.remove('wrongflash'), 700); }); shakePlace(n); }
 function findTap(n){
   const t = findTarget(); if(!t || G.busy) return;
   G.active = true;
   if(n === t){
     G.solved[t] = G.round; G.answers[t] = t;
-    recordItem(player.id, T.id, t, G.tries === 0); sound('right');
+    if(G.tries) (G.late = G.late || {})[t] = G.tries + 1; // found, but not on the first try
+    recordItem(player.id, T.id, t, G.tries === 0); sound(G.tries ? 'late' : 'right');
     feedback(`Yes! That's <b>${esc(the(t))}</b>${T.showsItem ? `. Its capital is ${esc(key(t))}` : ''}.`, 'ok');
-    current = t; paint(); G.busy = true; setTimeout(nextFind, 900); return;
+    current = t; paint(); popPlace(t, true); G.busy = true; setTimeout(nextFind, 900); return;
   }
   if(isSolved(n) || G.answers[n]){ feedback(`That's ${esc(the(n))}. You already did that one. Keep looking!`); flashWrong(n); return; }
   if(n === G.lastWrong){ feedback(`That's ${esc(the(n))} again. Try another place!`, 'bad'); flashWrong(n); return; } // a second tap on the same wrong place (often by accident) doesn't use up a try
@@ -169,7 +170,7 @@ function revealFind(msg){
   const t = findTarget(); if(!t) return;
   G.answers[t] = G.firstWrong || 'skipped';
   recordItem(player.id, T.id, t, false);
-  current = t; focusItem(t); feedback(msg, 'bad'); paint();
+  current = t; focusItem(t); feedback(msg, 'bad'); paint(); popPlace(t, false);
   G.busy = true; setTimeout(nextFind, 2000);
 }
 function nextFind(){

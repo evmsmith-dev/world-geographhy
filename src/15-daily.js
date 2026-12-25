@@ -97,7 +97,8 @@ async function startRun(run){
   $('chipText').innerHTML = `${esc(run.title)}<small>Getting your questions ready…</small>`; $('sub').textContent = ''; $('tally').textContent = ''; $('clock').hidden = true;
   $('dailyHome').textContent = run.home === 'scrRegion' ? 'Back' : 'Back home';
   try{ await loadMixes(); const was = run.saved;
-    DAILY = {...run, qs: was ? was.qs : await run.pick(), i: was ? was.i : 0, right: was ? was.right : 0, missed: was ? was.missed : [], tries: 0, busy: false}; }
+    DAILY = {...run, qs: was ? was.qs : await run.pick(), i: was ? was.i : 0, right: was ? was.right : 0, missed: was ? was.missed : [], tries: 0, busy: false};
+    DAILY.res = DAILY.qs.slice(0, DAILY.i).map(q => !DAILY.missed.some(m => m.t === q.t && m.n === q.n)); } // right or not, for the row of dots
   catch(e){ $('sub').textContent = 'The questions could not load. Check your internet connection, then go back and try again.'; return; }
   // runs use their own controls
   ['.combo','#submit','.nav','#reviewBtn','#skipBtn'].forEach(sel => { const el = $('play').querySelector(sel); if(el && !el.hidden){ el.hidden = true; el.setAttribute('data-dhide',''); } });
@@ -111,7 +112,7 @@ async function dailyShow(){
   DAILY.tries = 0; DAILY.busy = false; const pic = q.style === 'pick' && T.landmarks; // a landmark: "Which landmark is this?" with its picture, not its place
   current = q.style === 'pick' && !pic ? q.n : null;
   $('chipText').innerHTML = `${esc(DAILY.title)}<small>${DAILY.clock ? esc(T.name) : `Question ${DAILY.i+1} of ${DAILY.qs.length} · ${esc(T.name)}`}</small>`;
-  $('tally').innerHTML = `<b>${DAILY.right}</b> right`;
+  $('tally').innerHTML = `<b>${DAILY.right}</b> right${runBar()}`;
   feedback('');
   if(q.style === 'mystery') return mysteryShow(q);
   const fq = $('findQ'), ch = $('choices');
@@ -146,16 +147,17 @@ function dailyPaint(reveal, mark){
   });
   if(current && !sinks(ITEM[current])){ svg.appendChild(els[current]); raiseDots(current); }
 }
-function dailyAnswer(right, msg){
+// found: the place was tapped, but not on the first try, so it doesn't count as right (there's no need for the wrong sound, though)
+function dailyAnswer(right, msg, found = right){
   const q = DAILY.qs[DAILY.i];
-  DAILY.busy = true; if(right) DAILY.right++; else DAILY.missed.push(q);
+  DAILY.busy = true; DAILY.res[DAILY.i] = right; if(right) DAILY.right++; else DAILY.missed.push(q);
   recordItem(player.id, q.t, q.n, right);
   if(DAILY.save) DB.put('games', {key: DAILY.save, pid: player.id, topic: DAILY.tour, mode: DAILY.mode, qs: DAILY.qs, i: DAILY.i + 1, right: DAILY.right, missed: DAILY.missed, updated: Date.now()}); // pick up here next time
-  sound(right ? 'right' : 'wrong');
-  feedback(msg, right ? 'ok' : 'bad');
-  $('tally').innerHTML = `<b>${DAILY.right}</b> right`;
-  current = q.n; dailyPaint(null, {[q.n]: right ? 'ok' : 'sel'}); if(!right) focusItem(q.n);
-  let wait = DAILY.clock ? (right ? 450 : 1300) : DAILY.mysteryOf ? (right ? 2200 : 3000) : right ? 1000 : 2200; // Beat the Clock moves on fast; a solved mystery takes a moment to read
+  sound(right ? 'right' : found ? 'late' : 'wrong');
+  feedback(msg, found ? 'ok' : 'bad');
+  $('tally').innerHTML = `<b>${DAILY.right}</b> right${runBar()}`;
+  current = q.n; dailyPaint(null, {[q.n]: found ? 'ok' : 'sel'}); if(!found) focusItem(q.n); popPlace(q.n, found);
+  let wait = DAILY.clock ? (right ? 450 : 1300) : DAILY.mysteryOf ? (right ? 2200 : 3000) : right ? 1000 : found ? 1600 : 2200; // Beat the Clock moves on fast; a solved mystery takes a moment to read
   if(window.WGQ_TEST && WGQ_TEST.quickNext) wait = 60; // only in the automatic checks (?test), for long runs
   setTimeout(() => { if(!DAILY || DAILY.ended) return; DAILY.i++; if(DAILY.i < DAILY.qs.length) dailyShow(); else (DAILY.finish || dailyFinish)(); }, wait);
 }
@@ -164,7 +166,7 @@ function dailyTap(n){
   if(q.style === 'mystery'){ mysteryTap(n); return; }
   if(q.style !== 'find') return;
   const thatIs = T.showsItem ? `That's ${esc(n)}. Its capital is ${esc(key(n))}.` : `That's ${esc(the(n))}.`;
-  if(n === q.n){ dailyAnswer(DAILY.tries === 0, `Yes! That's <b>${esc(the(n))}</b>.`); return; }
+  if(n === q.n){ dailyAnswer(DAILY.tries === 0, `Yes! That's <b>${esc(the(n))}</b>.${DAILY.tries ? ' You found it on the second try.' : ''}`, true); return; }
   DAILY.tries++; flashWrong(n); noteMix(q.n, n);
   if(DAILY.tries < (DAILY.clock ? 1 : 2)){ sound('wrong'); feedback(`${thatIs} Try once more! ${mixTip(q.n, n)}`, 'bad'); return; }
   dailyAnswer(false, `${thatIs} Here is <b>${esc(q.n)}</b>. ${mixTip(q.n, n)}`);
@@ -191,14 +193,16 @@ async function dailyFinish(){
   }
   d.plays = (d.plays||0) + 1; if(score === 10) d.perfect = (d.perfect||0) + 1;
   player.daily = d; await DB.put('players', player);
-  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false;
+  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false; $('sub').textContent = '';
   const st = streakNow(player);
   $('dailyDoneH').textContent = score === 10 ? '10 out of 10! Perfect!' : `You got ${score} out of 10!`;
   $('dailyDoneP').innerHTML = first
     ? `<span class="bigstreak">${ICON.flame} ${st.streak} day${st.streak===1?'':'s'} in a row</span>${st.streak > 1 ? 'Keep it going tomorrow!' : 'Come back tomorrow to make it 2 days!'}`
     : `You already did today's Daily 10, so your streak stays at ${st.streak}. Nice extra practice!`;
   $('chipText').innerHTML = 'Daily 10<small>All done</small>';
-  if(score >= 8){ confetti(); sound('done'); }
+  showStars($('dailyStars'), starsFor(score / 10));
+  if(score >= 8) confetti();
+  sound(score >= 8 ? 'done' : 'end');
   DAILY.busy = true;
   checkBadges();
 }

@@ -83,7 +83,7 @@ async function tourFinish(){
     player.feats = {...(player.feats || {}), worldtour: true, worldtourN: ((player.feats || {}).worldtourN || 0) + 1};
     await DB.put('players', player);
   }
-  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false;
+  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false; $('sub').textContent = '';
   $('dailyDoneH').textContent = !missed.length ? `${total} out of ${total}! Perfect!` : `You got ${R.right} out of ${total}!`;
   const names = missed.map(q => q.n);
   $('dailyDoneP').innerHTML = missed.length
@@ -91,7 +91,9 @@ async function tourFinish(){
        <button class="secondary" id="tourAgain">Practice the ${missed.length === 1 ? 'one' : missed.length} you missed</button>`
     : R.mode === 'quick' ? 'Every one right. Come back for another World 20!' : `Every one right, all around the world!`;
   $('chipText').innerHTML = `${esc(R.title)}<small>All done</small>`;
-  if(R.right >= total * 0.8){ confetti(); sound('done'); }
+  showStars($('dailyStars'), starsFor(R.right / total));
+  if(R.right >= total * 0.8) confetti();
+  sound(R.right >= total * 0.8 ? 'done' : 'end');
   checkBadges();
 }
 $('dailyDone').addEventListener('click', e => {

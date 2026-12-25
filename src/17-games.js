@@ -37,12 +37,15 @@ async function beatFinish(){
   player.clock = {...(player.clock || {}), [t.id]: Math.max(before, got)};
   player.feats = {...(player.feats || {}), beatBest: Math.max((player.feats || {}).beatBest || 0, got)};
   await DB.put('players', player);
-  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false;
+  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false; $('sub').textContent = '';
   $('dailyDoneH').textContent = `Time's up! You got ${got} right!`;
-  $('dailyDoneP').innerHTML = `${got > before && before ? `<span class="bigstreak">🏆 New best!</span>Your old best was ${before}.` : got > before ? `That's your best for ${esc(t.name)}. Can you beat it?` : before ? `Your best for ${esc(t.name)} is ${before}.` : 'Tap as fast as you can. Try again!'}
+  $('dailyDoneP').innerHTML = `${got > before && before ? `<span class="bigstreak">${ICON.trophy} New best!</span>Your old best was ${before}.` : got > before ? `That's your best for ${esc(t.name)}. Can you beat it?` : before ? `Your best for ${esc(t.name)} is ${before}.` : 'Tap as fast as you can. Try again!'}
     <button class="secondary" id="runAgain">Play again</button>`;
   $('chipText').innerHTML = `Beat the Clock<small>${esc(t.name)} · Time's up</small>`;
-  if(got > before && got >= 5){ confetti(); sound('done'); }
+  showStars($('dailyStars'), 0); // no stars here: the aim is to beat your own best
+  const best = got > before && got >= 5;
+  if(best) confetti();
+  sound(best ? 'done' : 'end');
   checkBadges();
 }
 
@@ -62,7 +65,7 @@ function openMysteryPicker(){
   const best = player.mystery || {};
   const panel = openPanel({kind:'sheet', title:'Mystery Country', html:`<p class="muted">Where should the mystery places be?</p>
     <div class="mysterypick">${MYSTERY_PLACES.map(r => `<button data-mystery="${esc(r)}"><span>${esc(r === 'United States' ? 'United States (states)' : r)}</span>${best[r] ? `<small>Best: ${best[r]}</small>` : ''}</button>`).join('')}
-    <button data-mystery="*" class="surprise"><span>🎲 Surprise me</span>${best['*'] ? `<small>Best: ${best['*']}</small>` : ''}</button></div>`});
+    <button data-mystery="*" class="surprise"><span>${ICON.dice} Surprise me</span>${best['*'] ? `<small>Best: ${best['*']}</small>` : ''}</button></div>`});
   panel.addEventListener('click', e => { const b = e.target.closest('[data-mystery]'); if(b) popLayer(() => startMystery(b.dataset.mystery)); });
 }
 async function startMystery(region){
@@ -156,7 +159,7 @@ async function mysteryShow(q){
   R.clues = await mysteryClues(q.n); R.clue = 0; R.guessed = [];
   if(DAILY !== R) return;
   $('chipText').innerHTML = `${esc(R.title)}<small>Mystery ${R.i + 1} of ${R.qs.length} · ${esc(T.group)}</small>`;
-  $('tally').innerHTML = `<b>${R.points}</b> points`;
+  $('tally').innerHTML = `<b>${R.points}</b> points${runBar()}`;
   $('sub').textContent = `Read the clue, then tap the mystery ${word} on the map. Each wrong guess shows another clue.`;
   $('choices').hidden = true; $('choices').innerHTML = '';
   dailyPaint(); showWholeMap(true);
@@ -195,7 +198,7 @@ function mysteryDone(found, guess){
   // dailyAnswer counts it, saves it and moves on; the points are Mystery Country's own
   dailyAnswer(found, found ? `Yes! It's <b>${esc(the(q.n))}</b>! You found it with ${R.clue + 1} clue${R.clue ? 's' : ''}: <b>+${got} point${got === 1 ? '' : 's'}</b>.`
     : `The mystery ${T.itemWord || 'state'} was <b>${esc(the(q.n))}</b>.`);
-  $('tally').innerHTML = `<b>${R.points}</b> points`;
+  $('tally').innerHTML = `<b>${R.points}</b> points${runBar()}`;
 }
 async function mysteryFinish(){
   const R = DAILY, max = R.qs.length * 6, key = R.mysteryOf, before = (player.mystery || {})[key] || 0;
@@ -203,13 +206,16 @@ async function mysteryFinish(){
   player.mystery = {...(player.mystery || {}), [key]: Math.max(before, R.points)};
   player.feats = {...(player.feats || {}), mysteryBest: Math.max((player.feats || {}).mysteryBest || 0, R.points)};
   await DB.put('players', player);
-  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false;
+  $('mapSheet').hidden = true; $('play').hidden = true; $('dailyDone').hidden = false; $('sub').textContent = '';
   $('dailyDoneH').textContent = `You scored ${R.points} points!`;
   $('dailyDoneP').innerHTML = `${R.right} of ${R.qs.length} mysteries solved, out of ${max} points.
-    ${R.points > before && before ? `<span class="bigstreak">🏆 New best!</span>` : before && R.points <= before ? ` Your best is ${before}.` : ''}
+    ${R.points > before && before ? `<span class="bigstreak">${ICON.trophy} New best!</span>` : before && R.points <= before ? ` Your best is ${before}.` : ''}
     <button class="secondary" id="runAgain">Play again</button>`;
   $('chipText').innerHTML = `${esc(R.title)}<small>All done</small>`;
-  if(R.points >= max * 0.6){ confetti(); sound('done'); }
+  const good = R.points >= max * 0.6; // a mystery takes a clue or two, so three stars don't need every point
+  showStars($('dailyStars'), good ? 3 : R.points >= max * 0.3 ? 2 : R.points ? 1 : 0);
+  if(good) confetti();
+  sound(good ? 'done' : 'end');
   checkBadges();
 }
 

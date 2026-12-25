@@ -72,7 +72,7 @@ const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion'];
 function showScreen(id){
   SCREENS.forEach(s => $(s).hidden = s !== id);
   const bar = id === 'scrHome' || id === 'scrScores';
-  $('navBar').hidden = !bar; document.body.classList.toggle('hasbar', bar);
+  $('navBar').hidden = !bar; if(id === 'scrPlay'){ showSound(); inARow = 0; } document.body.classList.toggle('hasbar', bar);
   [['barHome', 'scrHome'], ['homeScores', 'scrScores']].forEach(([b, s]) => s === id ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current'));
   window.scrollTo(0,0);
 }

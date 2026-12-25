@@ -53,7 +53,8 @@ async function review(){
   const finished = correct === PN().length;
   if(finished) await DB.del('games', G.key); else saveNow();
   showReview(false);
-  if(finished){ confetti(); sound('done'); }
+  if(finished) confetti();
+  sound(finished ? 'done' : 'end');
   afterGame();
 }
 function showReview(restoring){
@@ -61,13 +62,17 @@ function showReview(restoring){
   if(!restoring) animateTo({x:0, y:0, w:VW}); // the whole map, so the green and red can be seen together
   const missed = PN().filter(n => !isSolved(n)), good = PN().filter(isSolved);
   const thisRound = good.filter(n => G.solved[n] === G.round).length, pool = thisRound + missed.length;
+  // "Perfect!" and three stars are for every one right on the first try
+  const all = PN().length, late = good.filter(n => (G.late || {})[n]).length, perfect = !missed.length && G.round === 1 && !late;
+  showStars($('stars'), perfect ? 3 : starsFor(good.length / all, 2), restoring);
+  $('scoreH').textContent = perfect ? 'Perfect!' : !missed.length ? (G.mode === 'find' ? 'You found them all!' : 'You got them all!') : good.length >= all * .6 ? 'Well done!' : 'Good try!';
   $('score').innerHTML = missed.length === 0
-    ? (G.round===1 ? `<b>${PN().length} out of ${PN().length}!</b> A perfect score!` : `<b>You got all ${PN().length}!</b> It took ${G.round} rounds.`)
+    ? (perfect ? `<b>${all} out of ${all}</b> on the first try.` : G.round === 1 ? `<b>${all} out of ${all}</b> found, ${all - late} on the first try. Get them all first try for 3 stars!` : `<b>${all} out of ${all}</b> in ${G.round} rounds. Get them all first try for 3 stars!`)
     : G.round===1 ? `You got <b>${good.length}</b> out of ${PN().length}.`
     : `Round ${G.round}: <b>${thisRound}</b> of ${pool} right · ${good.length} of ${PN().length} in all`;
   $('badH').textContent = `Missed (${missed.length})`;
   $('goodH').textContent = `Right (${good.length})`;
-  const meta = n => [T.showsItem ? n : '', G.round>1 && isSolved(n) ? `round ${G.solved[n]}` : ''].filter(Boolean).join(' · ');
+  const meta = n => [T.showsItem ? n : '', G.round>1 && isSolved(n) ? `round ${G.solved[n]}` : '', isSolved(n) && (G.late || {})[n] ? `took ${G.late[n]} tries` : ''].filter(Boolean).join(' · ');
   if(G.mode === 'find') $('badList').innerHTML = missed.length ? missed.map(n => `<li data-n="${esc(n)}"><span class="right">${esc(T.showsItem ? `${key(n)} (${n})` : n)}</span>${sayBtn(key(n), [key(n)])}${G.answers[n] && G.answers[n] !== 'skipped' ? `<span class="rnd">you tapped ${esc(G.answers[n])}</span>` : G.answers[n]==='skipped' ? '<span class="rnd">skipped</span>' : ''}</li>`).join('') : '<li class="empty">None. Great job!</li>';
   else { const said = missed.filter(n => G.answers[n]), blank = missed.filter(n => !G.answers[n]); // ones never answered fold into one line
     $('badList').innerHTML = missed.length ? said.map(n => `<li data-n="${esc(n)}">${T.flags ? flagImg(n, 'tiny') : ''}<span class="you">${G.answers[n] ? esc(G.answers[n]) : 'blank'}</span> <span aria-hidden="true">→</span> <span class="right">${esc(key(n))}</span>${sayBtn(key(n), [key(n)])}${meta(n) ? `<span class="rnd">${esc(meta(n))}</span>` : ''}${mixTip(n, placeOf(G.answers[n]))}</li>`).join('') 
@@ -75,10 +80,11 @@ function showReview(restoring){
   $('goodList').innerHTML = good.length ? good.map(n => `<li data-n="${esc(n)}">${T.flags ? flagImg(n, 'tiny') : ''}<span class="right">${esc(key(n))}</span>${meta(n) ? `<span class="rnd">${esc(meta(n))}</span>` : ''}</li>`).join('') : '<li class="empty">None yet. Keep trying!</li>';
   $('retry').hidden = missed.length === 0;
   $('retry').textContent = `Try the ${missed.length} missed`;
+  $('restart').className = missed.length ? '' : 'primary';
   $('callout').textContent = 'Tap the map or a name in the lists to see where it is.';
   $('play').hidden = true; $('results').hidden = false;
-  legend([['--ok','Right'],['--bad','Missed'],['--sel','Picked']]);
-  subText(); paint();
+  legend([[G.mode === 'find' ? '--foundkey' : '--ok','Right'],['--bad','Missed'],['--sel','Picked']]);
+  $('sub').textContent = ''; paint();
   if(!restoring) window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'});
 }
 document.querySelector('.review').addEventListener('click', e => { const li = e.target.closest('li[data-n]'); if(li){ select(li.dataset.n); svg.scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'center'}); } });

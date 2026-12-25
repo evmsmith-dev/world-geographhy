@@ -7,7 +7,7 @@ function openSettings(){
   const p = player.prefs;
   const panel = openPanel({title:'Settings', html:`
     <div class="toggle"><div class="txt">Easy answers<small>Pick from 4 answers instead of typing, in Test and Practice.</small></div><button class="switch" role="switch" id="swEasy" aria-checked="${!!p.easy}" aria-label="Easy answers"></button></div>
-    ${CAN_SAY ? `<div class="toggle"><div class="txt">Say names out loud<small>Read names aloud on flashcards, in Find it and in Explore. You can always tap 🔊 to hear one.</small></div><button class="switch" role="switch" id="swSay" aria-checked="${!!p.say}" aria-label="Say names out loud"></button></div>` : ''}
+    ${CAN_SAY ? `<div class="toggle"><div class="txt">Say names out loud<small>Read names aloud on flashcards, in Find it and in Explore. You can always tap ${ICON.speaker} to hear one.</small></div><button class="switch" role="switch" id="swSay" aria-checked="${!!p.say}" aria-label="Say names out loud"></button></div>` : ''}
     <div class="toggle"><div class="txt">Up next suggestion<small>Show a suggestion on the home screen for what to play next.</small></div><button class="switch" role="switch" id="swUpnext" aria-checked="${p.upnext !== false}" aria-label="Up next suggestion"></button></div>
     <div class="toggle"><div class="txt">Sounds<small>Play a sound for right and wrong answers.</small></div><button class="switch" role="switch" id="swSound" aria-checked="${!!p.sound}" aria-label="Sounds"></button></div>
     <p class="muted" style="margin-top:8px;font-size:.9rem">These settings are just for ${esc(player.name)}.</p>
@@ -16,7 +16,7 @@ function openSettings(){
     <div class="rowbtns" style="justify-content:flex-start"><button id="doExport">Save a backup</button><button id="doImport">Load a backup</button></div>
     ${canInstall() ? `<p class="sect">App</p><p class="muted" style="font-size:.95rem;margin-bottom:10px">Put the game on your home screen. It opens like an app and works with no internet.</p><div class="rowbtns" style="justify-content:flex-start"><button id="doInstall">${ICON.phone} Install the game</button></div>` : ''}
     <p class="muted" style="margin-top:18px;font-size:.85rem">World Geography Quiz · version ${esc(BUILD.slice(0,16).replace('T',' '))}</p>`});
-  const flip = async (id, k) => { player.prefs[k] = !player.prefs[k]; panel.querySelector('#'+id).setAttribute('aria-checked', String(player.prefs[k])); await DB.put('players', player); if(k==='sound') sound('right'); if(k==='say' && player.prefs.say) say('Hello', player.name + '!'); };
+  const flip = async (id, k) => { player.prefs[k] = !player.prefs[k]; panel.querySelector('#'+id).setAttribute('aria-checked', String(player.prefs[k])); await DB.put('players', player); if(k==='sound'){ showSound(); sound('right'); } if(k==='say' && player.prefs.say) say('Hello', player.name + '!'); };
   panel.querySelector('#swSound').onclick = () => flip('swSound','sound');
   panel.querySelector('#swEasy').onclick = () => flip('swEasy','easy');
   if(CAN_SAY) panel.querySelector('#swSay').onclick = () => flip('swSay','say');
@@ -65,7 +65,7 @@ function openHelp(){
       <li><h3>Zoom in</h3><p>Small places are hard to tap. Pinch the map, or press <b>+</b>. Drag to move around. Press <b>⤢</b> to see the whole map again. Very small places, like Vatican City or tiny islands, have a circle you can tap. <b>Next</b> takes you to one you haven't answered.</p></li>
       <li><h3>Check your score</h3><p>After <b>Review</b>, green means right and red means missed. Press <b>Try the missed</b> to try again. Your right answers stay green.</p></li>
       <li><h3>Learn with flashcards</h3><p>Tap the card to flip it. Press <b>Got it</b> if you knew it. Press <b>Study again</b> if you didn't, and it will come back at the end. Press <b>🔊 Say it</b> to hear the answer. Flashcards are for studying. To count a place as learned and earn badges, get it right in <b>Find it</b>, <b>Practice</b>, <b>Test</b> or the <b>Daily 10</b>.</p></li>
-      <li><h3>Hear the names</h3><p>Tap <b>🔊</b> next to a name to hear how to say it, or next to a fun fact to hear it read. Want every name read out loud? Turn on <b>Say names out loud</b> in <b>Settings</b>.</p></li>
+      <li><h3>Hear the names</h3><p>Tap <b>${ICON.speaker}</b> next to a name to hear how to say it, or next to a fun fact to hear it read. Want every name read out loud? Turn on <b>Say names out loud</b> in <b>Settings</b>.</p></li>
       <li><h3>Up next</h3><p>Not sure what to play? Tap <b>Up next</b> on the home screen. It picks the next step for you, from flashcards to a perfect Test. You can turn it off in <b>Settings</b>.</p></li>
       <li><h3>World Tour</h3><p>Open <b>the World</b> and pick <b>All Countries</b>, <b>All Land & Water</b> or <b>All Landmarks</b> to play every place in the world in one game, one continent at a time. <b>Find it</b> and <b>Name it</b> go through all of them and remember where you stopped. <b>World 20</b> is a quick round from all over. What you learn here counts for each continent too.</p></li>
       <li><h3>Daily 10</h3><p>Every day, tap <b>Daily 10</b> at the top of the home screen for 10 quick questions. It brings back ones you missed and ones you might be forgetting, so they stick. Play every day to grow your streak and earn badges.</p></li>

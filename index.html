@@ -55,6 +55,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
 <script src="src/22-hop.js" defer></script>
 <script src="src/23-badge-pictures.js" defer></script>
 <script src="src/24-icons.js" defer></script>
+<script src="src/25-play-feel.js" defer></script>
 <script src="src/99-start.js" defer></script>
 </head>
 <body>
@@ -126,7 +127,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
       <span class="clock" id="clock" role="timer" aria-label="Time" hidden>0:00</span>
       <button class="icon-btn qmark" id="playHelp" aria-label="How to play">?</button>
     </div>
-    <div class="statusline" style="margin:8px 0 10px">
+    <div class="statusline">
       <p class="sub2" id="sub"></p>
       <div class="tally" id="tally"></div>
     </div>
@@ -136,6 +137,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
         <svg id="map" class="map" role="group" aria-label="Map with names hidden"></svg>
       </div>
       <div class="zrow">
+        <button class="soundbtn" id="soundBtn" aria-pressed="false" aria-label="Sounds"></button>
         <p class="zhint">Pinch or press + to zoom in. Drag to move around.</p>
         <div class="zoom" role="group" aria-label="Map zoom">
           <button id="zOut" aria-label="Zoom out" disabled>−</button>
@@ -182,7 +184,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
         <button class="primary" id="fReveal">Show answer</button>
         <button id="fMiss" hidden>✗ Study again</button>
         <button class="primary" id="fGot" hidden>✓ Got it</button>
-        <button id="fSay" hidden>🔊 Say it</button>
+        <button id="fSay" hidden><i data-icon="speaker"></i> Say it</button>
         <button id="fRestart" aria-label="Shuffle and start over">Shuffle</button>
         <p class="fkeys">Keyboard: Space to flip, → got it, ← study again, S to hear it</p>
       </div>
@@ -214,6 +216,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
     <section id="raceBox" class="sheetbox racebox" hidden aria-live="polite"></section>
 
     <section id="dailyDone" class="sheetbox dailydone" hidden aria-live="polite">
+      <div class="stars" id="dailyStars"></div>
       <h2 id="dailyDoneH"></h2>
       <p id="dailyDoneP"></p>
       <button class="primary" id="dailyHome">Back home</button>
@@ -221,8 +224,9 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
 
     <section id="results" hidden>
       <div class="bar rbar">
+        <div class="stars" id="stars"></div>
+        <h2 class="scoreh" id="scoreH"></h2>
         <p class="score" id="score"></p>
-        <span class="spacer"></span>
         <button class="primary" id="retry">Retry missed</button>
         <button id="restart">New game</button>
         <p class="feedback" id="callout" aria-live="polite"></p>

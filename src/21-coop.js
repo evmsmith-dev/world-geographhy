@@ -512,7 +512,7 @@ $('findQ').addEventListener('click', e => {
 });
 
 /* ---- ways in: Team up in Play with a friend on the home screen, a button on each map's screen, and join links ---- */
-const coopModeButton = t => raceOnline() && COOP_TOPIC_RE.test(t.id) ? `<button class="modebig coopmode" data-coop-topic="${t.id}"><span class="mn">${COOP_TITLE}</span><span class="md">Team up with a friend on another device to find all ${t.count} ${esc(t.flags ? 'flags' : t.nouns)} before the time runs out.</span></button>` : '';
+const coopModeButton = t => raceOnline() && COOP_TOPIC_RE.test(t.id) ? `<button class="modebig coopmode" data-coop-topic="${t.id}"><span class="mi">${ICON.puzzle}</span><span class="mn">Fill a map together</span><span class="md">Team up with a friend on another device to find all ${t.count} ${esc(t.flags ? 'flags' : t.nouns)} before the time runs out.</span></button>` : '';
 // every map to fill, by place, as buttons (data-coop-topic)
 function coopTopicButtons(){
   return REGIONS.map(r => ({r, ts: r.topics.filter(t => COOP_TOPIC_RE.test(t.id))})).filter(g => g.ts.length)
@@ -530,7 +530,7 @@ function openCoopPanel(){
    One code box joins any kind of game (races, co-op and Border Hop games have their own codes, so it looks in all three),
    then Race, Team up or Border Hop starts a new one. */
 function friendCard(){
-  return raceOnline() ? `<button class="passbtn racebtn" id="friendBtn"><span class="pi" aria-hidden="true">👫</span>
+  return raceOnline() ? `<button class="passbtn racebtn" id="friendBtn"><span class="pi" aria-hidden="true">${ICON.friends}</span>
     <span class="pt">Play with a friend</span><span class="pd">Race, team up or Border Hop with a friend on another phone, tablet or computer.</span></button>` : '';
 }
 function openFriendPanel(){
@@ -539,9 +539,9 @@ function openFriendPanel(){
     <form class="racejoin" id="friendJoinForm"><input id="friendCodeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABC234" aria-label="Game code"><button class="primary" type="submit">Join</button></form>
     <p class="racemsg" id="friendMsg" aria-live="polite"></p>
     <p class="sect">Or start a game</p>
-    <button class="passbtn racebtn" id="raceBtn"><span class="pi" aria-hidden="true">🏁</span><span class="pt">Race</span><span class="pd">Who can find it first?</span></button>
-    <button class="passbtn racebtn coopbtn" id="coopBtn"><span class="pi" aria-hidden="true">🤝</span><span class="pt">Team up</span><span class="pd">Fill in a whole map together before the time runs out.</span></button>
-    <button class="passbtn racebtn hopbtn" id="hopBtn"><span class="pi" aria-hidden="true">🦘</span><span class="pt">Border Hop</span><span class="pd">Race from one country to another, hopping across borders. Fewest hops wins!</span></button>`});
+    <button class="passbtn racebtn" id="raceBtn"><span class="pi" aria-hidden="true">${ICON.flag}</span><span class="pt">Race</span><span class="pd">Who can find it first?</span></button>
+    <button class="passbtn racebtn coopbtn" id="coopBtn"><span class="pi" aria-hidden="true">${ICON.puzzle}</span><span class="pt">Team up</span><span class="pd">Fill in a whole map together before the time runs out.</span></button>
+    <button class="passbtn racebtn hopbtn" id="hopBtn"><span class="pi" aria-hidden="true">${ICON.hop}</span><span class="pt">Border Hop</span><span class="pd">Race from one country to another, hopping across borders. Fewest hops wins!</span></button>`});
   const form = panel.querySelector('#friendJoinForm'), msg = panel.querySelector('#friendMsg');
   form.onsubmit = async e => {
     e.preventDefault();

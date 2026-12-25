@@ -33,10 +33,11 @@ async function upNextCard(){
   const title = u.part ? `${partTitle(u.t.group, u.part)} ${u.t.tab}` : u.t.name;
   const why = {flash:`Start with flashcards to meet all ${u.n}.`, find:`${u.L} of ${u.n} learned. Find them on the map.`, practice:`${u.L} of ${u.n} learned. Practice the rest.`, test:`All ${u.n} learned! Can you get a perfect Test?`}[u.mode];
   return `<section class="group upnextsec"><h2>Up next</h2><button class="resumebtn upnext" data-topic="${u.t.id}" data-mode="${u.mode}"${u.part ? ` data-part="${esc(u.part)}"` : ''}>
-    <span class="rt">${MODES[u.mode]}: ${esc(title)}</span><span class="rm">${esc(why)}</span><span class="go" aria-hidden="true">▶</span></button></section>`;
+    <span class="ri">${MODE_ICON[u.mode]}</span><span class="rt">${MODES[u.mode]}: ${esc(title)}</span><span class="rm">${esc(why)}</span><span class="go">${ICON.go}</span></button></section>`;
 }
 async function renderHome(){
   if(!player) return;
+  $('barFriends').hidden = !raceOnline();
   $('homePlayer').innerHTML = `${avatar(player)}<span>${esc(player.name)}</span>`;
   $('hello').textContent = `Hi, ${player.name}! Where do you want to explore today?`;
   await loadThumbs();
@@ -50,9 +51,9 @@ async function renderHome(){
   // a brand-new player starts with Up next ("Start here"), not a Daily 10 about things they haven't met yet
   const isNew = !regions.some(x => x.learned) && !games.length && !(player.daily || {}).last;
   const upnext = (await upNextCard()).replace('<h2>Up next</h2>', isNew ? '<h2>Start here</h2>' : '<h2>Up next</h2>');
-  $('homeGroups').innerHTML = (isNew ? upnext + dailyCard() : dailyCard() + upnext) + mysteryCard() + friendCard() +
+  $('homeGroups').innerHTML = (isNew ? upnext + dailyCard() : dailyCard() + upnext) + `<div class="pair">${mysteryCard()}${friendCard()}</div>` +
     (games.length ? `<section class="group"><h2>Keep going</h2><div class="resumes">${games.map(g => { const t = TOPIC[g.topic]; return `
-      <button class="resumebtn" data-topic="${g.topic}" data-mode="${g.mode}"${g.part ? ` data-part="${esc(g.part)}"` : ''}><span class="rt">${esc(t.name)}${g.part ? ` · ${esc(g.part)}` : ''}</span><span class="rm">${MODES[g.mode]} · ${Object.keys(g.answers).length} of ${g.part && t.parts ? t.parts[g.part].length : t.count} done${g.round>1 ? ` · round ${g.round}` : ''}</span><span class="go" aria-hidden="true">▶</span></button>`; }).join('')}</div></section>` : '') +
+      <button class="resumebtn" data-topic="${g.topic}" data-mode="${g.mode}"${g.part ? ` data-part="${esc(g.part)}"` : ''}><span class="rt">${esc(t.name)}${g.part ? ` · ${esc(g.part)}` : ''}</span><span class="rm">${MODES[g.mode]} · ${Object.keys(g.answers).length} of ${g.part && t.parts ? t.parts[g.part].length : t.count} done${g.round>1 ? ` · round ${g.round}` : ''}</span><span class="go">${ICON.go}</span></button>`; }).join('')}</div></section>` : '') +
     `<section class="group"><h2>Pick a place</h2><div class="regions">${regions.map(({r, learned, total}) => `
       <button class="rtile" data-region="${esc(r.name)}">${thumbSvg(r.map)}
         <span class="rname">${esc(r.name)}</span>
@@ -86,7 +87,8 @@ async function renderRegion(){
   if(!curRegion || !player) return;
   const draw = ++regionDraw;
   const tabs = tabsOf(curRegion);
-  $('regionTitle').textContent = curRegion.name;
+  $('regionTitle').textContent = curRegion.name; $('regionHero').dataset.place = curRegion.name;
+  loadThumbs().then(() => { if(draw === regionDraw) $('regionMap').innerHTML = thumbSvg(curRegion.map); });
   $('regionTabs').hidden = tabs.length < 2;
   $('regionTabs').classList.toggle('many', tabs.length > 3);
   $('regionTabs').classList.toggle('lots', tabs.length > 6);
@@ -104,16 +106,21 @@ async function renderRegion(){
   if(draw !== regionDraw) return; // another tab was tapped meanwhile
   $('regionBody').innerHTML = `
     <p class="sub">${esc(blurb)}</p>
-    ${t.landmarks ? '<button class="passlink" data-passport>🛂 See the stamps in your passport</button>' : ''}
+    ${t.landmarks ? `<button class="passlink" data-passport>${ICON.passport} See the stamps in your passport</button>` : ''}
     ${partChips(r, part, done)}
     <div class="meter" role="img" aria-label="${st.learned} of ${n} learned"><i style="width:${Math.round(100*st.learned/n)}%"></i></div>
-    <p class="stats"><span><b>${st.learned}</b> of ${n} learned${pp ? ` in ${esc(partPhrase(r.name, pp))}` : ''}</span>${done[part] ? `<span class="gotbadge">🏅 Badge earned: <b>${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</b></span>` : ''}${st.best!=null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : ''}</p>
-    <div class="modelist">${modeButtons(t, saved, null, pp)}
-      <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mn">⏱️ Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${raceModeButton(t)}${coopModeButton(t)}${hopModeButton(t)}</div>`;
+    <p class="stats"><span><b>${st.learned}</b> of ${n} learned${pp ? ` in ${esc(partPhrase(r.name, pp))}` : ''}</span>${done[part] ? `<span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</b></span>` : ''}${st.best!=null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : ''}</p>
+    <div class="modelist steps4">${modeButtons(t, saved, null, pp, stepNow(st, n))}</div>
+    <h2 class="more">More ways to play</h2>
+    <div class="modelist">
+      <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mi">${ICON.clock}</span><span class="mn">Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${raceModeButton(t)}${coopModeButton(t)}${hopModeButton(t)}</div>`;
 }
-const modeButtons = (t, saved, current, part) => Object.keys(MODES).map((m,i) => `
-  <button class="modebig" data-topic="${t.id}" data-mode="${m}"${part ? ` data-part="${part}"` : ''}${current===m ? ' aria-current="true"' : ''}>
-    <span class="mn">${MODES[m]}</span><span class="md">${esc(modeDesc(m, t))}</span>${saved && saved[i] && !saved[i].reviewed ? '<span class="resume">Keep going</span>' : ''}
+// which of the four steps (Learn, Find it, Practice, Test) to do now; 4 means all of them are done
+const stepNow = (st, n) => st.best === n ? 4 : st.learned >= n ? 3 : st.learned >= n / 2 ? 2 : st.learned || st.items.filter(i => i.studied).length >= n / 2 ? 1 : 0;
+// the four ways to play. step, on the place screen, is the one to do now: it's yellow, and the ones before it have a check mark
+const modeButtons = (t, saved, current, part, step) => Object.keys(MODES).map((m,i) => `
+  <button class="modebig${i === step ? ' now' : ''}" data-topic="${t.id}" data-mode="${m}"${part ? ` data-part="${part}"` : ''}${current===m ? ' aria-current="true"' : ''}>
+    <span class="mi">${MODE_ICON[m]}</span><span class="mn">${MODES[m]}${i < step ? '<span class="sr"> (done)</span>' : ''}</span><span class="md">${esc(modeDesc(m, t))}</span>${saved && saved[i] && !saved[i].reviewed ? '<span class="resume">Keep going</span>' : `<span class="mgo">${i < step ? ICON.check : ICON.go}</span>`}
   </button>`).join('');
 $('regionTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(!b) return; curTab = b.dataset.tab; rememberTab(curRegion, curTab); renderRegion(); });
 $('regionBody').addEventListener('click', e => {

@@ -54,7 +54,7 @@ test('Border Hop only shows up once online play is set up, and only on maps with
 test('two players hop from country to country: only neighbors, boat hops, going back, stars, the shortest way, and the end', async ({page}) => {
   await setup(page);
   await openTopic(page, 'Oceania', 'oc-countries');
-  await expect(page.locator('.modelist')).toBeVisible();
+  await expect(page.locator('.modelist').first()).toBeVisible();
   await expect(page.locator('.hopmode')).toHaveCount(0);
   await goHome(page);
   await openTopic(page, 'Europe', 'eu-countries');

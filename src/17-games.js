@@ -55,7 +55,7 @@ const mysteryTopic = region => TOPICS.find(t => t.group === region && /-(countri
 const mysteryTitle = region => region === 'United States' ? 'Mystery State' : 'Mystery Country';
 
 function mysteryCard(){
-  return `<button class="passbtn mysterybtn" id="mysteryBtn"><span class="pi" aria-hidden="true">🕵️</span>
+  return `<button class="passbtn mysterybtn" id="mysteryBtn"><span class="pi" aria-hidden="true">${ICON.search}</span>
     <span class="pt">Mystery Country</span><span class="pd">Guess the country from clues. The fewer clues, the more points!</span></button>`;
 }
 function openMysteryPicker(){

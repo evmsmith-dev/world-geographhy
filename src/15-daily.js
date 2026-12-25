@@ -13,7 +13,7 @@ function dailyCard(){
   const status = s.doneToday ? `Done today! You got ${s.lastScore} of 10. Play again for fun.` : !(player.daily || {}).last ? '10 quick questions to get you started. After that, they help you remember what you learn.' : '10 quick questions, picked to help you remember what you learned.';
   return `<button class="dailybtn${s.doneToday?' done':''}" id="dailyBtn">
     <span class="dt">Daily 10${s.doneToday ? ' ✓' : ''}</span><span class="dd">${esc(status)}</span>
-    <span class="streak" aria-label="${s.streak} day streak"><span aria-hidden="true">🔥</span> ${s.streak}<small>day${s.streak===1?'':'s'}</small></span>
+    <span class="streak" aria-label="${s.streak} day streak">${ICON.flame}<span>${s.streak}</span><small>day${s.streak===1?'':'s'}</small></span>
   </button>`;
 }
 
@@ -195,7 +195,7 @@ async function dailyFinish(){
   const st = streakNow(player);
   $('dailyDoneH').textContent = score === 10 ? '10 out of 10! Perfect!' : `You got ${score} out of 10!`;
   $('dailyDoneP').innerHTML = first
-    ? `<span class="bigstreak"><span aria-hidden="true">🔥</span> ${st.streak} day${st.streak===1?'':'s'} in a row</span>${st.streak > 1 ? 'Keep it going tomorrow!' : 'Come back tomorrow to make it 2 days!'}`
+    ? `<span class="bigstreak">${ICON.flame} ${st.streak} day${st.streak===1?'':'s'} in a row</span>${st.streak > 1 ? 'Keep it going tomorrow!' : 'Come back tomorrow to make it 2 days!'}`
     : `You already did today's Daily 10, so your streak stays at ${st.streak}. Nice extra practice!`;
   $('chipText').innerHTML = 'Daily 10<small>All done</small>';
   if(score >= 8){ confetti(); sound('done'); }

@@ -19,7 +19,9 @@ function openScores(){
   pushLayer(() => { showScreen('scrHome'); renderHome(); });
   renderScores();
 }
-$('homeScores').onclick = openScores;
+$('homeScores').onclick = () => { if($('scrScores').hidden) openScores(); };
+$('barHome').onclick = () => { if($('scrHome').hidden) popLayer(); else window.scrollTo(0, 0); };
+$('barFriends').onclick = () => { if($('scrHome').hidden) popLayer(openFriendPanel); else openFriendPanel(); };
 $('scoresBack').onclick = () => popLayer();
 $('tabMe').onclick = () => { scoresTab = 'me'; renderScores(); };
 $('tabAll').onclick = () => { scoresTab = 'all'; renderScores(); };
@@ -61,11 +63,11 @@ async function renderScores(){
     const groups = REGIONS.map(r => ({r, list: played.filter(x => x.t.group === r.name)})).filter(g => g.list.length);
     body.innerHTML = `<section class="psum" aria-label="Summary">
         <div><b>${learnedAll}</b><small>learned</small></div>
-        <div><b>🔥 ${d.streak}</b><small>day streak${d.best > d.streak ? ` · best ${d.best}` : ''}</small></div>
+        <div><b>${ICON.flame} ${d.streak}</b><small>day streak${d.best > d.streak ? ` · best ${d.best}` : ''}</small></div>
         <div><b>${got}</b><small>badge${got === 1 ? '' : 's'}</small></div>
         <div><b>${stamps}</b><small>stamp${stamps === 1 ? '' : 's'}</small></div></section>
       <section class="pcards">
-        <button class="pcard" id="passBtn"><span class="pt">🛂 My Passport</span><span class="pd">${stamps} of ${total} stamps</span>
+        <button class="pcard" id="passBtn"><span class="pt">My Passport</span><span class="pd">${stamps} of ${total} stamps</span>
           <span class="pi" aria-hidden="true">${(await passportOf(player.id)).filter(s => s.at).sort((a, b) => b.at - a.at).slice(0, 3).map(s => stampHtml(s, true)).join('') || '<span class="muted">Learn a landmark to get your first stamp!</span>'}</span></button>
         <button class="pcard" id="badgesBtn"><span class="pt">Badges</span><span class="pd">${got} of ${badges.length}</span>
           <span class="pi bicons" aria-hidden="true">${newest.map(badgePic).join('') || '<span class="muted">Play a game to earn your first badge!</span>'}</span></button></section>
@@ -111,7 +113,7 @@ async function renderScores(){
             <div class="fstats">
               <span><b>${f.badges}</b><small>badge${f.badges===1?'':'s'}</small></span>
               <span><b>${f.stamps}</b><small>stamp${f.stamps===1?'':'s'}</small></span>
-              <span><b>🔥 ${f.streak}</b><small>day streak</small></span>
+              <span><b>${ICON.flame} ${f.streak}</b><small>day streak</small></span>
               <span><b>${f.best}</b><small>best streak</small></span>
             </div>
             <p class="fweek">${f.weekGames || f.weekDaily ? `This week: <b>${f.weekGames}</b> game${f.weekGames===1?'':'s'} · <b>${f.weekDaily}</b> Daily 10${f.weekDaily===1?'':'s'}` : 'This week: just getting started!'}</p>

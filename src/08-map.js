@@ -116,6 +116,7 @@ function setVB(v){
   const r = 10 / px;
   for(const k in DOTS) DOTS[k].setAttribute('r', r.toFixed(2));
   if(EXPLORE) exploreScale();
+  placeTag(); // the name on the map (src/25-play-feel.js)
   const full = w >= VW-0.5;
   $('zOut').disabled = full; $('zFit').disabled = full; $('zIn').disabled = w <= MINW+0.5;
   svg.classList.toggle('zoomed', !full);

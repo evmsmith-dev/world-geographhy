@@ -58,7 +58,7 @@ test('Mystery Country: clues one at a time, fewer clues for more points, and a b
   await newPlayer(page);
   await page.evaluate(() => { window.WGQ_TEST.mysteryQuestions = [['af-countries', 'Kenya'], ['eu-countries', 'France']]; });
   await page.click('#mysteryBtn');
-  await expect(page.locator('.mysterypick button')).toHaveText(['United States (states)', 'Europe', 'Africa', 'Asia', 'Oceania', 'North America', 'South America', '🎲 Surprise me']);
+  await expect(page.locator('.mysterypick button')).toHaveText(['United States (states)', 'Europe', 'Africa', 'Asia', 'Oceania', 'North America', 'South America', ' Surprise me']);
   await page.click('[data-mystery="Africa"]');
   await expect(page.locator('#chipText')).toContainText('Mystery 1 of 2');
   await expect(page.locator('#selLabel')).toHaveText('Clue 1 of 6 · worth 6 points');

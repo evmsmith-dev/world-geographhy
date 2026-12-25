@@ -28,6 +28,7 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `22-hop.js` | Border Hop: two players on different devices race from one country to another, hopping across borders; the fewest hops wins. Which countries touch (and the boat hops across the sea, the mountains and deserts, and World Trip's gateways between continents) is in `data/borders.json`. It uses Race a friend's connection, codes and screen |
 | `23-badge-pictures.js` | The badges' pictures, all drawn in the code: one for each badge, and each place's map with a small picture in the corner |
 | `24-icons.js` | The line icons (`ICON`) and the animals players pick (`ANIMALS`), all drawn in the code |
+| `25-play-feel.js` | What a game shows as you play: the pop and the name on the map, the progress bar, the stars at the end, and the sound button |
 | `globe.js` | The turning globe on the welcome and Who's playing screens. A module, loaded only when one of them shows, so it's not in `index.html` |
 | `race-online.js` | The connection to Firebase for Race a friend (`races/`), Fill a map together (`coops/`) and Border Hop (`hops/`). A module, loaded only when someone plays online, so it's not in `index.html` |
 | `race-local.js` | A stand-in for Firebase that only the automatic tests use (two tabs race each other, fill a map together, or play Border Hop through it) |

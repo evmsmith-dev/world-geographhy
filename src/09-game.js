@@ -40,7 +40,7 @@ async function enterGame(topicId, mode, fromPicker, only, part){
   if(G.reviewed) showReview(true); else toPlay();
   $('clock').hidden = true; // only Beat the Clock has a clock
 }
-function newGameState(mode){ return {key:gameKey(player.id, T.id, mode), pid:player.id, topic:T.id, mode, round:1, answers:{}, solved:{}, reviewed:false, scored:false, active:false, queue:null, tries:0, choices:{}}; }
+function newGameState(mode){ return {key:gameKey(player.id, T.id, mode), pid:player.id, topic:T.id, mode, round:1, answers:{}, solved:{}, reviewed:false, scored:false, active:false, late:{}, queue:null, tries:0, choices:{}}; }
 let returnTo = 'scrHome';
 function leaveGame(){ endExplore(); saveNow(); hideToast(); G = null; showScreen(returnTo); const to = returnTo;
   itemsSaved().then(() => { if(to === 'scrRegion') renderRegion(); else renderHome(); }); } // the last answers are saved first, so the progress shown is up to date
@@ -75,6 +75,7 @@ function paint(){
   const named = Object.keys(G.answers).length, total = PN().filter(n => !(G.solved[n] < G.round)).length;
   const verb = G.mode==='find' ? 'done' : 'answered';
   $('tally').innerHTML = G.mode==='flash' || reviewing ? '' : (G.round===1 ? `<b>${named}</b> / ${total} ${verb}` : `Round ${G.round} · <b>${named}</b> / ${total} ${verb}`);
+  if(!reviewing && G.mode !== 'flash') $('tally').innerHTML += gameBar();
   if(G.mode === 'find'){ $('selLabel').textContent = 'Find it on the map'; const t = findTarget(); if(T.flags) $('findQ').innerHTML = t ? `${flagImg(t, 'big')}<span>Find the ${T.itemWord || 'country'} with this flag</span>` : ''; else { $('findQ').innerHTML = t ? (T.landmarks ? `${picImg(t, 'big', `A drawing of ${the(t)}`)}<span>${esc(findAsk(t))} ${sayBtn(key(t), [key(t)])}</span>` : `${esc(findAsk(t))} ${sayBtn(key(t), [key(t)])}`) : ''; if(t && autoSay() && G.sayLast !== t){ G.sayLast = t; say(key(t)); } } return; }
   const label = !current ? T.tapHint
     : T.showsItem ? (isSolved(current) ? `Capital of ${current}: ${key(current)}` : T.ask(current))
@@ -192,7 +193,7 @@ async function submit(){
     else if(right){ G.solved[current] = G.round; feedback(`Yes! ${T.showsItem ? `The capital of ${esc(current)} is` : `That's`} <b>${esc(T.showsItem ? v : the(v))}</b>.`, 'ok'); sound('right'); }
     else { const w = placeOf(v); noteMix(current, w); feedback(`Not quite. ${T.showsItem ? `The capital of ${esc(current)} is` : `That's`} <b>${esc(T.showsItem ? key(current) : the(key(current)))}</b>, not ${esc(T.showsItem ? v : the(v))}. ${mixTip(current, w)}`, 'bad'); flashMix(w); sound('wrong'); }
     recordItem(player.id, T.id, current, right);
-    setInput(); paint(); saveSoon();
+    setInput(); paint(); saveSoon(); popPlace(current, right);
     if(PN().every(n => !isOpen(n))) feedback($('feedback').innerHTML + ' That was the last one. Press <b>Review</b> to see how you did!', right ? 'ok' : 'bad');
     return;
   }

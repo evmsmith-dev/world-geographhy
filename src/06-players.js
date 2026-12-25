@@ -59,7 +59,7 @@ function editPlayer(p){
     const n = name.value.trim().replace(/\s+/g,' ');
     if(!n){ panel.querySelector('#pErr').textContent = 'Type a name first.'; name.focus(); return; }
     if(players.some(x => x.name.toLowerCase()===n.toLowerCase() && (!p || x.id!==p.id))){ panel.querySelector('#pErr').textContent = 'Someone already has that name. Try another one.'; name.focus(); return; }
-    const rec = p ? {...((await DB.get('players', p.id)) || p), name:n, avatar:pick} : {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:n, avatar:pick, created:Date.now(), prefs:{sound:false}};
+    const rec = p ? {...((await DB.get('players', p.id)) || p), name:n, avatar:pick} : {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:n, avatar:pick, created:Date.now(), prefs:{sound:true}};
     await DB.put('players', rec);
     if(isNew){ await migrateOldSave(rec.id); try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} }
     await loadPlayers();

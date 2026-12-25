@@ -25,6 +25,12 @@ const ICON = {
   world: lineIcon('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5.5 5-5.5 12 0 17 5.5-5 5.5-12 0-17z"/>'),
   passport: lineIcon('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10.5" r="3.5"/><path d="M9 17.5h6"/>'),
   phone: lineIcon('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7m-2.8-2.8L12 14l2.8-2.8M10.5 18h3"/>'),
+  speaker: lineIcon('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9c1.7 1.7 1.7 4.3 0 6M18.3 6.3c3.2 3.2 3.2 8.2 0 11.4"/>'),
+  music: lineIcon('<path d="M9 18V5.5L19 3.5V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+  musicOff: lineIcon('<path d="M9 18V9.5M9 5.5l10-2V13"/><circle cx="6.5" cy="18" r="2.5"/><path d="M3.5 3.5l17 17"/>'),
+  bulb: lineIcon('<path d="M9 17c0-3-3.5-4-3.5-8a6.5 6.5 0 0 1 13 0c0 4-3.5 5-3.5 8zM10 20.5h4"/>'),
+  trophy: lineIcon('<path d="M7.5 4h9v6a4.5 4.5 0 0 1-9 0zM7.5 5.5H4c0 4 1.5 5.5 4 5.5M16.5 5.5H20c0 4-1.5 5.5-4 5.5M12 14.5V20M8 20.5h8"/>'),
+  dice: lineIcon('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.7 8.7h.01M15.3 8.7h.01M12 12h.01M8.7 15.3h.01M15.3 15.3h.01" stroke-width="3"/>'),
   flame: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 1.5c.8 4 6.5 6.5 6.5 12.7A7 7 0 0 1 12 22a7 7 0 0 1-7-7.5c0-3 1.6-4.7 2.7-6.3.6 1.5 1.3 2.2 2.3 2.6-.4-3.7.3-7 2.5-9.3z" fill="#ff7a2f" stroke="#5a1c08" stroke-width="1.1" stroke-linejoin="round"/><path d="M12.2 11.5c.4 2.2 3 3 3 5.7a3.2 3.2 0 0 1-6.4.2c0-2.2 2.3-3.2 3.4-5.9z" fill="#ffd84d"/></svg>',
 };
 // the icons written in index.html: <i data-icon="gear"></i>

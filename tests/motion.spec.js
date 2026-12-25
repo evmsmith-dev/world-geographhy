@@ -21,22 +21,27 @@ test('buttons sink when pressed, and come back', async ({page}) => {
   }
 });
 
-test('a quick finger tap shows the button pressed before anything happens, and counts once', async ({page}) => {
+test('a quick finger tap shows the button pressed before anything happens, and counts once', async ({page, browserName}) => {
   await newPlayer(page);
   await expect(page.locator('.panelaway')).toHaveCount(0);
   const tap = async sel => { // what the button looked like at every frame until the tap did its work
     const b = page.locator(sel).first(); await b.evaluate(el => el.scrollIntoView({block: 'center'})); // not under the bottom bar
     const box = await b.boundingBox();
     await b.evaluate(el => {
-      window.tapped = {low: 0, clicks: 0};
+      window.tapped = {low: 0, clicks: 0, got: []};
+      for(const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) document.documentElement.addEventListener(type, e => window.tapped.got.push(`${type} ${e.pointerType || ''} ${e.isTrusted}`), {capture: true});
       el.addEventListener('click', () => window.tapped.clicks++);
       requestAnimationFrame(function look(){ if(window.tapped.clicks) return; if(el.matches('.pressed') && getComputedStyle(el).filter !== 'none') window.tapped.low++; requestAnimationFrame(look); });
     });
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    if(browserName !== 'webkit') await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    else await b.evaluate(el => { // in the iPad's browser the test tool's tap doesn't arrive as a finger, so send what a finger sends
+      for(const type of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(type, {bubbles: true, pointerType: 'touch', pointerId: 7}));
+      el.click();
+    });
     await expect.poll(() => page.evaluate(() => window.tapped.clicks), sel).toBe(1);
     await expect(page.locator('.pressed')).toHaveCount(0);
     const t = await page.evaluate(() => window.tapped);
-    expect(t.low, `${sel} was seen pressed`).toBeGreaterThan(0);
+    expect(t.low, `${sel} was seen pressed (the page got: ${t.got.join(', ')})`).toBeGreaterThan(0);
     expect(t.clicks, `${sel} worked once`).toBe(1);
   };
   await tap('.rtile[data-region="Europe"]');

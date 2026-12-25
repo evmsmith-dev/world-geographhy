@@ -68,4 +68,11 @@ function toast(text, actions=[], ms=4000, pic=''){
 function hideToast(){ if(toastEl){ toastEl.remove(); toastEl=null; } }
 
 const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion'];
-function showScreen(id){ SCREENS.forEach(s => $(s).hidden = s !== id); window.scrollTo(0,0); }
+// the bar along the bottom (Home, Friends, Progress) shows on the home and Progress screens
+function showScreen(id){
+  SCREENS.forEach(s => $(s).hidden = s !== id);
+  const bar = id === 'scrHome' || id === 'scrScores';
+  $('navBar').hidden = !bar; document.body.classList.toggle('hasbar', bar);
+  [['barHome', 'scrHome'], ['homeScores', 'scrScores']].forEach(([b, s]) => s === id ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current'));
+  window.scrollTo(0,0);
+}

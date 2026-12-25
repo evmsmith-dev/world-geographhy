@@ -603,7 +603,7 @@ $('raceBox').addEventListener('click', e => {
 });
 
 /* ---- ways in: Race in Play with a friend on the home screen (src/21-coop.js), a button on each place's screen, and join links ---- */
-const raceModeButton = t => raceOnline() && RACE_TOPIC_RE.test(t.id) ? `<button class="modebig racemode" data-race-topic="${t.id}"><span class="mn">🏁 Race a friend</span><span class="md">Who can find ${Math.min(raceTime('rounds'), t.count)} ${esc(t.flags ? 'flags' : t.nouns)} first? Race a friend on any other phone, tablet or computer.</span></button>` : '';
+const raceModeButton = t => raceOnline() && RACE_TOPIC_RE.test(t.id) ? `<button class="modebig racemode" data-race-topic="${t.id}"><span class="mi">${ICON.flag}</span><span class="mn">Race a friend</span><span class="md">Who can find ${Math.min(raceTime('rounds'), t.count)} ${esc(t.flags ? 'flags' : t.nouns)} first? Race a friend on any other phone, tablet or computer.</span></button>` : '';
 // every topic to race on, by place, as buttons (data-race-topic)
 function raceTopicButtons(){
   return REGIONS.map(r => ({r, ts: r.topics.filter(t => RACE_TOPIC_RE.test(t.id))})).filter(g => g.ts.length)

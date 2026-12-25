@@ -871,7 +871,7 @@ $('findQ').addEventListener('click', e => {
   const a = e.target.closest('[data-hop]'); if(!a || !HOP) return; if(a.dataset.hop === 'undo') hopUndo(); else if(a.dataset.hop === 'hint') hopHint(); });
 
 /* ---- ways in: Border Hop in Play with a friend on the home screen (src/21-coop.js), a button on each map's screen, and join links ---- */
-const hopModeButton = t => raceOnline() && HOP_TOPIC_RE.test(t.id) ? `<button class="modebig hopmode" data-hop-topic="${t.id}"><span class="mn">${HOP_TITLE}</span><span class="md">Race a friend on another device from one country to another, hopping across borders. Fewest hops wins!</span></button>` : '';
+const hopModeButton = t => raceOnline() && HOP_TOPIC_RE.test(t.id) ? `<button class="modebig hopmode" data-hop-topic="${t.id}"><span class="mi">${ICON.hop}</span><span class="mn">Border Hop</span><span class="md">Race a friend on another device from one country to another, hopping across borders. Fewest hops wins!</span></button>` : '';
 // every map to hop across, as buttons (data-hop-topic)
 function hopTopicButtons(){
   const ts = REGIONS.flatMap(r => r.topics.filter(t => HOP_TOPIC_RE.test(t.id)).map(t => ({r, t})));

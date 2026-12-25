@@ -10,9 +10,9 @@
 <meta name="description" content="Learn the countries, capitals, flags and landmarks of the world with map quizzes, flashcards and badges.">
 <meta name="theme-color" content="#17708f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icons/globe.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/globe-favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/globe-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Geography Quiz">
@@ -54,15 +54,19 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
 <script src="src/21-coop.js" defer></script>
 <script src="src/22-hop.js" defer></script>
 <script src="src/23-badge-pictures.js" defer></script>
-<script src="src/24-start.js" defer></script>
+<script src="src/24-icons.js" defer></script>
+<script src="src/99-start.js" defer></script>
 </head>
 <body>
+<!-- The opening splash: the same icon and color as the one Android shows while it opens the game, so the two run into each
+     other. It fades away once the game is ready (src/99-start.js). -->
+<div id="splash" aria-hidden="true"><img src="assets/icons/globe.svg" alt="" width="220" height="220"><p><small>World</small> Geography <small>Quiz</small></p></div>
 <div class="wrap">
 
   <!-- Who's playing -->
   <section id="scrPlayers" hidden>
     <div class="apphead" style="margin-bottom:6px">
-      <button class="icon-btn" id="playersBack" aria-label="Back" hidden>←</button>
+      <button class="icon-btn" id="playersBack" aria-label="Back" hidden><i data-icon="back"></i></button>
       <h1 id="playersTitle">Who's playing?</h1>
     </div>
     <canvas id="globe" role="img" aria-label="A turning globe with each continent in its own color"></canvas>
@@ -73,16 +77,16 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
   <!-- Home -->
   <section id="scrHome" hidden>
     <div class="apphead">
-      <h1>World Geography Quiz</h1>
+      <h1 class="sr">World Geography Quiz</h1>
       <button class="pchip" id="homePlayer" aria-label="Change player"></button>
-      <button class="pchip" id="homeScores"><span class="av" style="background:var(--hi)" aria-hidden="true">★</span><span>Progress</span></button>
-      <button class="icon-btn" id="homeSettings" aria-label="Settings">⚙</button>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="homeSettings" aria-label="Settings"><i data-icon="gear"></i></button>
       <button class="icon-btn qmark" id="homeHelp" aria-label="How to play">?</button>
     </div>
     <p class="hello" id="hello" style="margin:10px 0 4px"></p>
     <!-- Install the game (src/19-settings.js): shown until it's installed, or until someone taps Not now -->
     <section class="installcard" id="installCard" aria-labelledby="installTitle" hidden>
-      <span class="ii" aria-hidden="true">📲</span>
+      <i class="ii" data-icon="phone"></i>
       <div class="it"><h2 id="installTitle">Install the game</h2><p>Play from your home screen, even with no internet.</p></div>
       <div class="ia"><button class="primary" id="installBtn">Install</button><button id="installLater">Not now</button></div>
     </section>
@@ -91,11 +95,12 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
 
   <!-- A place: what to learn, then how to play -->
   <section id="scrRegion" hidden>
-    <div class="apphead">
-      <button class="icon-btn" id="regionBack" aria-label="Back to home">←</button>
+    <div class="hero" id="regionHero">
+      <button class="icon-btn" id="regionBack" aria-label="Back to home"><i data-icon="back"></i></button>
+      <div id="regionMap" aria-hidden="true"></div>
       <h1 id="regionTitle"></h1>
     </div>
-    <button class="explorebtn" id="exploreBtn"><span class="ei" aria-hidden="true">🔍</span><span><span class="mn">Explore the map</span><span class="md">Tap any place to see its name, capital and a fun fact. No quiz!</span></span></button>
+    <button class="explorebtn" id="exploreBtn"><i class="ei" data-icon="search"></i><span><span class="mn">Explore the map</span><span class="md">Tap any place to see its name, capital and a fun fact. No quiz!</span></span></button>
     <div class="tabs" id="regionTabs" role="tablist" aria-label="What to learn"></div>
     <div id="regionBody" class="regionbody"></div>
   </section>
@@ -103,7 +108,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
   <!-- Progress: your games, what needs practice, badges, the passport, and everyone in the family (ids still say "scores") -->
   <section id="scrScores" hidden>
     <div class="apphead">
-      <button class="icon-btn" id="scoresBack" aria-label="Back to home">←</button>
+      <button class="icon-btn" id="scoresBack" aria-label="Back to home"><i data-icon="back"></i></button>
       <h1>Progress</h1>
     </div>
     <div class="tabs" role="tablist" aria-label="Whose progress">
@@ -116,7 +121,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
   <!-- Play -->
   <section id="scrPlay" hidden>
     <div class="topbar">
-      <button class="icon-btn" id="backHome" aria-label="Back to home">←</button>
+      <button class="icon-btn" id="backHome" aria-label="Back to home"><i data-icon="back"></i></button>
       <button class="tchip" id="topicChip" aria-haspopup="dialog" aria-label="Change topic or mode"><span id="chipText"></span><span class="caret" aria-hidden="true">▼</span></button>
       <span class="clock" id="clock" role="timer" aria-label="Time" hidden>0:00</span>
       <button class="icon-btn qmark" id="playHelp" aria-label="How to play">?</button>
@@ -229,6 +234,12 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
     </section>
   </section>
 </div>
+<!-- along the bottom of the home and Progress screens (showScreen in src/04-screens.js) -->
+<nav id="navBar" class="navbar" aria-label="Main" hidden>
+  <button id="barHome"><i data-icon="home"></i><span>Home</span></button>
+  <button id="barFriends" hidden><i data-icon="friends"></i><span>Friends</span></button>
+  <button id="homeScores"><i data-icon="medal"></i><span>Progress</span></button>
+</nav>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 </body>
 </html>

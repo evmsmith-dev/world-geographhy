@@ -105,3 +105,12 @@ of d3-geo that draw a round world, as one file).
 1. Download `ne_110m_admin_0_countries.geojson` from https://github.com/nvkelso/natural-earth-vector (the `geojson` folder) into an empty folder.
 2. In that folder: `npm i d3-geo@3.1.1 d3-geo-projection@4.0.0 topojson-server@3.0.1 topojson-client@3.1.0 esbuild@0.25.12`
 3. In that folder: `node <the game>/tools/build-globe.mjs ne_110m_admin_0_countries.geojson`
+
+## build-icon.mjs: the game's icon
+
+Draws the icon (the globe with a yellow pin) with the colors in `src/app.css` and the outlines in `data/continents.json`, and saves
+every size of it in `assets/icons/`. When the picture changes, give the files a new name too (`globe-…` now), here, in
+`manifest.webmanifest`, `index.html` and `sw.js`: Chrome only updates the icon of an installed game when its file name changes.
+
+1. In an empty folder: `npm i d3-geo@3.1.1 playwright && npx playwright install chromium`
+2. In that folder: `node <the game>/tools/build-icon.mjs`

@@ -2,19 +2,19 @@
 // Serves the saved copy right away, then refreshes it from the website in the background.
 // Only touches caches that start with "wgq-", so other apps on the same site are left alone.
 // On GitHub, publishing renames the cache for each version (wgq-<time of the change>, see .github/workflows/tests.yml),
-// so every update arrives as one complete set of files and devices drop the old ones. 'wgq-v10' is only for testing here.
-const CACHE = 'wgq-v10';
+// so every update arrives as one complete set of files and devices drop the old ones. 'wgq-v12' is only for testing here.
+const CACHE = 'wgq-v12';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'src/app.css',
-  'src/01-helpers.js', 'src/02-topics.js', 'src/03-storage.js', 'src/04-screens.js', 'src/05-sound.js', 'src/06-players.js', 'src/07-home.js', 'src/08-map.js', 'src/09-game.js', 'src/10-find-it.js', 'src/11-easy-answers.js', 'src/12-flashcards.js', 'src/13-scores.js', 'src/14-explore.js', 'src/15-daily.js', 'src/16-world-tour.js', 'src/17-games.js', 'src/18-passport.js', 'src/19-settings.js', 'src/20-race.js', 'src/race-online.js', 'src/21-coop.js', 'src/22-hop.js', 'src/23-badge-pictures.js', 'src/24-start.js', 'src/globe.js', 'src/vendor/globe-geo.js',
+  'src/01-helpers.js', 'src/02-topics.js', 'src/03-storage.js', 'src/04-screens.js', 'src/05-sound.js', 'src/06-players.js', 'src/07-home.js', 'src/08-map.js', 'src/09-game.js', 'src/10-find-it.js', 'src/11-easy-answers.js', 'src/12-flashcards.js', 'src/13-scores.js', 'src/14-explore.js', 'src/15-daily.js', 'src/16-world-tour.js', 'src/17-games.js', 'src/18-passport.js', 'src/19-settings.js', 'src/20-race.js', 'src/race-online.js', 'src/21-coop.js', 'src/22-hop.js', 'src/23-badge-pictures.js', 'src/24-icons.js', 'src/99-start.js', 'src/globe.js', 'src/vendor/globe-geo.js',
   'data/facts.json', 'data/borders.json', 'data/flags.json', 'data/usflags.json', 'data/thumbs.json', 'data/continents.json',
   'data/maps/us.json', 'data/maps/world.json', 'data/maps/europe.json', 'data/maps/africa.json', 'data/maps/asia.json',
   'data/maps/oceania.json', 'data/maps/namerica.json', 'data/maps/samerica.json',
   'data/maps/europe-geo.json', 'data/maps/africa-geo.json', 'data/maps/asia-geo.json',
   'data/maps/oceania-geo.json', 'data/maps/namerica-geo.json', 'data/maps/samerica-geo.json', 'data/maps/usparks.json', 'data/maps/usregions.json', 'data/maps/uscities.json', 'data/maps/us-geo.json',
   'data/maps/europe-landmarks.json', 'data/maps/africa-landmarks.json', 'data/maps/asia-landmarks.json', 'data/maps/oceania-landmarks.json', 'data/maps/namerica-landmarks.json', 'data/maps/samerica-landmarks.json', 'data/maps/us-landmarks.json',
-  'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/icon-maskable-512.png',
-  'assets/icons/apple-touch-icon.png', 'assets/icons/favicon-32.png',
+  'assets/icons/globe.svg', 'assets/icons/globe-192.png', 'assets/icons/globe-512.png', 'assets/icons/globe-maskable-512.png',
+  'assets/icons/globe-apple-touch-icon.png', 'assets/icons/globe-favicon-32.png',
   'assets/landmarks/abu-simbel.svg', 'assets/landmarks/acropolis.svg', 'assets/landmarks/angel-falls.svg', 'assets/landmarks/angkor-wat.svg',
   'assets/landmarks/big-ben.svg', 'assets/landmarks/borobudur.svg', 'assets/landmarks/brandenburg-gate.svg', 'assets/landmarks/burj-khalifa.svg',
   'assets/landmarks/chichen-itza.svg', 'assets/landmarks/christ-the-redeemer.svg', 'assets/landmarks/colosseum.svg',

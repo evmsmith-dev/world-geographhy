@@ -40,10 +40,11 @@ test('results lead with what was right; places never answered fold into one line
   await expect.poll(() => page.evaluate(() => vb.w), {message: 'zoomed out to the whole map'}).toBe(await page.evaluate(() => VW));
 });
 
-test('a badge note sits at the bottom, clear of the buttons at the top', async ({page}) => {
+test('a badge note sits at the bottom, clear of the buttons at the top and of the bar below it', async ({page}) => {
   await newPlayer(page);
   await page.evaluate(async () => { player.feats = {...(player.feats || {}), beatBest: 10}; await checkBadges(); });
-  const box = await page.locator('.toast').boundingBox(), top = await page.locator('#homeScores').boundingBox();
+  const box = await page.locator('.toast').boundingBox(), top = await page.locator('#homeSettings').boundingBox(), bar = await page.locator('#navBar').boundingBox();
+  expect(box.y + box.height, 'above the bar').toBeLessThanOrEqual(bar.y);
   expect(box.y, 'below the top buttons').toBeGreaterThan(top.y + top.height);
   expect(box.y + box.height).toBeGreaterThan(page.viewportSize().height * 0.6);
 });
@@ -84,4 +85,56 @@ test('Find it: a found place takes its continent\'s color, and a place that had 
   const second = await page.evaluate(() => findTarget());
   await page.click('#skipBtn');
   await expect.poll(() => fill(second)).toBe('rgb(255, 253, 245)'); // --shown
+});
+
+test('the bar along the bottom goes between Home, Friends and Progress, and stays out of games', async ({page}) => {
+  await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'local'; });
+  await newPlayer(page);
+  await expect(page.locator('#barHome')).toHaveAttribute('aria-current', 'page');
+  await page.click('#homeScores');
+  await expect(page.locator('#scrScores')).toBeVisible();
+  await expect(page.locator('#homeScores')).toHaveAttribute('aria-current', 'page');
+  await page.click('#barFriends'); // from Progress too
+  await expect(page.locator('#friendJoinForm')).toBeVisible();
+  await page.click('.panel .x');
+  await expect(page.locator('#scrHome')).toBeVisible();
+  await page.click('#homeScores');
+  await page.click('#barHome');
+  await expect(page.locator('#scrHome')).toBeVisible();
+  await openTopic(page, 'Europe', 'eu-countries');
+  await expect(page.locator('#navBar')).toBeHidden();
+});
+
+test('the place screen points to the step to do now, and checks off the ones before it', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'World', 'world');
+  await expect(page.locator('.modebig.now')).toHaveAttribute('data-mode', 'flash');
+  await startMode(page, 'find');
+  const first = await page.evaluate(() => { const t = findTarget(); select(t); return t; });
+  await expect.poll(() => page.evaluate(() => findTarget())).not.toBe(first);
+  await page.click('#backHome');
+  await expect(page.locator('.modebig.now')).toHaveAttribute('data-mode', 'find');
+  await expect(page.locator('.modebig[data-mode="flash"]')).toContainText('done');
+});
+
+test('every player picture has a drawn animal, and nothing on the home and place screens shows raw code', async ({page}) => {
+  await newPlayer(page);
+  expect(await page.evaluate(() => [ANIMALS.length, AVATARS.length, AV_BG.length])).toEqual([12, 12, 12]);
+  await expect(page.locator('#homePlayer .av svg')).toBeVisible();
+  for(const t of ['world-countries', 'world-geo', 'world-landmarks']){
+    await page.click('.rtile[data-region="World"]');
+    await page.click(`#regionTabs [data-tab="${t}"]`);
+    await expect(page.locator('.modebig').first()).toHaveAttribute('data-tour', t);
+    await expect(page.locator('#scrRegion')).not.toContainText('${');
+    await page.click('#regionBack');
+  }
+  await openTopic(page, 'Africa', 'af-landmarks');
+  await expect(page.locator('#scrRegion')).not.toContainText('${');
+});
+
+test('the opening splash shows the icon and the game\'s name, then goes away by itself', async ({page}) => {
+  await page.goto('/?test', {waitUntil: 'commit'});
+  await expect(page.locator('#splash')).toContainText('Geography');
+  await expect(page.locator('#splash')).toHaveCount(0);
+  await expect(page.locator('#addPlayer')).toBeVisible();
 });

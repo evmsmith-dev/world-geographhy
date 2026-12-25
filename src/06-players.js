@@ -15,7 +15,7 @@ function renderPlayers(asLayer){
   $('playerGrid').innerHTML = players.map(p => `
     <div class="ptile" role="button" tabindex="0" data-id="${p.id}" aria-label="Play as ${esc(p.name)}">
       ${avatar(p, true)}<span class="pname">${esc(p.name)}</span>
-      <button class="edit" data-edit="${p.id}" aria-label="Edit ${esc(p.name)}">✎</button>
+      <button class="edit" data-edit="${p.id}" aria-label="Edit ${esc(p.name)}">${ICON.pencil}</button>
     </div>`).join('') +
     (welcome ? '<button class="primary play" id="addPlayer">Play</button>' : players.length < MAX_PLAYERS ? `<button class="ptile add" id="addPlayer"><span class="av big" style="background:var(--land)" aria-hidden="true">+</span>Add player</button>` : '');
   requestAnimationFrame(showGlobe); // once the screen is showing
@@ -48,7 +48,7 @@ function editPlayer(p){
     <form id="pForm" novalidate>
       <div class="field"><label for="pName">Name</label><input id="pName" maxlength="16" autocomplete="off" value="${esc(p ? p.name : '')}" placeholder="Your name"></div>
       <p class="fieldlabel" id="avLabel">Pick a picture</p>
-      <div class="avgrid" role="group" aria-labelledby="avLabel">${AVATARS.map((a,i)=>`<button type="button" data-av="${i}" aria-pressed="${i===pick}" style="background:${AV_BG[i]}" aria-label="Picture ${i+1}">${a}</button>`).join('')}</div>
+      <div class="avgrid" role="group" aria-labelledby="avLabel">${AVATARS.map((a,i)=>`<button type="button" data-av="${i}" aria-pressed="${i===pick}" style="background:${AV_BG[i]}" aria-label="Picture ${i+1}">${ANIMALS[i]}</button>`).join('')}</div>
       <p class="feedback bad" id="pErr" aria-live="polite"></p>
       <div class="rowbtns">${isNew ? '' : '<button type="button" class="danger left" id="pDel">Delete player</button>'}<button type="submit" class="primary">${isNew ? 'Add player' : 'Save'}</button></div>
     </form>`});

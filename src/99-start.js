@@ -39,6 +39,12 @@ async function applyUpdate(){
 if(/[?&]test\b/.test(location.search)) window.WGQ_TEST = {TOPICS, TOPIC, TOURS, TOUR, LOOKALIKES, SAY, GEO_ALIAS, WORLD_FACT, CAP, CAP_NOTE, POSTAL, loadMap, picSrc, MYSTERY_PLACES, mysteryTopic,
   mysteryClues: async (tid, n) => { T = TOPIC[tid]; M = await loadMap(T.map); ITEM = Object.fromEntries(M.items.map(i => [i.n, i])); return (await mysteryClues(n)).map(c => typeof c === 'string' ? c : 'FLAG'); },
   facts: async () => { await loadFacts(); return FACTS; }, zoomTo: n => zoomToItems([n]), flags: async map => { await loadFlags(map); return FLAGURL; }};
+// the opening splash (index.html) stays for a moment, even when the game is ready at once, so it doesn't just flicker
+const SPLASH_MS = 1100;
+function hideSplash(){
+  const el = $('splash');
+  setTimeout(() => { el.classList.add('gone'); setTimeout(() => el.remove(), 400); }, Math.max(0, SPLASH_MS - performance.now()));
+}
 async function start(){
   const persistent = await DB.ready();
   await migrateCentralAmerica();
@@ -53,4 +59,4 @@ async function start(){
     document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkForUpdate(false); });
   }
 }
-start();
+start().finally(hideSplash);

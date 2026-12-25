@@ -295,4 +295,4 @@ const modeDesc = (m, t) => m==='find' && t.flags ? 'We show a flag, you tap the 
 const AVATARS = ['🦊','🐼','🐸','🦁','🐧','🐢','🦉','🐙','🦄','🐝','🐬','🐨'];
 const AV_BG = ['#f6d5c3','#dfe3e8','#d5ecd0','#f5e3b5','#d6e4f0','#d3eadf','#e6dccd','#f3d4dc','#e7d9f2','#f7eab4','#cfe6f2','#e2e2dc'];
 const MAX_PLAYERS = 8;
-const avatar = (p, big) => `<span class="av${big?' big':''}" style="background:${AV_BG[p.avatar%AV_BG.length]}" aria-hidden="true">${AVATARS[p.avatar%AVATARS.length]}</span>`;
+const avatar = (p, big) => `<span class="av${big?' big':''}" style="background:${AV_BG[p.avatar%AV_BG.length]}" aria-hidden="true">${ANIMALS[p.avatar%ANIMALS.length]}</span>`; // drawn in 24-icons.js

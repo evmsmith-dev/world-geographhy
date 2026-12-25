@@ -131,3 +131,10 @@ test('every player picture has a drawn animal, and nothing on the home and place
   await openTopic(page, 'Africa', 'af-landmarks');
   await expect(page.locator('#scrRegion')).not.toContainText('${');
 });
+
+test('the opening splash shows the icon and the game\'s name, then goes away by itself', async ({page}) => {
+  await page.goto('/?test', {waitUntil: 'commit'});
+  await expect(page.locator('#splash')).toContainText('Geography');
+  await expect(page.locator('#splash')).toHaveCount(0);
+  await expect(page.locator('#addPlayer')).toBeVisible();
+});

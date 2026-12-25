@@ -59,6 +59,7 @@ function subText(){
     : `${how}${easy() ? '' : ', and press Check'}. You'll find out right away if you're right.`;
 }
 function paint(){
+  svg.classList.toggle('finding', G.mode === 'find'); // in Find it, found places fill with their continent's own color
   NAMES.forEach(n => {
     let cls = '';
     if(G.mode !== 'flash'){
@@ -86,7 +87,7 @@ function paint(){
 function playLegend(){
   const items = [['--land','Not answered']];
   if(G.mode==='test') items.push(['--answered','Answered']);
-  if(G.mode==='find'){ legend([['--land','Not found yet'],['--ok','Found'],['--bad','Missed'],['--sel','Shown']]); return; }
+  if(G.mode==='find'){ legend([['--land','Not found yet'],['--foundkey','Found'],['--bad','Missed'],['--shown','Shown']]); return; }
   if(G.mode==='practice' || G.round>1) items.push(['--ok','Right']);
   if(G.mode==='practice') items.push(['--bad','Missed']);
   items.push(['--sel','Picked']);

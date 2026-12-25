@@ -7,14 +7,21 @@ let players = [], player = null;
 async function loadPlayers(){ players = (await DB.all('players')).sort((a,b)=>a.created-b.created); }
 function renderPlayers(asLayer){
   $('playersBack').hidden = !asLayer;
-  $('playersIntro').textContent = players.length ? 'Pick your name to keep your own scores. New here? Add yourself.' : 'Welcome! Add your name to start. Each player keeps their own scores.';
+  // the very first visit is a welcome screen: the game's name, the globe and one big Play button
+  const welcome = !players.length;
+  $('scrPlayers').classList.toggle('welcome', welcome);
+  $('playersTitle').innerHTML = welcome ? '<small>World</small> Geography <small>Quiz</small>' : "Who's playing?";
+  $('playersIntro').textContent = welcome ? 'Learn the whole world, one map at a time.' : 'Pick your name to keep your own scores. New here? Add yourself.';
   $('playerGrid').innerHTML = players.map(p => `
     <div class="ptile" role="button" tabindex="0" data-id="${p.id}" aria-label="Play as ${esc(p.name)}">
       ${avatar(p, true)}<span class="pname">${esc(p.name)}</span>
       <button class="edit" data-edit="${p.id}" aria-label="Edit ${esc(p.name)}">✎</button>
     </div>`).join('') +
-    (players.length < MAX_PLAYERS ? `<button class="ptile add" id="addPlayer"><span class="av big" style="background:var(--land)" aria-hidden="true">+</span>Add player</button>` : '');
+    (welcome ? '<button class="primary play" id="addPlayer">Play</button>' : players.length < MAX_PLAYERS ? `<button class="ptile add" id="addPlayer"><span class="av big" style="background:var(--land)" aria-hidden="true">+</span>Add player</button>` : '');
+  requestAnimationFrame(showGlobe); // once the screen is showing
 }
+// the turning globe (src/globe.js) is only a decoration: without it, the screen still works
+const showGlobe = () => { if(!$('scrPlayers').hidden) import('./globe.js').then(m => m.turnGlobe($('globe'), reduceMotion)).catch(() => {}); };
 function openPlayers(){
   renderPlayers(true); showScreen('scrPlayers');
   pushLayer(() => {

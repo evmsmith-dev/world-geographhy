@@ -26,11 +26,14 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `20-race.js` | Race a friend: the race itself, its lobby (with Cancel), the end screen, and its Firebase settings (`RACE_FIREBASE`) |
 | `21-coop.js` | Fill a map together: two players on different devices find every place on one map before the time runs out. It uses Race a friend's connection, codes and screen |
 | `22-hop.js` | Border Hop: two players on different devices race from one country to another, hopping across borders; the fewest hops wins. Which countries touch (and the boat hops across the sea, the mountains and deserts, and World Trip's gateways between continents) is in `data/borders.json`. It uses Race a friend's connection, codes and screen |
+| `23-badge-pictures.js` | The badges' pictures, all drawn in the code: one for each badge, and each place's map with a small picture in the corner |
+| `globe.js` | The turning globe on the welcome and Who's playing screens. A module, loaded only when one of them shows, so it's not in `index.html` |
 | `race-online.js` | The connection to Firebase for Race a friend (`races/`), Fill a map together (`coops/`) and Border Hop (`hops/`). A module, loaded only when someone plays online, so it's not in `index.html` |
 | `race-local.js` | A stand-in for Firebase that only the automatic tests use (two tabs race each other, fill a map together, or play Border Hop through it) |
 | `vendor/firebase.js` | The parts of Firebase that `race-online.js` uses, made by `tools/build-firebase.mjs`. Don't edit by hand |
-| `23-start.js` | Updates and start-up. It runs last and starts the game |
-| `app.css` | The look |
+| `vendor/globe-geo.js` | The parts of d3-geo that `globe.js` uses, made by `tools/build-globe.mjs`. Don't edit by hand |
+| `24-start.js` | Updates and start-up. It runs last and starts the game |
+| `app.css` | The look ("Sunny sea"). Its colors are the variables at the top, with one for each continent. There is no dark mode, on purpose |
 
 ## How the files work together
 
@@ -38,7 +41,7 @@ The files share one set of names: a `const` or `function` at the top of one file
 keep that working:
 
 - **Code that runs right away can only use names from its own file or earlier files.** Most code runs later (when the
-  player taps something), and that can use anything. The game starts at the end of `23-start.js`, when every file
+  player taps something), and that can use anything. The game starts at the end of `24-start.js`, when every file
   has loaded.
 - **Every top-level name must be unique across all the files.** Using the same name twice stops the game from loading;
   the automatic tests catch it.

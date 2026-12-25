@@ -25,9 +25,13 @@ function drawMap(){
   NAMES = M.items.map(i => i.n).sort();
   ORDER = M.items.slice().sort((a,b) => a.c[0]-b.c[0]).map(i => i.n);
   const path = i => `<path class="st ${kindClass(i)}" d="${i.d}" data-n="${esc(i.n)}" tabindex="0" role="button"/>`;
-  // bottom to top: sea, oceans and seas, other land, the countries' gray background (Land & Water), then places on land
+  $('scrPlay').dataset.place = T.group; svg.classList.remove('finding'); // the place's color, and Find it's colors (paint in 09-game.js)
+  // the shallow water along every coast, drawn as a wide pale line behind the land
+  const shore = (M.other || '') + (M.bgland || '') + M.items.filter(i => kindClass(i).startsWith('land ') && !i.dot).map(i => i.d).join('');
+  // bottom to top: sea, oceans and seas, shallow water, other land, the countries' gray background (Land & Water), then places on land
   svg.innerHTML = (M.seabg ? `<rect class="seabg" width="${VW}" height="${VH}"/>` : '') + (M.sphere ? `<path class="globe" d="${M.sphere}"/>` : '') +
     M.items.filter(sinks).map(path).join('') +
+    (shore ? `<path class="shore" d="${shore}"/>` : '') +
     (M.other ? `<path class="other" d="${M.other}"/>` : '') +
     (M.bgland ? `<path class="bgland" d="${M.bgland}"/>` : '') +
     M.items.filter(i => !sinks(i)).map(path).join('');
@@ -45,8 +49,10 @@ function drawMap(){
 svg.addEventListener('keydown', e => { const p = e.target.closest('path.st'); if(p && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); select(p.dataset.n); } });
 
 const clampW = w => Math.min(VW, Math.max(MINW, w));
+// Countries and states come in four shades of sand, so neighbors are easy to tell apart. A place always gets the same one.
+const sandOf = n => { let h = 7; for(const c of n) h = (h * 31 + c.charCodeAt(0)) % 9973; return h % 4; };
 // how a place is drawn: land, ocean, water (seas and lakes), mountain range or desert
-const kindClass = i => i.kind === 'ocean' ? 'ocean' : i.kind === 'water' ? 'water' : i.kind === 'mountain' ? 'mtn' : i.kind === 'desert' ? 'desert' : i.kind === 'park' ? 'park' : i.kind === 'city' ? 'city' : i.kind === 'plain' ? 'plain' : i.kind === 'river' ? 'river' : i.kind === 'landmark' ? 'landmark' : i.kind === 'usregion' ? `usregion tone${i.tone}` : 'land';
+const kindClass = i => i.kind === 'ocean' ? 'ocean' : i.kind === 'water' ? 'water' : i.kind === 'mountain' ? 'mtn' : i.kind === 'desert' ? 'desert' : i.kind === 'park' ? 'park' : i.kind === 'city' ? 'city' : i.kind === 'plain' ? 'plain' : i.kind === 'river' ? 'river' : i.kind === 'landmark' ? 'landmark' : i.kind === 'usregion' ? `usregion tone${i.tone}` : `land sand${sandOf(i.n)}`;
 // oceans and seas lie under the land, so they are never brought to the front over it
 const sinks = i => i.kind === 'ocean' || i.layer === 'under';
 // color a place and its tap dot; extra is the state ('sel', 'ok'…). The mixed-up place keeps its outline for a moment.

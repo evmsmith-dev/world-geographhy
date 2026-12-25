@@ -38,7 +38,7 @@ Removing the app or clearing the browser's site data erases them, so use **⚙ S
 | `index.html` | The page. Its version stamp is filled in when the game is published |
 | `sw.js` | Offline support: the list of files saved on the device. It stays at the top level so it can serve the whole game |
 | `manifest.webmanifest` | App name, colors and icons for installing |
-| `src/` | The game's code, in numbered files (`01-helpers.js` … `23-start.js`, see `src/README.md`), its look (`app.css`), and the online part of Race a friend and Fill a map together |
+| `src/` | The game's code, in numbered files (`01-helpers.js` … `24-start.js`, see `src/README.md`), its look (`app.css`), and the online part of Race a friend and Fill a map together |
 | `data/maps/` | Map shapes: `us.json`, `world.json` and one file per continent (`europe.json`, `africa.json`, …), plus each continent's **Land & Water** places (`europe-geo.json`, …) each continent's **Landmarks** (`europe-landmarks.json`, …), and the US **Regions**, **Cities**, **National Parks**, **Land & Water** and **Landmarks** (`usregions.json`, `uscities.json`, `usparks.json`, `us-geo.json`, `us-landmarks.json`) |
 | `data/` | `flags.json` (country flags), `usflags.json` (state flags), `facts.json` (the “Did you know?” fun facts), `thumbs.json` (small map pictures for the home screen) |
 | `assets/landmarks/` | A drawing of each landmark, shown in Explore, on flashcards and in "Which landmark is this?" questions (made by `tools/build-pictures.mjs`) |
@@ -54,7 +54,9 @@ When you add a file the game uses, add it to the list in `sw.js` too (a test che
 
 ## Credits
 
-Mountain range, plain, desert, sea, lake and national park shapes and city locations come from Natural Earth (https://www.naturalearthdata.com), which is in the public domain. Parks that Natural Earth doesn't include are placed by hand at the park (Arches, Acadia, Mammoth Cave and Carlsbad Caverns from the US National Park Service's coordinates, also public domain). Landmarks are placed by hand at each landmark's location, and their drawings are original, made for this game.
+Mountain range, plain, desert, sea, lake and national park shapes and city locations come from Natural Earth (https://www.naturalearthdata.com), which is in the public domain. Parks that Natural Earth doesn't include are placed by hand at the park (Arches, Acadia, Mammoth Cave and Carlsbad Caverns from the US National Park Service's coordinates, also public domain). The continents on the welcome screen's globe are from Natural Earth too. Landmarks are placed by hand at each landmark's location, and their drawings are original, made for this game.
+
+The globe is drawn with parts of [d3-geo](https://github.com/d3/d3-geo) (Copyright 2010-2024 Mike Bostock), used under the ISC license (its text is below, under State flag credits).
 
 Flag images come from the flag-icons project (https://github.com/lipis/flag-icons), used under the MIT License:
 

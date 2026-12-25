@@ -14,6 +14,7 @@ test('Beat the Clock: as many as you can before time runs out, then your best, a
   await expect(page.locator('#clock')).toHaveText(/^0:1[0-5]$/);
   const now = () => page.evaluate(() => ['#findQ', '#selLabel', '#choices'].map(s => document.querySelector(s).textContent).join('|'));
   let got = 0;
+  page.setDefaultTimeout(10_000); // when the clock runs out just before a tap, the answers are gone: give up on that tap instead of waiting for them
   while(await page.locator('#dailyDone').isHidden()){
     const q = await now();
     await answerRun(page).catch(() => {}); // the clock may run out mid-answer

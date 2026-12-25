@@ -43,7 +43,8 @@ export async function turnGlobe(cv, still){
   requestAnimationFrame(function step(now){
     if(!cv.offsetParent){ running = false; return; } // another screen is showing
     const box = cv.clientWidth + 'x' + cv.clientHeight; // redrawn when the phone turns, even when it stands still
-    if(still ? box !== size : now - last > 32){ if(!still) spin += Math.min(60, now - last) * -.006; last = now; size = box; draw(cv); }
+    if(document.getElementById('splash')) last = now; // it waits behind the opening splash, whose own globe is turning (splash.js)
+    else if(still ? box !== size : now - last > 32){ if(!still) spin += Math.min(60, now - last) * -.006; last = now; size = box; draw(cv); }
     requestAnimationFrame(step);
   });
 }

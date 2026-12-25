@@ -31,10 +31,11 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `25-play-feel.js` | What a game shows as you play: the pop and the name on the map, the progress bar, the stars at the end, and the sound button |
 | `26-motion.js` | How things move: the old screen dissolving into the new one, on to the next question, panels sliding away, progress bars filling up, and the small buzz (how buttons sink when pressed is in `app.css`) |
 | `globe.js` | The turning globe on the welcome and Who's playing screens. A module, loaded only when one of them shows, so it's not in `index.html` |
+| `splash.js` | Turns the globe on the opening splash around once. A module that starts as soon as it has loaded, without waiting for the other files |
 | `race-online.js` | The connection to Firebase for Race a friend (`races/`), Fill a map together (`coops/`) and Border Hop (`hops/`). A module, loaded only when someone plays online, so it's not in `index.html` |
 | `race-local.js` | A stand-in for Firebase that only the automatic tests use (two tabs race each other, fill a map together, or play Border Hop through it) |
 | `vendor/firebase.js` | The parts of Firebase that `race-online.js` uses, made by `tools/build-firebase.mjs`. Don't edit by hand |
-| `vendor/globe-geo.js` | The parts of d3-geo that `globe.js` uses, made by `tools/build-globe.mjs`. Don't edit by hand |
+| `vendor/globe-geo.js` | The parts of d3-geo that `globe.js` and `splash.js` use, made by `tools/build-globe.mjs`. Don't edit by hand |
 | `99-start.js` | Updates and start-up. It runs last and starts the game (it's 99 so new files can go before it) |
 | `app.css` | The look ("Sunny sea"). Its colors are the variables at the top, with one for each continent. There is no dark mode, on purpose |
 

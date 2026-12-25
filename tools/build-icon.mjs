@@ -14,6 +14,7 @@ const css = readFileSync(at('src/app.css'), 'utf8'), color = n => css.match(new 
 const INK = color('deepink'), PAGE = color('page');
 const continents = JSON.parse(readFileSync(at('data/continents.json'), 'utf8'));
 
+// src/splash.js draws this same picture, turning, on the opening splash: change them together.
 // the globe and its pin, inside a 512 by 512 square; r is the globe's size
 function art(r){
   const cx = 256 - r * .06, cy = 256 + r * .1;

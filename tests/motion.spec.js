@@ -82,6 +82,7 @@ test('right and wrong answers buzz, until Buzz is turned off in Settings', async
 
 test('the old screen stays until the new one is filled in, then dissolves: never an empty page in between', async ({page}) => {
   await newPlayer(page);
+  await expect(page.locator('.oldscreen')).toHaveCount(0); // the move to the home screen is over, or its copy would be the one measured
   for(const [act, sel] of [["openRegion('Europe')", '#scrRegion'], ["enterGame('eu-countries', 'find')", '#scrPlay'], ['popLayer()', '#scrRegion'], ['popAll(openScores)', '#scrScores'], ['popAll()', '#scrHome']]){
     const seen = await page.evaluate(async ([act, sel]) => {
       const el = document.querySelector(sel), old = () => document.querySelector('.oldscreen'), opacity = () => old() ? +getComputedStyle(old()).opacity : 0;

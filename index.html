@@ -41,6 +41,8 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
   });
 }
 </script>
+<!-- turns the globe on the opening splash; it doesn't wait for the rest -->
+<script type="module" src="src/splash.js" async></script>
 <!-- the game's code, in this order (see src/README.md) -->
 <script src="src/01-helpers.js" defer></script>
 <script src="src/02-topics.js" defer></script>
@@ -72,8 +74,8 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
 </head>
 <body>
 <!-- The opening splash: the same icon and color as the one Android shows while it opens the game, so the two run into each
-     other. It fades away once the game is ready (src/99-start.js). -->
-<div id="splash" aria-hidden="true"><img src="assets/icons/globe.svg" alt="" width="220" height="220"><p><small>World</small> Geography <small>Quiz</small></p></div>
+     other. The globe then turns around once (src/splash.js), and it fades away once the game is ready (src/99-start.js). -->
+<div id="splash" aria-hidden="true"><div class="icon"><img src="assets/icons/globe.svg" alt="" width="220" height="220"></div><p><small>World</small> Geography <small>Quiz</small></p></div>
 <div class="wrap">
 
   <!-- Who's playing -->

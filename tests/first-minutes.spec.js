@@ -176,6 +176,34 @@ test('every player picture has a drawn animal, and nothing on the home and place
   await expect(page.locator('#scrRegion')).not.toContainText('${');
 });
 
+test('the globe on the opening splash turns once and stops where it began, before the splash goes', async ({page}) => {
+  // notes the picture at every frame, and whether the splash was still fully there
+  await page.addInitScript(() => {
+    window.seen = [];
+    requestAnimationFrame(function look(){
+      const cv = document.querySelector('#splash canvas');
+      if(cv) window.seen.push({up: !document.querySelector('#splash.gone'), picture: cv.toDataURL()});
+      if(!cv && window.seen.length) return; // the splash is gone
+      requestAnimationFrame(look);
+    });
+  });
+  await page.goto('/?test');
+  await expect(page.locator('#splash canvas')).toBeVisible();
+  await expect(page.locator('#splash')).toHaveCount(0);
+  const seen = await page.evaluate(() => window.seen), up = seen.filter(s => s.up).map(s => s.picture), end = seen.at(-1).picture;
+  expect(new Set(up).size, 'different pictures while it turns').toBeGreaterThan(4);
+  expect(up[0], 'the first picture is the same as the last').toBe(end);
+  expect(new Set(seen.filter(s => !s.up).map(s => s.picture)).size, 'it stands still while the splash fades').toBeLessThanOrEqual(1);
+});
+
+test('with reduced motion on, the globe on the opening splash stands still', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/?test', {waitUntil: 'commit'});
+  await expect(page.locator('#splash img')).toBeVisible();
+  await expect(page.locator('#splash canvas')).toHaveCount(0);
+  await expect(page.locator('#splash')).toHaveCount(0);
+});
+
 test('the opening splash shows the icon and the game\'s name, then goes away by itself', async ({page}) => {
   await page.goto('/?test', {waitUntil: 'commit'});
   await expect(page.locator('#splash')).toContainText('Geography');

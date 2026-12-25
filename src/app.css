@@ -80,11 +80,12 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 /* taps go through it, so nobody has to wait */
 #splash{position:fixed;inset:0;z-index:80;background:var(--page);pointer-events:none;transition:opacity .35s}
 #splash.gone{opacity:0}
-#splash img{position:absolute;left:50%;top:50%;margin:-110px 0 0 -110px;animation:splashpop .6s cubic-bezier(.3,1.5,.5,1)}
+#splash img,#splash canvas{position:absolute;left:0;top:0;width:220px;height:220px}
+#splash .icon{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;animation:splashpop .6s cubic-bezier(.3,1.5,.5,1)}
 #splash p{position:absolute;left:0;right:0;top:calc(50% + 118px);text-align:center;font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:.95}
 #splash small{display:block;font-size:.56em;line-height:1.1;color:#ffe29a}
 @keyframes splashpop{from{transform:scale(.8)}}
-@media (max-height:520px){#splash img{margin-top:-150px} #splash p{top:calc(50% + 72px);font-size:1.8rem} #splash small{display:inline;font-size:1em}}
+@media (max-height:520px){#splash .icon{margin-top:-150px} #splash p{top:calc(50% + 72px);font-size:1.8rem} #splash small{display:inline;font-size:1em}}
 
 /* ---------- avatars ---------- */
 .av{display:inline-grid;place-items:center;border-radius:50%;width:36px;height:36px;font-size:1.25rem;line-height:1;flex:none}

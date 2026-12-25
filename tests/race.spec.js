@@ -21,14 +21,14 @@ async function secondTab(page){
   return {p, errors};
 }
 async function startHosting(page, topic = 'eu-countries'){
-  await page.click('#friendBtn');
+  await page.click('#barFriends');
   await page.click('#raceBtn');
   await page.click(`.panel [data-race-topic="${topic}"]`);
   await expect(page.locator('#raceBox .racecode')).toBeVisible();
   return (await page.locator('#raceBox .racecode').textContent()).trim();
 }
 async function joinWith(p, typed){
-  await p.click('#friendBtn');
+  await p.click('#barFriends');
   await p.fill('#friendCodeIn', typed);
   await p.click('#friendJoinForm button[type=submit]');
 }
@@ -43,7 +43,7 @@ test('Race a friend only shows up once online play is set up', async ({page}) =>
   await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'off'; }); // as if RACE_FIREBASE were null
   await newPlayer(page);
   await expect(page.locator('#homeGroups .mysterybtn')).toBeVisible();
-  await expect(page.locator('#friendBtn')).toHaveCount(0);
+  await expect(page.locator('#barFriends')).toBeHidden();
   await openTopic(page, 'Europe', 'eu-countries');
   await expect(page.locator('.racemode')).toHaveCount(0);
 });

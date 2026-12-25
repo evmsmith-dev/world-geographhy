@@ -330,10 +330,11 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 .nav{display:flex;gap:6px}
 .feedback{flex-basis:100%;margin:0;min-height:40px;line-height:1.35} /* room for one line of right or wrong, so the map keeps its size */
 /* right and wrong: a tinted box with a round check or cross in front */
-.feedback.ok,.feedback.bad{position:relative;padding:7px 12px 7px 44px;border-radius:12px;min-height:40px;line-height:1.35;color:var(--ink)}
-.feedback.ok{background:var(--ok-bg)} .feedback.bad{background:var(--bad-bg)}
-.feedback.ok::before,.feedback.bad::before{content:'';position:absolute;left:9px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--ok) center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E")}
-.feedback.bad::before{background-color:var(--bad);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11m0-11l-11 11'/%3E%3C/svg%3E")}
+/* the :not(:empty) keeps a message box out of sight until it has something to say */
+.feedback.ok:not(:empty),.feedback.bad:not(:empty){position:relative;padding:7px 12px 7px 44px;border-radius:12px;color:var(--ink)}
+.feedback.ok:not(:empty){background:var(--ok-bg)} .feedback.bad:not(:empty){background:var(--bad-bg)}
+.feedback.ok:not(:empty)::before,.feedback.bad:not(:empty)::before{content:'';position:absolute;left:9px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--ok) center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E")}
+.feedback.bad:not(:empty)::before{background-color:var(--bad);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11m0-11l-11 11'/%3E%3C/svg%3E")}
 .feedback b{color:var(--ink)}
 
 /* ---------- Find it & Easy answers ---------- */
@@ -463,6 +464,8 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .navbar [aria-current]{opacity:1;font-weight:700;box-shadow:inset 0 4px 0 var(--go)}
 .navbar button:focus-visible{outline-offset:-4px}
 .hasbar{padding-bottom:90px}
+.hasbar .scrim.full{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)} /* full pages (passport, badges, help) end above the bar */
+.hasbar .scrim.full .panel{padding-bottom:20px}
 .hasbar .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
@@ -884,9 +887,9 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .upnext .ri{grid-row:1/3;color:var(--sel)}
 .upnext .ri .icon{display:block;width:32px;height:32px}
 .upnext .rt{grid-column:2;font-size:1.2rem} .upnext .rm{grid-column:2} .upnext .go{grid-column:3}
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0 4px}
-.pair .passbtn{--ink:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0;padding:14px 10px;border:0;border-radius:18px;background:var(--btn);text-align:center;line-height:1.15}
-.pair .pd,.rtile:not([data-region="World"]) .rsub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Mystery Country on the home screen: dark, so it stands apart from the daily and the places */
+#mysteryBtn{--ink:#fff;--muted:#d5e6ec;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:18px;background:var(--btn);line-height:1.2}
+.rtile:not([data-region="World"]) .rsub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .passbtn .pi .icon,.explorebtn .ei .icon,.installcard .ii .icon{display:block;width:32px;height:32px}
 .rtile{position:relative;align-items:center;text-align:center}
 .rtile .meter{align-self:stretch}

@@ -94,3 +94,16 @@ test('About and privacy opens from the welcome screen and from Settings', async 
   await page.click('#doAbout');
   await expect(page.locator('.about')).toContainText('Natural Earth');
 });
+
+test('the red message on the player sheet shows only when something is wrong', async ({page}) => {
+  await newPlayer(page);
+  await page.click('#homePlayer');
+  await page.locator('[data-edit]').first().click();
+  const err = page.locator('#pErr'), look = () => err.evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content]);
+  await expect(err).toHaveText('');
+  expect(await look(), 'no box and no X').toEqual(['rgba(0, 0, 0, 0)', 'none']);
+  await page.fill('#pName', '');
+  await page.click('#pForm button[type=submit]');
+  await expect(err).toHaveText('Type a name first.');
+  expect((await look())[0], 'red behind the message').not.toBe('rgba(0, 0, 0, 0)');
+});

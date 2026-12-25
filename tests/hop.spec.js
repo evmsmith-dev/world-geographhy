@@ -19,14 +19,14 @@ async function secondTab(page){
   return {p, errors};
 }
 async function startHosting(page, topic = 'eu-countries'){
-  await page.click('#friendBtn');
+  await page.click('#barFriends');
   await page.click('#hopBtn');
   await page.click(`.panel [data-hop-topic="${topic}"]`);
   await expect(page.locator('#raceBox .racecode')).toBeVisible();
   return (await page.locator('#raceBox .racecode').textContent()).trim();
 }
 async function joinWith(p, typed){
-  await p.click('#friendBtn');
+  await p.click('#barFriends');
   await p.fill('#friendCodeIn', typed);
   await p.click('#friendJoinForm button[type=submit]');
 }
@@ -231,7 +231,7 @@ test('mixed trips: from one landmark to another, a mountain range to cross, and 
     {s: 'Spain', g: 'Germany', best: 4, via: 'Colosseum', vk: 'landmark', vc: ['Italy']},
   ];
   await setup(page); await quick(page, {}, trips);
-  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click('#barFriends'); await page.click('#hopBtn');
   await expect(page.locator('#hopMix')).toBeChecked(); // Mix it up is on to begin with
   await page.click('.panel [data-hop-topic="eu-countries"]');
   await expect(page.locator('#raceBox')).toContainText('landmarks, ⛰️ stops and 🚧 closed places mixed in');
@@ -299,7 +299,7 @@ test('a closed trip: the Alps are closed, their countries can\'t be hopped into,
   // Denmark → Poland is 2 hops through Germany. With the Alps closed, Germany is closed too: around by Norway and Russia.
   const trips = [{s: 'Denmark', g: 'Poland', best: 3, no: 'Alps', nc: ['Austria', 'France', 'Germany', 'Italy', 'Liechtenstein', 'Slovenia', 'Switzerland']}];
   await setup(page); await quick(page, {}, trips);
-  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click('#barFriends'); await page.click('#hopBtn');
   await page.click('.panel [data-hop-topic="eu-countries"]');
   const code = (await page.locator('#raceBox .racecode').textContent()).trim();
   const {p: guest, errors} = await secondTab(page); await quick(guest, {}, trips);
@@ -376,7 +376,7 @@ test('World Trip: from one continent to another through a gateway, with the map 
   // Portugal → Morocco: Spain, then a boat across the Strait of Gibraltar to Africa. Then France → the Pyramids of Giza.
   const trips = [{s: 'Portugal', g: 'Morocco', best: 2}, {s: 'Greece', g: 'Egypt', best: 4, gl: 'Pyramids of Giza'}];
   await setup(page); await quick(page, {}, trips);
-  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click('#barFriends'); await page.click('#hopBtn');
   await page.click(`.panel [data-hop-topic="world-trip"]`);
   await expect(page.locator('#raceBox')).toContainText('World Trip');
   await expect(page.locator('#raceBox')).toContainText('across the continents');
@@ -418,7 +418,7 @@ test('World Trip: from one continent to another through a gateway, with the map 
 test("World Trip: a tiny country's sign to another continent sits beside its tap circle, not over it", async ({page}) => {
   const trips = [{s: 'Ethiopia', g: 'Yemen', best: 2}];
   await setup(page); await quick(page, {}, trips);
-  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click('#barFriends'); await page.click('#hopBtn');
   await page.click(`.panel [data-hop-topic="world-trip"]`);
   const code = (await page.locator('#raceBox .racecode').textContent()).trim();
   const {p: guest, errors} = await secondTab(page); await quick(guest, {}, trips);
@@ -453,7 +453,7 @@ test('World Trip: a closed place shows on its own continent\'s map, and its coun
   const trips = [{s: 'Denmark', g: 'Morocco', best: 9, no: 'Alps', nc: ['Austria', 'France', 'Germany', 'Italy', 'Liechtenstein', 'Slovenia', 'Switzerland']},
     {s: 'Portugal', g: 'Kenya', best: 9, no: 'Sahara', nc: ['Algeria', 'Chad', 'Egypt', 'Libya', 'Mali', 'Mauritania', 'Niger', 'Sudan']}];
   await setup(page); await quick(page, {round: 4000, worldRound: 4000}, trips);
-  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click('#barFriends'); await page.click('#hopBtn');
   await page.click(`.panel [data-hop-topic="world-trip"]`);
   await expect(page.locator('#raceBox')).toContainText('across the continents, one with 🚧 a closed place');
   const code = (await page.locator('#raceBox .racecode').textContent()).trim();
@@ -509,7 +509,7 @@ test('World Trip keeps Mix it up: a mountain range to cross on the way, drawn on
   const alps = ['Austria', 'France', 'Germany', 'Italy', 'Liechtenstein', 'Slovenia', 'Switzerland'];
   const trips = [{s: 'Denmark', g: 'Morocco', best: 9, via: 'Alps', vk: 'feature', vc: alps}];
   await setup(page); await quick(page, {round: 4000, worldRound: 4000}, trips);
-  await page.click('#friendBtn'); await page.click('#hopBtn');
+  await page.click('#barFriends'); await page.click('#hopBtn');
   await expect(page.locator('.panel #hopMix')).toBeChecked();
   await page.click(`.panel [data-hop-topic="world-trip"]`);
   await expect(page.locator('#raceBox')).toContainText('across the continents, one with 🎒 a stop on the way');

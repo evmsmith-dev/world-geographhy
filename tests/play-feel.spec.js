@@ -54,6 +54,7 @@ test('the sound button next to the map turns sounds off, and it stays off', asyn
   await expect(b).toHaveAttribute('aria-pressed', 'true');
   await b.click();
   await expect(b).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => page.evaluate(async () => (await DB.get('players', player.id)).prefs.sound), 'the choice is saved').toBe(false);
   await page.reload();
   await page.waitForFunction(() => window.WGQ_TEST);
   if(await page.locator('.ptile').first().isVisible()) await page.locator('.ptile').first().click();

@@ -149,7 +149,7 @@ async function dailyShow(){
     ch.innerHTML = opts.map((v,i) => T.flags ? `<button data-dv="${esc(v)}" aria-label="Flag ${i+1}">${flagImg(v)}</button>` : `<button data-dv="${esc(v)}">${esc(v)}</button>`).join('');
     if(!pic) focusItem(q.n, .4); // with enough of the map around a small place to tell where it is
   }
-  dailyPaint(); showWholeMap(DAILY.i === 0 || T !== DAILY.lastT); DAILY.lastT = T;
+  moveQuestion(); dailyPaint(); showWholeMap(DAILY.i === 0 || T !== DAILY.lastT); DAILY.lastT = T;
 }
 function dailyPaint(reveal, mark){
   NAMES.forEach(n => {
@@ -165,7 +165,7 @@ function dailyAnswer(right, msg, found = right){
   if(DAILY.save) DB.put('games', {key: DAILY.save, pid: player.id, topic: DAILY.tour, mode: DAILY.mode, qs: DAILY.qs, i: DAILY.i + 1, right: DAILY.right, missed: DAILY.missed, updated: Date.now()}); // pick up here next time
   sound(right ? 'right' : found ? 'late' : 'wrong');
   feedback(msg, found ? 'ok' : 'bad');
-  $('tally').innerHTML = `<b>${DAILY.right}</b> right${runBar()}`;
+  $('tally').innerHTML = `<b>${DAILY.right}</b> right${runBar(true)}`; growBars($('tally'), 'game');
   current = q.n; dailyPaint(null, {[q.n]: found ? 'ok' : 'sel'}); if(!found) focusItem(q.n); popPlace(q.n, found);
   let wait = DAILY.clock ? (right ? 450 : 1300) : DAILY.mysteryOf ? (right ? 2200 : 3000) : right ? 1000 : found ? 1600 : 2200; // Beat the Clock moves on fast; a solved mystery takes a moment to read
   if(window.WGQ_TEST && WGQ_TEST.quickNext) wait = 60; // only in the automatic checks (?test), for long runs
@@ -207,7 +207,7 @@ async function dailyFinish(){
   const st = streakNow(player);
   $('dailyDoneH').textContent = score === 10 ? '10 out of 10! Perfect!' : `You got ${score} out of 10!`;
   $('dailyDoneP').innerHTML = first
-    ? `<span class="bigstreak">${ICON.flame} ${st.streak} day${st.streak===1?'':'s'} in a row</span>${st.streak > 1 ? 'Keep it going tomorrow!' : 'Come back tomorrow to make it 2 days!'}`
+    ? `<span class="bigstreak">${ICON.flame} <span class="tick" data-was="${st.streak - 1}"><b>${st.streak}</b></span> day${st.streak===1?'':'s'} in a row</span>${st.streak > 1 ? 'Keep it going tomorrow!' : 'Come back tomorrow to make it 2 days!'}`
     : `You already did today's Daily 10, so your streak stays at ${st.streak}. Nice extra practice!`;
   $('chipText').innerHTML = 'Daily 10<small>All done</small>';
   showStars($('dailyStars'), starsFor(score / 10));

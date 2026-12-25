@@ -29,6 +29,7 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `23-badge-pictures.js` | The badges' pictures, all drawn in the code: one for each badge, and each place's map with a small picture in the corner |
 | `24-icons.js` | The line icons (`ICON`), the animals players pick (`ANIMALS`), and our own drawings for the emoji in messages (`pics`), all drawn in the code |
 | `25-play-feel.js` | What a game shows as you play: the pop and the name on the map, the progress bar, the stars at the end, and the sound button |
+| `26-motion.js` | How things move: between screens, on to the next question, panels sliding away, progress bars filling up, and the small buzz (how buttons sink when pressed is in `app.css`) |
 | `globe.js` | The turning globe on the welcome and Who's playing screens. A module, loaded only when one of them shows, so it's not in `index.html` |
 | `race-online.js` | The connection to Firebase for Race a friend (`races/`), Fill a map together (`coops/`) and Border Hop (`hops/`). A module, loaded only when someone plays online, so it's not in `index.html` |
 | `race-local.js` | A stand-in for Firebase that only the automatic tests use (two tabs race each other, fill a map together, or play Border Hop through it) |

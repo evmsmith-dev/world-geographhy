@@ -10,6 +10,7 @@ function openSettings(){
     ${CAN_SAY ? `<div class="toggle"><div class="txt">Say names out loud<small>Read names aloud on flashcards, in Find it and in Explore. You can always tap ${ICON.speaker} to hear one.</small></div><button class="switch" role="switch" id="swSay" aria-checked="${!!p.say}" aria-label="Say names out loud"></button></div>` : ''}
     <div class="toggle"><div class="txt">Up next suggestion<small>Show a suggestion on the home screen for what to play next.</small></div><button class="switch" role="switch" id="swUpnext" aria-checked="${p.upnext !== false}" aria-label="Up next suggestion"></button></div>
     <div class="toggle"><div class="txt">Sounds<small>Play a sound for right and wrong answers.</small></div><button class="switch" role="switch" id="swSound" aria-checked="${!!p.sound}" aria-label="Sounds"></button></div>
+    ${CAN_BUZZ ? `<div class="toggle"><div class="txt">Buzz<small>A small buzz for right and wrong answers.</small></div><button class="switch" role="switch" id="swBuzz" aria-checked="${p.buzz !== false}" aria-label="Buzz"></button></div>` : ''}
     <p class="muted" style="margin-top:8px;font-size:.9rem">These settings are just for ${esc(player.name)}.</p>
     <p class="sect">Backup</p>
     <p class="muted" style="font-size:.95rem;margin-bottom:10px">Progress is saved only on this device. Save a backup file to keep it safe, or to move it to a new device.</p>
@@ -22,6 +23,7 @@ function openSettings(){
   panel.querySelector('#swEasy').onclick = () => flip('swEasy','easy');
   if(CAN_SAY) panel.querySelector('#swSay').onclick = () => flip('swSay','say');
   panel.querySelector('#swUpnext').onclick = async () => { player.prefs.upnext = player.prefs.upnext === false; panel.querySelector('#swUpnext').setAttribute('aria-checked', String(player.prefs.upnext)); await DB.put('players', player); renderHome(); };
+  if(CAN_BUZZ) panel.querySelector('#swBuzz').onclick = async e => { player.prefs.buzz = player.prefs.buzz === false; e.currentTarget.setAttribute('aria-checked', String(player.prefs.buzz)); buzz('right'); await DB.put('players', player); };
   panel.querySelector('#doAbout').onclick = openAbout;
   panel.querySelector('#doExport').onclick = exportData;
   panel.querySelector('#doImport').onclick = () => $('importFile').click();

@@ -177,6 +177,6 @@ function nextFind(){
   G.queue.shift(); G.tries = 0; G.firstWrong = null; G.lastWrong = null; G.busy = false; current = null;
   saveSoon();
   if(!G.queue.length){ feedback('That was the last one!', 'ok'); paint(); setTimeout(() => { if(G && G.mode==='find' && !reviewing) review(); }, 700); return; }
-  paint();
+  paint(); moveQuestion();
 }
 $('skipBtn').onclick = () => { if(G && !G.busy && findTarget()) revealFind(`Skipped. Here is <b>${esc(findTarget())}</b>.`); };

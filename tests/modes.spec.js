@@ -143,6 +143,7 @@ test('after playing, home suggests what to do next and the Progress screen shows
 
 test('How to play opens and covers Land & Water', async ({page}) => {
   await newPlayer(page);
+  await expect(page.locator('.panelaway')).toHaveCount(0); // the first How to play has slid away
   await page.click('#homeHelp');
   await expect(page.locator('.steps')).toContainText('Land & Water');
 });

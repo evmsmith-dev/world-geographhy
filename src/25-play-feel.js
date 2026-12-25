@@ -68,11 +68,11 @@ function gameBar(){
   const names = PN(), got = names.filter(isSolved).length, given = names.filter(n => !isSolved(n) && G.answers[n]).length;
   return G.mode === 'test' ? wholeBar(got + given, 0, names.length) : wholeBar(got, given, names.length); // a Test doesn't say what's right until the end
 }
-function runBar(){
+function runBar(fresh){ // fresh: the last one was just answered, so it pops
   if(DAILY.clock) return '';
   const {qs, res} = DAILY, right = res.filter(Boolean).length;
   return qs.length > 20 ? wholeBar(right, res.length - right, qs.length)
-    : `<span class="pbar" aria-hidden="true">${qs.map((_, i) => `<i class="${i >= res.length ? '' : res[i] ? 'y' : 'n'}"></i>`).join('')}</span>`;
+    : `<span class="pbar" aria-hidden="true">${qs.map((_, i) => `<i class="${i >= res.length ? '' : res[i] ? 'y' : 'n'}${fresh && i === res.length - 1 ? ' fresh' : ''}"></i>`).join('')}</span>`;
 }
 
 /* ===================== the stars at the end ===================== */

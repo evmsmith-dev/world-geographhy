@@ -33,7 +33,7 @@ function openPanel({kind='sheet', title='', html='', label}){
   overlays.push(scrim);
   scrim.addEventListener('click', e => { if(e.target === scrim || e.target.closest('.x')) popLayer(); });
   pushLayer(() => {
-    scrim.remove(); overlays.splice(overlays.indexOf(scrim), 1);
+    panelAway(scrim); scrim.remove(); overlays.splice(overlays.indexOf(scrim), 1);
     if(back && back.isConnected && back.focus) back.focus({preventScroll:true});
   });
   panel.focus({preventScroll:true});
@@ -68,19 +68,20 @@ function confirmDialog({title, text, ok='OK', danger=false}){
 let toastEl = null, toastTimer = 0;
 // pic is a drawing to show in front of the words (a badge's picture)
 function toast(text, actions=[], ms=4000, pic=''){
-  if(toastEl) toastEl.remove(); clearTimeout(toastTimer);
+  document.querySelectorAll('.toast').forEach(t => t.remove()); clearTimeout(toastTimer);
   toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role','status');
   toastEl.innerHTML = pic + `<span>${pics(esc(text))}</span>` + actions.map((a,i)=>`<button data-i="${i}" class="${a.ghost?'ghost':''}">${esc(a.label)}</button>`).join('');
   toastEl.addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; const a=actions[+b.dataset.i]; hideToast(); a.run && a.run(); });
   document.body.appendChild(toastEl);
   if(ms) toastTimer = setTimeout(hideToast, ms);
 }
-function hideToast(){ if(toastEl){ toastEl.remove(); toastEl=null; } }
+function hideToast(){ if(toastEl){ const t = toastEl; toastEl = null; if(reduceMotion) t.remove(); else { t.classList.add('going'); setTimeout(() => t.remove(), 160); } } }
 
 const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion'];
 // the bar along the bottom (Home, Friends, Progress) shows everywhere but in a game and on the welcome screen
 function showScreen(id){
-  SCREENS.forEach(s => $(s).hidden = s !== id);
+  const from = SCREENS.find(s => !$(s).hidden);
+  SCREENS.forEach(s => $(s).hidden = s !== id); moveScreen(from, id);
   const bar = id !== 'scrPlay' && !!player;
   $('navBar').hidden = !bar; if(id === 'scrPlay'){ showSound(); inARow = 0; } document.body.classList.toggle('hasbar', bar);
   [['barHome', 'scrHome'], ['homeScores', 'scrScores']].forEach(([b, s]) => s === id ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current'));

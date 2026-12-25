@@ -67,6 +67,7 @@ function sound(kind){
   // each right answer in a row starts one step higher, up to the top of the scale; a miss starts over
   const step = kind === 'right' ? inARow = Math.min(inARow + 1, 6) : 0;
   if(kind !== 'right' && kind !== 'tap') inARow = 0;
+  buzz(kind);
   if(!player || !player.prefs.sound) return;
   try{
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();

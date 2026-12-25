@@ -44,11 +44,12 @@
 [data-place="World"] .st[data-n="Australia"]{--place:var(--oceania)}
 
 *,*::before,*::after{box-sizing:border-box}
-:where(button,input,.tcard,.famcard,.badge,.bgroup,.ptile,.sheetbox,.bar,.panel,.face,.psum div,.prow,.pgroup,.installcard,.stamp,.review li:not(.empty),.fact){--ink:var(--deepink);--muted:var(--softink);color:var(--ink)}
+:where(button,input,.tcard,.famcard,.badge,.bgroup,.ptile,.sheetbox,.bar,.panel,.panelaway,.face,.psum div,.prow,.pgroup,.installcard,.stamp,.review li:not(.empty),.fact){--ink:var(--deepink);--muted:var(--softink);color:var(--ink)}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* words straight on the page are light; on a card, a button or a panel they are dark */
+html,body{overflow-x:clip} /* a screen sliding in from the side doesn't make the page wider */
 body{--ink:#fff;--muted:#d3e9f0;margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;
   padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:14px 32px;
   -webkit-tap-highlight-color:transparent}
@@ -62,6 +63,11 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 button.primary{background:var(--go);border-color:var(--go);font-weight:700;box-shadow:0 3px 0 var(--goedge)}
 button.primary:hover{border-color:var(--goedge)}
 button.primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--goedge)}
+/* pressed: everything you can tap sinks a little, quickly down and softly back */
+button,.ptile,.card{transition:scale .18s ease-out}
+button:active:not(:disabled,.switch,.primary),.card:active{scale:.96;transition-duration:.05s}
+.ptile:active:not(:has(.edit:active)){scale:.96;transition-duration:.05s}
+button.primary,.dailybtn,.modebig.now{transition:transform .12s ease-out,box-shadow .12s ease-out}
 button.ghost{background:transparent;border-color:transparent}
 button.danger{color:var(--bad);border-color:var(--bad)}
 button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
@@ -171,7 +177,14 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .dailybtn .dd{grid-row:2;opacity:.85;font-size:.95rem}
 .dailybtn .streak{grid-row:1/3;grid-column:2;align-self:center;display:flex;flex-direction:column;align-items:center;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums}
 .dailybtn .streak small{font-family:var(--body);font-weight:500;font-size:.75rem;opacity:.85;margin-top:2px}
+.dailybtn:active:not(:disabled,.done),.modebig.now:active:not(:disabled){scale:none;transform:translateY(3px);box-shadow:0 1px 0 var(--goedge);transition-duration:.05s}
 .dailybtn.done{background:var(--sheet);border-color:var(--line);box-shadow:none}
+/* the streak ticks up: yesterday's number rolls away and today's rolls in */
+.tick{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom}
+.tick b{display:inline-block;font-weight:inherit;animation:tickin .45s cubic-bezier(.3,1.4,.5,1) .7s backwards}
+.tick::before{content:attr(data-was);position:absolute;inset:0;text-align:center;opacity:0;animation:tickout .3s ease-in .55s backwards}
+@keyframes tickin{from{transform:translateY(110%)}}
+@keyframes tickout{from{opacity:1} to{opacity:1;transform:translateY(-110%)}}
 .dailydone{max-width:560px;margin:40px auto 0;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .dailydone h2{font-size:1.8rem}
 .dailydone p{color:var(--muted);max-width:40ch}
@@ -227,7 +240,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .modebig[aria-current="true"]{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn)}
 .chips.pick button{border-radius:99px;padding:6px 14px;min-height:38px;background:var(--bg)}
 .chips.pick button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
-.panel .tabs{margin:4px 0 6px}
+:is(.panel,.panelaway) .tabs{margin:4px 0 6px}
 
 /* ---------- scores ---------- */
 .tabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sheet);margin:14px 0}
@@ -349,6 +362,8 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 .pbar{position:absolute;left:0;right:0;bottom:0;height:8px;display:flex;gap:4px;border-radius:9px;overflow:hidden}
 .pbar.whole{gap:0;background:rgb(255 255 255 / .22)}
 .pbar i{flex:1;border-radius:9px;background:rgb(255 255 255 / .22)}
+.pbar .fresh{animation:fresh .4s ease-out}
+@keyframes fresh{from{background:#fff;transform:scaleX(.2)}}
 .pbar.whole i{flex:none;border-radius:0;transition:width .25s}
 .pbar .y{background:var(--go)} .pbar .n{background:rgb(255 255 255 / .62)}
 .soundbtn{width:42px;height:42px;min-height:0;padding:0;flex:none;margin-right:auto;display:inline-grid;place-items:center;background:var(--sheet);box-shadow:0 1px 4px rgb(0 0 0 / .15)}
@@ -443,19 +458,19 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
 /* ---------- overlays: bottom sheet, dialog, guide ---------- */
-.scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease-out}
-.panel{position:relative;background:var(--sheet);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgb(0 0 0 / .25);outline:none;animation:up .22s cubic-bezier(.3,.7,.3,1)}
-.panel .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
-.panel h2{font-size:1.45rem;margin-bottom:12px;padding-right:44px}
-.panel .x{position:absolute;top:10px;right:10px;width:42px;height:42px;padding:0;font-size:1.4rem;line-height:1;border-color:transparent;background:transparent}
-.scrim.center{align-items:center;padding:16px}
-.scrim.center .panel{border-radius:14px;max-width:420px;padding:20px;animation:pop .18s ease-out}
-.scrim.full .panel{max-width:620px;max-height:100%;height:100%;border-radius:0;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+:is(.scrim,.scrimaway){position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease-out}
+:is(.panel,.panelaway){position:relative;background:var(--sheet);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgb(0 0 0 / .25);outline:none;animation:up .22s cubic-bezier(.3,.7,.3,1)}
+:is(.panel,.panelaway) .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+:is(.panel,.panelaway) h2{font-size:1.45rem;margin-bottom:12px;padding-right:44px}
+:is(.panel,.panelaway) .x{position:absolute;top:10px;right:10px;width:42px;height:42px;padding:0;font-size:1.4rem;line-height:1;border-color:transparent;background:transparent}
+:is(.scrim,.scrimaway).center{align-items:center;padding:16px}
+:is(.scrim,.scrimaway).center :is(.panel,.panelaway){border-radius:14px;max-width:420px;padding:20px;animation:pop .18s ease-out}
+:is(.scrim,.scrimaway).full :is(.panel,.panelaway){max-width:620px;max-height:100%;height:100%;border-radius:0;padding-top:calc(16px + env(safe-area-inset-top,0px))}
 @media (min-width:700px){
-  .scrim{align-items:center;padding:24px}
-  .panel{border-radius:14px;padding-bottom:20px;animation:pop .18s ease-out}
-  .panel .grab{display:none}
-  .scrim.full .panel{height:auto;max-height:100%;border-radius:14px;padding-top:20px}
+  :is(.scrim,.scrimaway){align-items:center;padding:24px}
+  :is(.panel,.panelaway){border-radius:14px;padding-bottom:20px;animation:pop .18s ease-out}
+  :is(.panel,.panelaway) .grab{display:none}
+  :is(.scrim,.scrimaway).full :is(.panel,.panelaway){height:auto;max-height:100%;border-radius:14px;padding-top:20px}
 }
 /* the bar along the bottom: Home, Friends, Progress */
 .navbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:var(--btn);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 14px rgb(0 0 0 / .18)}
@@ -464,10 +479,21 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .navbar [aria-current]{opacity:1;font-weight:700;box-shadow:inset 0 4px 0 var(--go)}
 .navbar button:focus-visible{outline-offset:-4px}
 .hasbar{padding-bottom:90px}
-.hasbar .scrim.full{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)} /* full pages (passport, badges, help) end above the bar */
-.hasbar .scrim.full .panel{padding-bottom:20px}
+.hasbar :is(.scrim,.scrimaway).full{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)} /* full pages (passport, badges, help) end above the bar */
+.hasbar :is(.scrim,.scrimaway).full :is(.panel,.panelaway){padding-bottom:20px}
 .hasbar .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
 @keyframes fade{from{opacity:0}}
+/* a closed panel slides away (panelAway in src/26-motion.js) */
+.scrimaway{pointer-events:none;animation:fadeaway .17s ease-in forwards}
+.scrimaway .panelaway{animation:downaway .17s ease-in forwards}
+.scrimaway .panelaway *{animation:none!important}
+.scrimaway.center .panelaway{animation:popaway .17s ease-in forwards}
+@keyframes fadeaway{to{opacity:0}}
+@keyframes downaway{to{transform:translateY(60px)}}
+@keyframes popaway{to{transform:scale(.96)}}
+.toast.going{pointer-events:none;animation:toastaway .16s ease-in forwards}
+@keyframes toastin{from{opacity:0;translate:0 14px}}
+@keyframes toastaway{to{opacity:0;translate:0 14px}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
@@ -494,7 +520,7 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .note{color:var(--muted);font-size:.95rem;margin:16px 0}
 
 /* ---------- toast ---------- */
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--btn);color:var(--btn-fg);border-radius:10px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0 / .25);width:max-content;max-width:calc(100% - 32px);animation:pop .2s ease-out}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--btn);color:var(--btn-fg);border-radius:10px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0 / .25);width:max-content;max-width:calc(100% - 32px);animation:toastin .2s ease-out}
 /* on the end screen it sits over the map, so it doesn't cover the stars and the score */
 body:has(#scrPlay:not([hidden]) #results:not([hidden])) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 76px)}
 .toast > svg{width:52px;height:52px;flex:none}
@@ -513,7 +539,8 @@ body:has(#scrPlay:not([hidden]) #results:not([hidden])) .toast{bottom:auto;top:c
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important}
-  .map .st,.cardin,.switch::after{transition:none}
+  .map .st,.cardin,.switch::after,button,.ptile,.card{transition:none!important}
+  button:active:not(:disabled),.ptile:active,.card:active{scale:none;transform:none;filter:brightness(.92)} /* pressed still shows, without moving */
 }
 
 /* Say it speaker buttons */
@@ -670,6 +697,12 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .passbtn .pnew{grid-row:1/3;grid-column:3;display:flex;gap:4px}
 .passlink{display:block;margin:-2px 0 10px;padding:6px 12px;border-radius:999px;background:var(--sheet);font-weight:700;font-size:.95rem}
 .passport .meter{margin:8px 0 4px}
+.passport .meter i,.famcard .meter i{animation:fillup .8s cubic-bezier(.3,.7,.3,1)}
+@keyframes fillup{from{width:0}}
+/* a new stamp comes down hard on the page, and its postmark right after */
+.stamp.thump{animation:thump .34s cubic-bezier(.5,0,.9,.6) var(--wait,.2s) backwards}
+.stamp.thump .pmark{animation:thump .26s ease-in calc(var(--wait,.2s) + .4s) backwards}
+@keyframes thump{from{opacity:0;scale:2.2} 75%{opacity:1;scale:.93} to{scale:1}}
 .ppage{margin-top:18px}
 .ppage h3{margin:0 0 10px;font-family:var(--display);font-size:1.15rem}
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:16px 10px}
@@ -774,9 +807,9 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .countcard li{margin:6px 0}
 
 /* How to play: the short version, then the rest under "More help" */
-.panel ol.quick{margin:4px 0 16px;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;font-size:1.05rem;line-height:1.4}
-.panel details.morehelp{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
-.panel details.morehelp > summary{cursor:pointer;font-weight:700;color:var(--muted);padding:6px 0}
+:is(.panel,.panelaway) ol.quick{margin:4px 0 16px;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;font-size:1.05rem;line-height:1.4}
+:is(.panel,.panelaway) details.morehelp{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+:is(.panel,.panelaway) details.morehelp > summary{cursor:pointer;font-weight:700;color:var(--muted);padding:6px 0}
 /* results: places never answered, folded into one line */
 #badList li.blanks{display:block}
 #badList li.blanks summary{cursor:pointer;color:var(--muted);font-weight:700}

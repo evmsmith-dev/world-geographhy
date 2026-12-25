@@ -41,7 +41,7 @@ function drawMap(){
   M.items.filter(i => i.dot && i.c && (i.dot[0] < i.b[0] || i.dot[0] > i.b[2] || i.dot[1] < i.b[1] || i.dot[1] > i.b[3])).forEach(i => {
     const l = document.createElementNS(SVGNS, 'line'); l.setAttribute('class', 'leader'); l.setAttribute('aria-hidden', 'true');
     [['x1', i.dot[0]], ['y1', i.dot[1]], ['x2', i.c[0]], ['y2', i.c[1]]].forEach(([a, v]) => l.setAttribute(a, v)); svg.appendChild(l); });
-  M.items.filter(i => i.dot).forEach(i => { const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', i.dot[0]); c.setAttribute('cy', i.dot[1]); c.dataset.n = i.n; c.setAttribute('aria-hidden','true'); svg.appendChild(c); DOTS[i.n] = c; });
+  M.items.filter(i => i.dot).forEach(i => { const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', i.dot[0]); c.setAttribute('cy', i.dot[1]); c.setAttribute('class', `st ${kindClass(i)} dot`); c.dataset.n = i.n; c.setAttribute('aria-hidden','true'); svg.appendChild(c); DOTS[i.n] = c; });
   // tall maps (South America) shouldn't run off the bottom of the screen
   fitMap();
   setVB({x:0, y:0, w:VW});

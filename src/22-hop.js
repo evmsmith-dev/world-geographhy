@@ -342,7 +342,7 @@ function hopScreen(title){
   returnTo = hopFrom; showScreen('scrPlay'); pushLayer(hopClose);
   ['mapSheet', 'play', 'results', 'flash', 'dailyDone'].forEach(id => $(id).hidden = true);
   $('raceBox').hidden = false; $('clock').hidden = true; $('tally').textContent = ''; $('sub').textContent = ''; $('legend').innerHTML = '';
-  $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(title)}</small>`;
+  $('chipText').innerHTML = pics(`Border Hop<small>${esc(title)}</small>`);
   HOP = {screen: true};
 }
 const hopHomeBtn = '<div class="rowbtns center"><button class="primary" data-hop="home">Back</button></div>';
@@ -472,7 +472,7 @@ const hopHowMix = '<p class="racehow">🏛️ Landmark trips: first tap the coun
 function hopLobby(){
   const H = HOP, r = H.rec, me = H.seat, them = raceOther(me), t = hopTopic(r.topic), av = hopAvOf;
   H.view = 'lobby';
-  $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(t ? t.name : '')}</small>`;
+  $('chipText').innerHTML = pics(`Border Hop<small>${esc(t ? t.name : '')}</small>`);
   let html = `${hopHead}<p class="racetopic"><b>${esc(t ? t.name.replace(/^Countries of /, '') : '')}</b> · ${r.trips.length} ${r.trips.length === 1 ? 'trip' : 'trips'}${hopIsWorld(r) ? ` across the continents${r.trips.some(x => x.via) ? ', one with 🎒 a stop on the way' : ''}${r.trips.some(x => x.no) ? ', one with 🚧 a closed place' : ''}` : r.mix ? ' · 🏛️ landmarks, ⛰️ stops and 🚧 closed places mixed in' : ''}</p>`;
   const now = H.now();
   if(H.prepared === 'update') html += `<p>This game has places this version of the game doesn't know. Update the game (⚙ Settings), or ask your friend to update theirs.</p>`;
@@ -494,7 +494,7 @@ function hopLobby(){
       <p class="muted racewait">Waiting for your friend to join…</p>`;
   } else {
     const st = s => raceAway(r, s) ? 'is away' : r.ready && r.ready[s] ? 'is ready ✓' : 'is getting the map…';
-    html += `<div class="racevs"><span class="rv"><span class="ra">${av('a')}</span>${me === 'a' ? 'You' : ''}<small>${st('a')}</small></span><span class="rvs">vs</span><span class="rv"><span class="ra">${av('b')}</span>${me === 'b' ? 'You' : ''}<small>${st('b')}</small></span></div>`;
+    html += `<div class="racevs"><span class="rv"><span class="ra">${av('a')}</span>${me === 'a' ? 'You' : 'Friend'}<small>${st('a')}</small></span><span class="rvs">vs</span><span class="rv"><span class="ra">${av('b')}</span>${me === 'b' ? 'You' : 'Friend'}<small>${st('b')}</small></span></div>`;
     const glow = r.glow || {};
     if(me === 'a'){
       html += `<p class="sect">Helper glow (for a younger player): the countries next to you light up</p>` + ['a', 'b'].map(s => `<div class="racehead"><span>${av(s)} ${s === me ? 'You' : 'Your friend'}</span><div class="chips pick" role="group" aria-label="Helper glow for ${s === me ? 'you' : 'your friend'}">${[false, true].map(on => `<button data-glow="${s}" data-on="${on}" aria-pressed="${!!glow[s] === on}">${on ? 'On' : 'Off'}</button>`).join('')}</div></div>`).join('');
@@ -529,8 +529,8 @@ function hopShowMap(map){
   const H = HOP;
   T = TOPIC[HOP_WORLD_MAPS[map] || HOP.rec.topic]; M = MAPDATA[map]; drawMap(); H.map = map; H.paintSig = ''; current = null;
   hopDrawBoats(); hopDrawGates();
-  $('legend').innerHTML = `<span class="coopkey"><i></i>Your trail</span><span class="coopkey"><i class="hopgoalkey"></i>Where you're going</span>${hopBoatLines(map).length ? '<span class="coopkey"><b class="hopseakey" aria-hidden="true">🚢</b>Boat hop</span>' : ''}${H.where ? '<span class="coopkey"><b aria-hidden="true">🌍</b>Way to another continent</span>' : ''}${H.rec.trips.some(t => t.nc) ? '<span class="coopkey"><i class="hopclosedkey"></i>Closed</span>' : ''}`;
-  $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(hopIsWorld(H.rec) ? `World Trip · ${HOP_CONTINENT[map]}` : T.name)}</small>`;
+  $('legend').innerHTML = pics(`<span class="coopkey"><i></i>Your trail</span><span class="coopkey"><i class="hopgoalkey"></i>Where you're going</span>${hopBoatLines(map).length ? '<span class="coopkey"><b class="hopseakey" aria-hidden="true">🚢</b>Boat hop</span>' : ''}${H.where ? '<span class="coopkey"><b aria-hidden="true">🌍</b>Way to another continent</span>' : ''}${H.rec.trips.some(t => t.nc) ? '<span class="coopkey"><i class="hopclosedkey"></i>Closed</span>' : ''}`);
+  $('chipText').innerHTML = pics(`Border Hop<small>${esc(hopIsWorld(H.rec) ? `World Trip · ${HOP_CONTINENT[map]}` : T.name)}</small>`);
 }
 // World Trip: the map follows the player: the continent of the country they're in (or the trip's start)
 function hopSyncMap(){
@@ -550,7 +550,7 @@ function hopDrawGates(){
     // (on its left near the map's right edge: Trinidad and Tobago)
     const left = it.dot && it.dot[0] > VW * 0.85, [x, y] = it.dot ? [it.dot[0] + VW * 0.022 * (left ? -1 : 1), it.dot[1]] : it.c;
     const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('class', 'hopgate' + (it.dot ? left ? ' side left' : ' side' : '')); t.setAttribute('x', x); t.setAttribute('y', y);
-    t.setAttribute('font-size', VW * 0.018); t.textContent = '🌍 ' + to.join(' · '); g.appendChild(t);
+    t.setAttribute('font-size', VW * 0.018); t.textContent = 'to ' + to.join(' · '); g.appendChild(t);
   }
   svg.appendChild(g);
 }
@@ -584,17 +584,17 @@ function hopBoatLines(map){
 function hopDrawBoats(){
   const old = svg.querySelector('#hopBoats'); if(old) old.remove();
   const g = document.createElementNS(SVGNS, 'g'); g.id = 'hopBoats'; g.setAttribute('aria-hidden', 'true');
-  const size = VW * 0.02;
+  const size = VW * 0.045;
   for(const {x, y, p, q} of hopBoatLines(HOP.map)){
     const l = document.createElementNS(SVGNS, 'line'); l.setAttribute('class', 'hopsea'); l.dataset.route = x + '|' + y;
     [['x1', p[0]], ['y1', p[1]], ['x2', q[0]], ['y2', q[1]]].forEach(([k, v]) => l.setAttribute(k, v)); g.appendChild(l);
-    const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('class', 'hopboat');
-    t.setAttribute('x', (p[0] + q[0]) / 2); t.setAttribute('y', (p[1] + q[1]) / 2); t.setAttribute('font-size', size); t.textContent = '🚢'; g.appendChild(t);
+    const b = document.createElementNS(SVGNS, 'g'); b.setAttribute('class', 'hopboat'); b.innerHTML = DRAWN['🚢']; // our own drawing, on the middle of the line
+    [['x', (p[0] + q[0] - size) / 2], ['y', (p[1] + q[1] - size) / 2], ['width', size], ['height', size]].forEach(([k, v]) => b.firstChild.setAttribute(k, v)); g.appendChild(b);
   }
   svg.appendChild(g);
 }
 const hopRaiseBoats = () => ['#hopStop', '#hopBoats', '#hopGates'].forEach(id => { const g = svg.querySelector(id); if(g) svg.appendChild(g); }); // over the countries (they don't catch taps)
-function hopSet(id, html){ const d = HOP.drawn || (HOP.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = html; } } // only what changed, ten times a second
+function hopSet(id, html){ const d = HOP.drawn || (HOP.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = pics(html); } } // only what changed, ten times a second
 const hopHere = () => HOP.path[HOP.path.length - 1];
 const hopNext = (from, to) => (HOP.graph[from] || {})[to]; // 'land', 'sea', or nothing
 // my trail green, where I am outlined, the goal purple; with the helper glow, the countries next to me light up
@@ -682,9 +682,9 @@ function hopTick(){
     const gates = H.where && H.path.length ? hopGatesOut(hopHere()).map(x => `<button class="hopgatebtn" data-hop-gate="${esc(x.y)}">${x.how === 'gate-sea' ? '🚢' : '🌍'} ${esc(x.y)} <small>${esc(HOP_CONTINENT[x.map])}</small></button>`).join('') : '';
     const tools = H.done || left <= 0 ? '' : `<span class="hoptools"><button data-hop="undo"${hops ? '' : ' disabled'}>↩ Undo</button>${where}</span>${gates ? `<span class="hopgates">Cross to another continent: ${gates}</span>` : ''}`;
     hopSet('findQ', hopRouteHtml(trip, H.path) + tools);
-    $('selLabel').textContent = H.done ? `You got there in ${hopHopsText(hops)}!` : left <= 0 ? "Time's up!" : !H.path.length ? `Trip ${i + 1} of ${n} · First, tap the country ${esc(hopThe({vk: 'landmark'}, trip.sl))} is in`
+    hopSet('selLabel', H.done ? `You got there in ${hopHopsText(hops)}!` : left <= 0 ? "Time's up!" : !H.path.length ? `Trip ${i + 1} of ${n} · First, tap the country ${esc(hopThe({vk: 'landmark'}, trip.sl))} is in`
       : theirs && theirs.done ? `Hurry! ${av(them)} got there! · Can you do it in ${trip.best}?`
-      : `Trip ${i + 1} of ${n} · ${hops ? `${hopHopsText(hops)} so far · ` : ''}Can you do it in ${trip.best}?`;
+      : `Trip ${i + 1} of ${n} · ${hops ? `${hopHopsText(hops)} so far · ` : ''}Can you do it in ${trip.best}?`);
     hopSet('sub', status);
     hopPaint();
     // out of time before getting there: the trail so far is saved, so the trip can end
@@ -828,7 +828,7 @@ function hopEndView(){
         : `<button class="primary" data-hop="rematch">Play again</button><button data-hop="again">Another map</button>`}
       <button data-hop="home">Back home</button>
     </div>`);
-  $('chipText').innerHTML = `${HOP_TITLE}<small>${esc(hopTopic(r.topic) ? hopTopic(r.topic).name : '')} · All done</small>`;
+  $('chipText').innerHTML = pics(`Border Hop<small>${esc(hopTopic(r.topic) ? hopTopic(r.topic).name : '')} · All done</small>`);
   if(first && !r.left && winner === me){ confetti(); sound('done'); }
 }
 // The next game with the same friend, no new code: the same map with new trips (Play again), or another map.
@@ -876,7 +876,7 @@ const hopModeButton = t => raceOnline() && HOP_TOPIC_RE.test(t.id) ? `<button cl
 function hopTopicButtons(){
   const ts = REGIONS.flatMap(r => r.topics.filter(t => HOP_TOPIC_RE.test(t.id)).map(t => ({r, t})));
   return `<div class="chips pick">${ts.map(({r, t}) => `<button data-hop-topic="${t.id}">${esc(r.name)}</button>`).join('')}</div>
-    <button class="passbtn racebtn hopworld" data-hop-topic="${HOP_WORLD}"><span class="pi" aria-hidden="true">🌍</span><span class="pt">World Trip</span><span class="pd">3 long trips from one continent to another, to a country or a landmark. Mix it up adds a stop on the way and a closed place.</span></button>`;
+    <button class="passbtn racebtn hopworld" data-hop-topic="${HOP_WORLD}"><span class="pi" aria-hidden="true">${ICON.world}</span><span class="pt">World Trip</span><span class="pd">3 long trips from one continent to another, to a country or a landmark. Mix it up adds a stop on the way and a closed place.</span></button>`;
 }
 // which map to hop across, opened over Play with a friend: picking one closes both panels and makes the game
 function openHopPanel(){

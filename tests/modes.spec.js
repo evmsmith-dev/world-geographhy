@@ -134,7 +134,7 @@ test('after playing, home suggests what to do next and the Progress screen shows
   await expect(page.locator('#homeScores')).toHaveText(/Progress/);
   await page.click('#homeScores');
   await expect(page.locator('#scrScores')).toBeVisible();
-  await expect(page.locator('#scrScores h1')).toHaveText('Progress');
+  await expect(page.locator('#scrScores h1')).toHaveText(/'s progress$/);
   const group = page.locator('.pgroup', {hasText: 'South America'});
   await expect(group).toHaveAttribute('open', ''); // the only place played starts open
   await expect(group.locator('.trow summary')).toContainText('Countries');

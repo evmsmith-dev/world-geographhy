@@ -110,7 +110,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
   <section id="scrScores" hidden>
     <div class="apphead">
       <button class="icon-btn" id="scoresBack" aria-label="Back to home"><i data-icon="back"></i></button>
-      <h1>Progress</h1>
+      <h1 id="scoresH">Progress</h1>
     </div>
     <div class="tabs" role="tablist" aria-label="Whose progress">
       <button role="tab" id="tabMe" aria-selected="true" aria-controls="scoresBody">Me</button>
@@ -182,8 +182,8 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
         <p class="fprog" id="fProg"></p>
         <span class="spacer"></span>
         <button class="primary" id="fReveal">Show answer</button>
-        <button id="fMiss" hidden>✗ Study again</button>
-        <button class="primary" id="fGot" hidden>✓ Got it</button>
+        <button id="fMiss" hidden>Study again</button>
+        <button class="primary" id="fGot" hidden>Got it</button>
         <button id="fSay" hidden><i data-icon="speaker"></i> Say it</button>
         <button id="fRestart" aria-label="Shuffle and start over">Shuffle</button>
         <p class="fkeys">Keyboard: Space to flip, → got it, ← study again, S to hear it</p>

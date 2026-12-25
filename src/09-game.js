@@ -14,7 +14,7 @@ const PN = () => (G && G.only) ? NAMES.filter(inPlay) : NAMES;
 function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
 function saveNow(){ clearTimeout(saveTimer); if(G && G.mode!=='flash' && G.active && (!G.only || G.part)){ G.updated = Date.now(); DB.put('games', {...G}); } }
 const legend = items => $('legend').innerHTML = items.map(([c,t]) => `<span><i style="background:var(${c})"></i>${t}</span>`).join('');
-function feedback(html, cls){ const f = $('feedback'); f.innerHTML = html || ''; f.className = 'feedback' + (cls ? ' '+cls : ''); }
+function feedback(html, cls){ const f = $('feedback'); f.innerHTML = pics(html || ''); f.className = 'feedback' + (html && cls ? ' '+cls : ''); }
 
 async function enterGame(topicId, mode, fromPicker, only, part){
   saveNow(); endExplore(); loadMixes();

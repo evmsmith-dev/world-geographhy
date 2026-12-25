@@ -21,7 +21,7 @@ function openPanel({kind='sheet', title='', html='', label}){
   scrim.innerHTML = `<div class="panel" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(label||title)}">
     ${kind==='sheet' ? '<div class="grab" aria-hidden="true"></div>' : ''}
     ${kind!=='center' ? '<button class="x" aria-label="Close">×</button>' : ''}
-    ${title ? `<h2>${esc(title)}</h2>` : ''}${html}</div>`;
+    ${title ? `<h2>${pics(esc(title))}</h2>` : ''}${pics(html)}</div>`;
   const panel = scrim.firstElementChild, back = document.activeElement;
   document.body.appendChild(scrim);
   overlays.push(scrim);
@@ -60,7 +60,7 @@ let toastEl = null, toastTimer = 0;
 function toast(text, actions=[], ms=4000, pic=''){
   if(toastEl) toastEl.remove(); clearTimeout(toastTimer);
   toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role','status');
-  toastEl.innerHTML = pic + `<span>${esc(text)}</span>` + actions.map((a,i)=>`<button data-i="${i}" class="${a.ghost?'ghost':''}">${esc(a.label)}</button>`).join('');
+  toastEl.innerHTML = pic + `<span>${pics(esc(text))}</span>` + actions.map((a,i)=>`<button data-i="${i}" class="${a.ghost?'ghost':''}">${esc(a.label)}</button>`).join('');
   toastEl.addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; const a=actions[+b.dataset.i]; hideToast(); a.run && a.run(); });
   document.body.appendChild(toastEl);
   if(ms) toastTimer = setTimeout(hideToast, ms);

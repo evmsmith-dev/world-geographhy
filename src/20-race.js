@@ -239,10 +239,10 @@ function raceScreen(title){
   returnTo = raceFrom; showScreen('scrPlay'); pushLayer(raceClose);
   ['mapSheet', 'play', 'results', 'flash', 'dailyDone'].forEach(id => $(id).hidden = true);
   $('raceBox').hidden = false; $('clock').hidden = true; $('tally').textContent = ''; $('sub').textContent = '';
-  $('chipText').innerHTML = `🏁 Race a friend<small>${esc(title)}</small>`;
+  $('chipText').innerHTML = pics(`Race a friend<small>${esc(title)}</small>`);
   RACE = {screen: true};
 }
-function raceBox(html){ $('raceBox').innerHTML = html; }
+function raceBox(html){ $('raceBox').innerHTML = pics(html); }
 // When connecting fails, a line under "Couldn't connect" says why, for whoever looks after the game's Firebase project
 function raceWhy(e){
   const code = String((e && (e.code || e.message)) || e || 'unknown').slice(0, 80);
@@ -375,7 +375,7 @@ function raceRender(){
 function raceLobby(){
   const R0 = RACE, r = R0.rec, me = R0.seat, them = raceOther(me), t = TOPIC[r.topic], av = raceAvOf;
   R0.view = 'lobby';
-  $('chipText').innerHTML = `🏁 Race a friend<small>${esc(t ? t.name : '')}</small>`;
+  $('chipText').innerHTML = pics(`Race a friend<small>${esc(t ? t.name : '')}</small>`);
   let html = `<h2>🏁 Race a friend</h2><p class="racetopic"><b>${esc(t ? t.name : '')}</b> · ${r.items.length} ${r.items.length === 1 ? "place" : "places"} to find</p>`;
   const now = R0.backend.serverNow();
   if(R0.prepared === 'update') html += `<p>This race has places this version of the game doesn't know. Update the game (⚙ Settings), or ask your friend to update theirs.</p>`;
@@ -397,7 +397,7 @@ function raceLobby(){
       <p class="muted racewait">Waiting for your friend to join…</p>`;
   } else {
     const st = s => raceAway(r, s) ? 'is away' : r.ready && r.ready[s] ? 'is ready ✓' : 'is getting the map…';
-    html += `<div class="racevs"><span class="rv"><span class="ra">${av('a')}</span>${me === 'a' ? 'You' : ''}<small>${st('a')}</small></span><span class="rvs">vs</span><span class="rv"><span class="ra">${av('b')}</span>${me === 'b' ? 'You' : ''}<small>${st('b')}</small></span></div>`;
+    html += `<div class="racevs"><span class="rv"><span class="ra">${av('a')}</span>${me === 'a' ? 'You' : 'Friend'}<small>${st('a')}</small></span><span class="rvs">vs</span><span class="rv"><span class="ra">${av('b')}</span>${me === 'b' ? 'You' : 'Friend'}<small>${st('b')}</small></span></div>`;
     const head = r.head || {};
     if(me === 'a'){
       html += `<p class="sect">Head start (for a younger player)</p>` + ['a', 'b'].map(s => `<div class="racehead"><span>${av(s)} ${s === me ? 'You' : 'Your friend'}</span><div class="chips pick" role="group" aria-label="Head start for ${s === me ? 'you' : 'your friend'}">${HEAD_STARTS.map(h => `<button data-head="${s}" data-secs="${h}" aria-pressed="${(head[s] || 0) === h}">${h ? h + ' s' : 'None'}</button>`).join('')}</div></div>`).join('');
@@ -425,10 +425,10 @@ function raceStartView(){
   T = TOPIC[r.topic]; M = MAPDATA[T.map]; drawMap();
   $('raceBox').hidden = true; $('mapSheet').hidden = false; $('play').hidden = false; $('legend').innerHTML = '';
   raceHideBar(); $('findQ').hidden = false; $('clock').hidden = false;
-  $('chipText').innerHTML = `🏁 Race a friend<small>${esc(T.name)}</small>`;
+  $('chipText').innerHTML = pics(`Race a friend<small>${esc(T.name)}</small>`);
   showWholeMap(true);
 }
-function raceSet(id, html){ const d = RACE.drawn || (RACE.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = html; } } // only what changed, ten times a second
+function raceSet(id, html){ const d = RACE.drawn || (RACE.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = pics(html); } } // only what changed, ten times a second
 function racePaint(mark){ NAMES.forEach(n => setPlaceClass(n, (mark && mark[n]) || '')); }
 function raceEnterRound(i){
   const R0 = RACE, R = raceRoundList(R0.rec)[i];
@@ -469,7 +469,7 @@ function raceTick(){
     const left = Math.max(0, raceDeadline(r, i) - now);
     if(R0.lockUntil && performance.now() >= R0.lockUntil){ R0.lockUntil = 0; $('mapSheet').classList.remove('racelocked'); }
     $('clock').textContent = fmtTime(Math.ceil(left / 1000) * 1000); $('clock').classList.toggle('low', left <= 5000);
-    $('selLabel').textContent = mine ? (mine.found ? 'You found it!' : 'Watch where it is…') : theirs && theirs.found ? `Hurry! ${av(them)} found it!` : `Place ${i + 1} of ${n}`;
+    $('selLabel').innerHTML = pics(mine ? (mine.found ? 'You found it!' : 'Watch where it is…') : theirs && theirs.found ? `Hurry! ${av(them)} found it!` : `Place ${i + 1} of ${n}`);
     raceSet('sub', status);
     if(raceRoundOver(r, i, now) && performance.now() > R0.busyUntil){ R0.busyUntil = performance.now() + 600; b.transact(R0.code, x => raceWithEnd(x, i, b.serverNow())); }
     return;
@@ -561,7 +561,7 @@ function raceEndView(){
       ${misses.length ? `<button data-race="practice">Practice these (${misses.length})</button>` : ''}
       <button data-race="home">Back home</button>
     </div>`);
-  $('chipText').innerHTML = `🏁 Race a friend<small>${esc(TOPIC[r.topic] ? TOPIC[r.topic].name : '')} · All done</small>`;
+  $('chipText').innerHTML = pics(`Race a friend<small>${esc(TOPIC[r.topic] ? TOPIC[r.topic].name : '')} · All done</small>`);
   if(first && !r.left && my > their){ confetti(); sound('done'); }
   R0.misses = misses;
 }

@@ -29,6 +29,7 @@ async function renderScores(){
   $('tabMe').setAttribute('aria-selected', String(scoresTab==='me'));
   $('tabAll').setAttribute('aria-selected', String(scoresTab==='all'));
   const body = $('scoresBody');
+  $('scoresH').innerHTML = scoresTab === 'me' ? `${avatar(player)} ${esc(player.name)}'s progress` : 'Progress';
   if(scoresTab === 'me'){
     await Promise.all([...new Set(TOPICS.filter(t => t.showsItem).map(t => t.map))].map(m => loadMap(m).catch(() => null)));
     const parts = await Promise.all(TOPICS.map(async t => ({t, ...(await topicStats(player.id, t))})));
@@ -67,7 +68,7 @@ async function renderScores(){
         <div><b>${got}</b><small>badge${got === 1 ? '' : 's'}</small></div>
         <div><b>${stamps}</b><small>stamp${stamps === 1 ? '' : 's'}</small></div></section>
       <section class="pcards">
-        <button class="pcard" id="passBtn"><span class="pt">My Passport</span><span class="pd">${stamps} of ${total} stamps</span>
+        <button class="pcard passcard" id="passBtn"><span class="pt">Passport</span><span class="pd">${stamps} of ${total} stamps</span>
           <span class="pi" aria-hidden="true">${(await passportOf(player.id)).filter(s => s.at).sort((a, b) => b.at - a.at).slice(0, 3).map(s => stampHtml(s, true)).join('') || '<span class="muted">Learn a landmark to get your first stamp!</span>'}</span></button>
         <button class="pcard" id="badgesBtn"><span class="pt">Badges</span><span class="pd">${got} of ${badges.length}</span>
           <span class="pi bicons" aria-hidden="true">${newest.map(badgePic).join('') || '<span class="muted">Play a game to earn your first badge!</span>'}</span></button></section>

@@ -28,6 +28,9 @@ const ICON = {
   speaker: lineIcon('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9c1.7 1.7 1.7 4.3 0 6M18.3 6.3c3.2 3.2 3.2 8.2 0 11.4"/>'),
   music: lineIcon('<path d="M9 18V5.5L19 3.5V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
   musicOff: lineIcon('<path d="M9 18V9.5M9 5.5l10-2V13"/><circle cx="6.5" cy="18" r="2.5"/><path d="M3.5 3.5l17 17"/>'),
+  share: lineIcon('<path d="M12 15V4M8 7.5 12 3.5l4 4M6 11.5H4.5v9h15v-9H18"/>'),
+  map: lineIcon('<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/>'),
+  undo: lineIcon('<path d="M8.5 5 4 9.5 8.5 14M4 9.5h10a5.5 5 0 0 1 0 10H9"/>'),
   bulb: lineIcon('<path d="M9 17c0-3-3.5-4-3.5-8a6.5 6.5 0 0 1 13 0c0 4-3.5 5-3.5 8zM10 20.5h4"/>'),
   trophy: lineIcon('<path d="M7.5 4h9v6a4.5 4.5 0 0 1-9 0zM7.5 5.5H4c0 4 1.5 5.5 4 5.5M16.5 5.5H20c0 4-1.5 5.5-4 5.5M12 14.5V20M8 20.5h8"/>'),
   dice: lineIcon('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.7 8.7h.01M15.3 8.7h.01M12 12h.01M8.7 15.3h.01M15.3 15.3h.01" stroke-width="3"/>'),
@@ -55,3 +58,22 @@ const ANIMALS = [
   /* dolphin */ '<path d="M3 53c10-6 14 2 27-1s18-2 27 1v7H3z" fill="#74bdf5"/><path d="M57 29c-5 1-8 0-11-3C41 14 30 9 17 12c3 2 5 4 5 6C12 25 9 36 12 48c5 5 13 4 17 1-3-8 1-14 10-15 8 0 15 0 18-5z" fill="#3f86c9"/><path d="M57 29c-5 1-8 1-12 1-13 0-22 5-22 21 3 0 5-1 6-2-3-8 1-14 10-15 8 0 15 0 18-5z" fill="#d7ecfa"/><circle cx="41" cy="24" r="2.5" fill="#2a2233"/><path d="M27 32c-1 6-5 9-9 10 0-5 2-9 5-12z" fill="#2f6ba5"/>',
   /* koala */ '<circle cx="12.5" cy="22" r="10" fill="#8d98a5"/><circle cx="47.5" cy="22" r="10" fill="#8d98a5"/><circle cx="12.5" cy="22" r="5.5" fill="#f3c3cb"/><circle cx="47.5" cy="22" r="5.5" fill="#f3c3cb"/><path d="M30 12c12 0 18 8 18 20S41 52 30 52 12 44 12 32s6-20 18-20z" fill="#a9b4bf"/>' + eyes(10, 29) + `<ellipse cx="30" cy="35" rx="5" ry="7.5" fill="${EYE}"/><ellipse cx="28.5" cy="31.5" rx="1.5" ry="2" fill="#6a6473"/>` + smile(45, 3.5),
 ].map(d => `<svg viewBox="0 0 60 60" aria-hidden="true">${d}</svg>`);
+
+// Emoji inside messages are swapped for our own drawings, so they look the same on every device. The emoji stays in the
+// text, hidden, for screen readers (and it's how the code and the online games write a player's animal).
+const DRAWN = Object.fromEntries(Object.entries({
+  '⭐': '<path d="M12 1.8l3.1 6.5 7.1 1-5.2 5 1.3 7.1L12 18l-6.3 3.4L7 14.3l-5.2-5 7.1-1z" fill="#ffc93c" stroke="#c98a10"/>',
+  '✅': '<circle cx="12" cy="12" r="10.5" fill="#1f8a57" stroke="none"/><path d="m7 12.5 3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="3"/>',
+  '🎒': '<path d="M8.5 6V4.5a3.5 3 0 0 1 7 0V6" fill="none" stroke-width="2"/><path d="M5 21V11a7 6 0 0 1 14 0v10z" fill="#e8734a"/><path d="M8 21v-6.5h8V21M8.5 10h7" fill="#ffc93c"/>',
+  '🚧': '<path d="M6 13v8M18 13v8" stroke-width="2.4"/><rect x="2" y="5" width="20" height="8.5" rx="1.5" fill="#ffc93c"/><path d="M8 5 4.5 13.5M14 5l-3.5 8.500M20 5l-3.5 8.5" stroke-width="2.6"/>',
+  '🚢': '<path d="M7 11V6.500h9V11" fill="#fff"/><path d="M10 6.500V3h3.500v3.5" fill="#ffc93c"/><path d="M2.5 11h19l-3 8.500h-13z" fill="#e2574c"/><path d="M2 21.500q2.5-2 5 0t5 0 5 0 5 0" fill="none" stroke="#17708f" stroke-width="1.8"/>',
+  '🌍': '<circle cx="12" cy="12" r="10" fill="#6cc5dc"/><path d="M6 5.5 11 4l3 2.5-2 3 2 2.5-2.5 6-2-1-.5-4.500L5 11zM16 9l4-1.5 1 5-2.5 3z" fill="#7cc46a" stroke-width=".8"/>',
+  '🏛️': '<path d="M2.5 9 12 3l9.5 6z" fill="#f4e3bd"/><path d="M4 19h16v2.500H4zM5.5 9.500h2.500V19H5.500zM10.8 9.500h2.500V19h-2.500zM16 9.500h2.500V19H16z" fill="#fff8e8"/>',
+  '⛰️': '<path d="M1.5 20.5 9 6l4 7 2.5-4 7 11.500z" fill="#9a7455"/><path d="M9 6l2.3 4-2.3 1.5-2-1.500z" fill="#fff"/>',
+  '💡': '<path d="M9 17c0-3-3.5-4-3.5-8a6.5 6.5 0 0 1 13 0c0 4-3.5 5-3.5 8z" fill="#ffd95e"/><path d="M9.5 20.500h5" stroke-width="2.4"/>',
+  '❔': '<circle cx="12" cy="12" r="10" fill="#dfe6e4"/><path d="M9 9.500c0-4 6-4 6-.5 0 2.5-3 2.5-3 5M12 17.500h.01" fill="none" stroke-width="2.4"/>',
+}).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" stroke="#2a2233" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`]));
+Object.assign(DRAWN, {'🎉': BADGE_PIC.first, '🏁': ICON.flag, '🤝': ICON.puzzle, '🦘': ICON.hop, '👫': ICON.friends, '📤': ICON.share, '🗺️': ICON.map, '🛂': ICON.passport, '⚙': ICON.gear, '↩': ICON.undo});
+AVATARS.forEach((a, i) => { DRAWN[a] = `<svg viewBox="-6 -6 72 72" class="animal" style="background:${AV_BG[i]}" aria-hidden="true">${ANIMALS[i].replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`; });
+const DRAWN_RE = new RegExp(`<[^>]*>|${Object.keys(DRAWN).join('|')}`, 'gu');
+const pics = html => html.replace(DRAWN_RE, m => m[0] === '<' ? m : `<span class="em">${DRAWN[m]}<span class="emt">${m}</span></span>`); // tags are matched whole, so an emoji in a title or label is left alone

@@ -61,3 +61,12 @@ test('the sound button next to the map turns sounds off, and it stays off', asyn
   await startMode(page, 'find');
   await expect(b).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('emoji in messages show as our own drawings, and stay in the text for screen readers', async ({page}) => {
+  await newPlayer(page);
+  const seen = await page.evaluate(() => {
+    const d = document.createElement('div'); d.innerHTML = pics('<b title="⭐ kept">🦊 won ⭐⭐</b>');
+    return {text: d.textContent, title: d.firstChild.title, drawings: d.querySelectorAll('svg').length};
+  });
+  expect(seen).toEqual({text: '🦊 won ⭐⭐', title: '⭐ kept', drawings: 3});
+});

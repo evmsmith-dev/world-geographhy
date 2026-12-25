@@ -54,12 +54,13 @@ function flashNew(){ deck = shuffle(PN().slice()); fi = 0; again = []; firstKnew
 function showCard(){
   const done = fi >= deck.length;
   $('fdeck').hidden = done; $('fDone').hidden = !done; $('fBar').hidden = done;
-  if(done) return showDone();
+  if(done){ $('tally').innerHTML = ''; return showDone(); }
   const n = deck[fi];
   setFlip(false, true);
   $('fAnswer').textContent = ''; $('fSub').innerHTML = ''; // filled in only when flipped, so there's no peeking
   drawCardArt($('fFront'), n, 'front'); drawCardArt($('fBack'), n, 'back');
   $('fPrompt').textContent = T.flashFront(n);
+  $('tally').innerHTML = wholeBar(fi - again.length, again.length, deck.length);
   $('fProg').innerHTML = `Card <b>${fi+1}</b> of ${deck.length}` + (fround>1 ? ` · round ${fround}` : '') + (again.length ? ` · ${again.length} to study again` : '');
 }
 function reveal(){
@@ -86,6 +87,7 @@ function reveal(){
 function grade(knew){
   if(!flipped || fi >= deck.length) return;
   if(knew){ if(fround===1) firstKnew++; } else again.push(deck[fi]);
+  sound(knew ? 'right' : 'tap');
   recordStudy(player.id, T.id, deck[fi], knew);
   fi++; showCard();
 }

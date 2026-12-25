@@ -397,21 +397,26 @@ svg.shape .flagframe{stroke:var(--line);stroke-width:1;vector-effect:non-scaling
 
 /* ---------- flashcards ---------- */
 .flash{display:flex;flex-direction:column;gap:14px}
+#scrPlay:has(#flash:not([hidden])) .statusline{margin-bottom:12px}
 .fdeck{perspective:1400px}
-.card{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:4/3.3;max-height:66vh;cursor:pointer;outline:none;border-radius:12px}
+.card{position:relative;width:100%;max-width:640px;margin:0 auto;height:clamp(250px,calc(100dvh - 350px),600px);cursor:pointer;outline:none;border-radius:20px}
 .card:focus-visible{outline:2px solid var(--sel);outline-offset:4px}
 .cardin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
 .card.flipped .cardin{transform:rotateY(180deg)}
 .cardin.instant{transition:none}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px rgb(0 0 0 / .08);display:flex;flex-direction:column;align-items:center;padding:16px;gap:6px;min-width:0}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--sheet);border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 0 rgb(0 0 0 / .18);display:flex;flex-direction:column;align-items:center;padding:20px 16px;gap:6px;min-width:0}
 .face.back{transform:rotateY(180deg)}
+/* the front is the place's own color, with its shape in cream; the back is the other way around */
+.face.front{background:var(--place);border-color:transparent;--muted:var(--ink)}
+.face.front svg.shape path.item{fill:var(--sheet)}
+.face.front svg.shape .star{fill:var(--sel)}
 .face svg.shape{flex:1 1 auto;width:100%;min-height:0}
 svg.shape path.item{fill:var(--place);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 svg.shape path.dim{fill:var(--land);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke}
 svg.shape path.dimsea{fill:var(--sea)}
 svg.shape path.hi{fill:var(--sel);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
 svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.fprompt{font-family:var(--display);font-weight:800;font-size:clamp(1.15rem,3.6vw,1.5rem);letter-spacing:.03em;text-align:center;text-wrap:balance}
+.fprompt{font-family:var(--display);font-weight:800;font-size:clamp(1.4rem,5.5vw,1.9rem);line-height:1.15;letter-spacing:.03em;text-align:center;text-wrap:balance}
 .fhint{color:var(--muted);font-size:.9rem}
 .backinfo{display:flex;align-items:center;justify-content:center;gap:14px;max-width:100%;min-width:0}
 .backtext{min-width:0}
@@ -421,7 +426,13 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .locator{flex:none;width:min(24vw,110px);height:auto}
 .locator path{fill:var(--land);stroke:var(--sheet);stroke-width:1;vector-effect:non-scaling-stroke}
 .locator path.hi{fill:var(--sel)}
-.fbar{position:static;max-width:640px;width:100%;margin:0 auto}
+.fbar{position:static;max-width:640px;width:100%;margin:0 auto;padding:0;border:0;background:none;box-shadow:none}
+.fbar .spacer{display:none}
+.fbar #fReveal,.fbar #fMiss,.fbar #fGot{order:1;flex:1 1 45%;min-height:56px;font-size:1.2rem;font-weight:700}
+.fbar #fReveal{flex-basis:100%}
+.fbar .fprog{order:2;flex:1 1 30%;color:var(--pagetext,#fff)}
+.fbar #fSay,.fbar #fRestart{order:3}
+.fbar .fkeys{order:4}
 .fprog{font-family:var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .fkeys{flex-basis:100%;font-size:.85rem;color:var(--muted)}
 @media (pointer:coarse){.fkeys{display:none}}
@@ -658,7 +669,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .passport .meter{margin:8px 0 4px}
 .ppage{margin-top:18px}
 .ppage h3{margin:0 0 10px;font-family:var(--display);font-size:1.15rem}
-.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 12px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:16px 10px}
 .stamp{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;margin:0;border:3px dotted color-mix(in srgb,var(--muted) 45%,transparent);border-radius:8px;background:#fffdf7;color:#2a2a2a;font:inherit;text-align:center;min-height:0;cursor:default}
 .stamp.on{cursor:pointer;transform:rotate(var(--tilt,0deg));box-shadow:0 2px 6px rgb(0 0 0 / .14)}
 .stamp.on:hover{transform:rotate(0) scale(1.04)}
@@ -666,19 +677,19 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .stamp.off{background:transparent;color:var(--muted)}
 .stamp.off img.lmpic{filter:grayscale(1) blur(4px);opacity:.3}
 .stamp .sn{font-weight:700;font-size:.85rem;line-height:1.15}
-.stamp.off .sn{font-size:1.2rem}
-.stamp .pmark{position:absolute;right:-6px;top:-8px;width:62px;height:62px;border:2.5px solid var(--ink);border-radius:50%;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;transform:rotate(-14deg);background:color-mix(in srgb,#fffdf7 55%,transparent);opacity:.88;padding:4px;text-align:center}
-.stamp .pmark b{font-size:.62rem;overflow:hidden;max-width:100%;white-space:nowrap;text-overflow:ellipsis}
+.stamp.off .sn{font-weight:500}
+.stamp .pmark{position:absolute;right:-8px;top:-8px;width:54px;height:54px;border:2.5px solid var(--ink);border-radius:50%;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;transform:rotate(-14deg);background:color-mix(in srgb,#fffdf7 55%,transparent);opacity:.88;padding:4px;text-align:center}
+.stamp .pmark b{font-size:.56rem;overflow:hidden;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .stamp.small{width:44px;padding:2px;border-width:2px;border-radius:5px}
 .stampbig{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;max-width:340px}
 .stampbig img.lmpic.big{width:min(280px,70vw);border:6px solid #fffdf7;outline:3px dotted var(--ink);border-radius:8px}
 .stampbig h2{margin:8px 0 0}
 .stampbig .fact{margin:6px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--hi) 55%,var(--sheet));line-height:1.4;text-align:left}
 .stampbig .fact .fk{display:block;font-weight:700;font-size:.9rem;margin-bottom:2px}
-@media (max-width:420px){ .stamps{grid-template-columns:repeat(2,minmax(0,1fr))} .passbtn .pnew .stamp:nth-child(n+3){display:none} }
+@media (max-width:420px){ .passbtn .pnew .stamp:nth-child(n+3){display:none} }
 
 /* Beat the Clock and Mystery Country (src/17-games.js) */
-.clock.low{color:var(--bad);font-weight:800}
+.clock.low{color:#fff;background:var(--bad);border-radius:99px;padding:3px 10px;font-weight:800}
 .passbtn.mysterybtn{margin-top:12px}
 /* Install the game (src/19-settings.js) */
 .installcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;margin:12px 0 4px;border-radius:14px;background:var(--hi);border:1px solid var(--line)}
@@ -706,14 +717,18 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .psum div{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
 .psum b{font-size:1.25rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .psum small{color:var(--muted);font-size:.78rem;line-height:1.15}
-.pcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:16px}
 .pcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);min-width:0}
+.pcard.passcard{background:var(--btn);color:#fff;border-color:transparent;--muted:#d5eaf1;position:relative;min-height:92px;justify-content:center;padding-right:190px}
+.pcard.passcard .pi{position:absolute;right:14px;top:50%;transform:translateY(-50%);gap:0}
+.pcard.passcard .stamp.small{width:66px;margin-left:-12px}
+.pcard.passcard .pi .muted{width:165px;text-align:right}
 .pcard .pt{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:.02em}
 .pcard .pd{color:var(--muted);font-size:.9rem}
 .pcard .pi{display:flex;gap:4px;min-height:30px;align-items:center;flex-wrap:wrap}
 .pcard .pi .muted{font-size:.82rem;line-height:1.2}
-.pcard .bicons svg{width:32px;height:32px}
-.pcard .stamp.small{width:40px}
+.pcard .bicons{gap:12px}
+.pcard .bicons svg{width:46px;height:46px}
 .psec{margin-bottom:16px}
 .psec h2{font-size:1.2rem;margin-bottom:8px}
 .prow{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
@@ -778,7 +793,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .racehow{color:var(--muted);font-size:.92rem}
 .racevs{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0}
 .racevs .rv{display:flex;flex-direction:column;align-items:center;font-weight:700;min-width:110px}
-.racevs .ra{font-size:2.4rem;line-height:1.2}
+.racevs .ra{font-size:3.4rem;line-height:1.2}
 .racevs small{font-weight:500;color:var(--muted)}
 .racevs .rvs{font-family:var(--display);font-weight:800;color:var(--muted)}
 .racehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
@@ -899,3 +914,19 @@ h2.more{font-size:1.2rem;margin-top:10px}
 .passlink .icon{margin-right:4px}
 /* the narrowest phones: "Continents & Oceans" fits its tab */
 @media (max-width:379px){#scrRegion .tabs.many button{font-size:.88rem;letter-spacing:.02em;padding-inline:4px}}
+
+/* our own drawings in place of emoji (pics in src/24-icons.js) */
+.em{display:inline-block;position:relative;white-space:nowrap}
+.em svg{width:1.25em;height:1.25em;vertical-align:-.25em}
+.em svg.animal{width:1.6em;height:1.6em;vertical-align:-.45em;border-radius:50%}
+.findq .em{display:inline-block}
+.em svg.animal{margin-right:.12em}
+.racebox .chips{justify-content:center}
+.em .emt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
+.racevs .em svg.animal{width:1.15em;height:1.15em;vertical-align:middle}
+#scoresH{display:flex;align-items:center;gap:10px}
+#scoresH .av{width:44px;height:44px}
+
+/* Play with a friend: each game has its own color */
+#raceBtn,#coopBtn,#hopBtn{border:0;border-radius:18px;padding:16px;color:var(--deepink);--muted:var(--deepink);background:#ff8a7a}
+#coopBtn{background:#6ccf92} #hopBtn{background:var(--go)}

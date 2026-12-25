@@ -19,13 +19,14 @@ let T = null, M = null;              // current topic, current map data
 let ITEM = {}, NAMES = [], ORDER = [], els = {};
 let VW = 975, VH = 610, MINW = 97, vb = {x:0,y:0,w:975,h:610}, anim = 0;
 
+const landWater = () => /-geo$/.test(T.id);
 function drawMap(){
   VW = M.w; VH = M.h; MINW = VW / (T.maxZoom || 10);
   ITEM = Object.fromEntries(M.items.map(i => [i.n, i]));
   NAMES = M.items.map(i => i.n).sort();
   ORDER = M.items.slice().sort((a,b) => a.c[0]-b.c[0]).map(i => i.n);
   const path = i => `<path class="st ${kindClass(i)}" d="${i.d}" data-n="${esc(i.n)}" tabindex="0" role="button"/>`;
-  $('scrPlay').dataset.place = T.group; svg.classList.remove('finding'); // the place's color, and Find it's colors (paint in 09-game.js)
+  $('scrPlay').dataset.place = T.group; $('scrPlay').toggleAttribute('data-geo', landWater()); svg.classList.remove('finding'); // the place's color, and Find it's colors (paint in 09-game.js)
   // the shallow water along every coast, drawn as a wide pale line behind the land
   const shore = (M.other || '') + (M.bgland || '') + M.items.filter(i => kindClass(i).startsWith('land ') && !i.dot).map(i => i.d).join('');
   // bottom to top: sea, oceans and seas, shallow water, other land, the countries' gray background (Land & Water), then places on land
@@ -65,6 +66,9 @@ function setPlaceClass(n, extra){
 // the map's size on screen changes (first layout, turning the iPad, Explore), so resize the tap dots to match
 if('ResizeObserver' in window) new ResizeObserver(() => { if(DOTS && Object.keys(DOTS).length && vb && vb.w) setVB(vb); }).observe(svg);
 function raiseDots(last){ for(const k in DOTS) if(k !== last) svg.appendChild(DOTS[k]); if(last && DOTS[last]) svg.appendChild(DOTS[last]); const g = svg.querySelector('#exLabels'); if(g) svg.appendChild(g); }
+// The place being looked at goes over its neighbors, so its whole outline shows. Not on Land & Water maps: the Central Lowlands
+// would cover the rivers and lakes on them. Those maps are already drawn from the biggest places up to the rivers.
+function toFront(n){ if(sinks(ITEM[n])) return; if(!landWater()) svg.appendChild(els[n]); raiseDots(n); }
 // a finger is bigger than a dot: a tap near a dot picks it, so tiny places are easy to hit
 // The tap circle a finger tap is meant for, if any. Fingers get some extra room around each circle. But a circle can sit
 // on top of a bigger neighbor (Qatar's on the edge of the UAE, Liechtenstein's on Switzerland): a tap on that neighbor's

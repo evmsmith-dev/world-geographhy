@@ -155,7 +155,7 @@ function dailyPaint(reveal, mark){
   NAMES.forEach(n => {
     setPlaceClass(n, mark && mark[n] ? mark[n] : n === current || n === reveal ? 'sel' : '');
   });
-  if(current && !sinks(ITEM[current])){ svg.appendChild(els[current]); raiseDots(current); }
+  if(current) toFront(current);
 }
 // found: the place was tapped, but not on the first try, so it doesn't count as right (there's no need for the wrong sound, though)
 function dailyAnswer(right, msg, found = right){

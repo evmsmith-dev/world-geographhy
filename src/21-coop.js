@@ -389,7 +389,7 @@ function coopTap(n){
   if(tries <= 0){ // show where it is, then it goes back on the list for either player
     coopRecord(i, false);
     C.showing = i; C.showUntil = at + coopTime('show'); C.paintSig = '';
-    coopPaint(); if(!sinks(ITEM[target])){ svg.appendChild(els[target]); raiseDots(target); } focusItem(target);
+    coopPaint(); toFront(target); focusItem(target);
     feedback(`That's ${esc(the(n))}. Here's <b>${esc(the(target))}</b>! It goes back on the list. ${mixTip(target, C.firstWrong)}`, 'bad');
     coopTick(); return;
   }

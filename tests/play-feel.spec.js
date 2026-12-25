@@ -107,3 +107,24 @@ test('the red message on the player sheet shows only when something is wrong', a
   await expect(err).toHaveText('Type a name first.');
   expect((await look())[0], 'red behind the message').not.toBe('rgba(0, 0, 0, 0)');
 });
+
+test('Land & Water: a found plain never hides the rivers, lakes and mountains found on it', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'United States', 'us-geo');
+  for(const mode of ['find', 'practice', 'test']){
+    await page.evaluate(m => enterGame('us-geo', m), mode);
+    await mapSettled(page);
+    const same = await page.evaluate(() => {
+      const finds = ['Central Lowlands', 'Mississippi River', 'Ozark Plateau', 'Appalachian Mountains', 'Lake Michigan', 'Mojave Desert'];
+      const order = () => [...document.querySelectorAll('#map path.st')].map(p => p.dataset.n).join();
+      const before = order();
+      finds.forEach(n => { G.answers[n] = n; if(G.mode !== 'test') G.solved[n] = G.round; }); paint();
+      toFront('Central Lowlands'); // as when it's tapped in the review
+      return order() === before;
+    });
+    expect(same, 'the plain stays under what is on it').toBe(true);
+    await expect.poll(() => page.evaluate(() => new Set(['Central Lowlands', 'Mississippi River', 'Appalachian Mountains', 'Lake Michigan', 'Mojave Desert'].map(n => { const s = getComputedStyle(els[n]); return els[n].classList.contains('river') ? s.stroke : s.fill; })).size), `${mode}: a shade for each kind`).toBe(5);
+    await page.evaluate(() => popLayer());
+    await expect(page.locator('#scrRegion')).toBeVisible();
+  }
+});

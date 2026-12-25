@@ -75,7 +75,7 @@ function toast(text, actions=[], ms=4000, pic=''){
   document.body.appendChild(toastEl);
   if(ms) toastTimer = setTimeout(hideToast, ms);
 }
-function hideToast(){ if(toastEl){ const t = toastEl; toastEl = null; if(reduceMotion) t.remove(); else { t.classList.add('going'); setTimeout(() => t.remove(), 160); } } }
+function hideToast(){ if(toastEl){ const t = toastEl; toastEl = null; if(reduceMotion) t.remove(); else { t.classList.add('going'); setTimeout(() => t.remove(), 220); } } }
 
 const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion'];
 // the bar along the bottom (Home, Friends, Progress) shows everywhere but in a game and on the welcome screen

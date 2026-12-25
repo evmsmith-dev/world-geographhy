@@ -46,7 +46,7 @@ function explorePaint(){
     setPlaceClass(n, n === current ? 'sel' : '');
     els[n].setAttribute('aria-label', n);
   });
-  if(current && !sinks(ITEM[current])){ svg.appendChild(els[current]); raiseDots(current); }
+  if(current) toFront(current);
   // labels and the capital star stay on top
   const g = svg.querySelector('#exLabels'); if(g) svg.appendChild(g);
   let st = svg.querySelector('#exStar');

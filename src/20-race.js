@@ -522,7 +522,7 @@ function raceReveal(i){
   const line = (s, who) => { const x = R[s]; return x && x.found ? `${who} <b>+${pts[s]}</b> (${raceSecs(x.ms)})` : `${who} missed it`; };
   const mine = R[me];
   current = target; racePaint({[target]: mine && mine.found ? 'ok' : 'sel'});
-  if(!sinks(ITEM[target])){ svg.appendChild(els[target]); raiseDots(target); }
+  toFront(target);
   focusItem(target);
   const late = R0.mine && R0.mine.found && !(mine && mine.found) ? ' Time was up before your tap got there.' : '';
   feedback(`It's <b>${esc(the(target))}</b>. ${line(me, 'You')} · ${line(them, av(them))}.${late} ${mine && mine.found ? '' : mixTip(target, R0.firstWrong)}`, mine && mine.found ? 'ok' : 'bad');

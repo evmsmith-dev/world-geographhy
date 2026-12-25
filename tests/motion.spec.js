@@ -78,3 +78,22 @@ test('right and wrong answers buzz, until Buzz is turned off in Settings', async
   await expect(page.locator('#swBuzz')).toHaveAttribute('aria-checked', 'false');
   expect(await page.evaluate(() => { window.buzzes = []; sound('right'); return window.buzzes; })).toEqual([]);
 });
+
+test('a screen slides in only once it is filled in, and always comes in', async ({page}) => {
+  await newPlayer(page);
+  for(const [act, sel] of [["openRegion('Europe')", '#scrRegion'], ["enterGame('eu-countries', 'find')", '#scrPlay'], ['popAll(openScores)', '#scrScores']]){
+    const changed = await page.evaluate(async ([act, sel]) => { // was anything added to the screen while it was on the move?
+      const el = document.querySelector(sel); let moving = false, late = 0, started = false;
+      const mo = new MutationObserver(m => { if(moving) late += m.length; }); mo.observe(el, {childList: true, subtree: true});
+      new Function(act)();
+      for(const t0 = performance.now(); performance.now() - t0 < 1000; await new Promise(requestAnimationFrame)){
+        const a = el.getAnimations()[0]; moving = !!a && a.playState === 'running' && a.currentTime > 20; started = started || moving;
+      }
+      mo.disconnect(); return {late, started, left: el.getAnimations().length};
+    }, [act, sel]);
+    expect(changed, act).toEqual({late: 0, started: true, left: 0});
+  }
+  // a screen that never says it's ready still comes in
+  await page.evaluate(() => { showScreen('scrHome'); });
+  await expect.poll(() => page.evaluate(() => document.getElementById('scrHome').getAnimations().length)).toBe(0);
+});

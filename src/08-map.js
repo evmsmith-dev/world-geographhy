@@ -126,12 +126,12 @@ function setVB(v){
   svg.classList.toggle('zoomed', !full);
 }
 function animateTo(t){
-  cancelAnimationFrame(anim);
+  cancelAnimationFrame(anim); anim = 0;
   if(reduceMotion){ setVB(t); return; }
   const from = {...vb}, t0 = performance.now();
   const tick = now => { const k = Math.min(1,(now-t0)/280), e = 1-Math.pow(1-k,3);
     setVB({x:from.x+(t.x-from.x)*e, y:from.y+(t.y-from.y)*e, w:from.w+(t.w-from.w)*e});
-    if(k < 1) anim = requestAnimationFrame(tick); };
+    anim = k < 1 ? requestAnimationFrame(tick) : 0; }; // 0: the map stands still
   anim = requestAnimationFrame(tick);
 }
 function zoomTarget(k, px=vb.x+vb.w/2, py=vb.y+vb.h/2){ const w = clampW(vb.w/k), f = w/vb.w; return {x:px-(px-vb.x)*f, y:py-(py-vb.y)*f, w}; }
@@ -153,7 +153,7 @@ const pts = new Map(); let drag = null, pinch0 = null, dragged = false;
 svg.addEventListener('pointerdown', e => {
   if(e.button > 0) return;
   svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
-  pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); cancelAnimationFrame(anim);
+  pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); cancelAnimationFrame(anim); anim = 0;
   if(pts.size === 1){ drag = {x:e.clientX, y:e.clientY, vb:{...vb}}; dragged = false; }
   if(pts.size === 2){ const [a,b] = [...pts.values()]; pinch0 = {d:Math.hypot(a.x-b.x,a.y-b.y)||1, m:[(a.x+b.x)/2,(a.y+b.y)/2], vb:{...vb}}; dragged = true; }
 });
@@ -186,7 +186,7 @@ svg.addEventListener('pointerup', endPointer);
 svg.addEventListener('pointercancel', endPointer);
 svg.addEventListener('wheel', e => { // trackpad pinch or ctrl+scroll; plain scrolling still moves the page
   if(!e.ctrlKey && !e.metaKey) return;
-  e.preventDefault(); cancelAnimationFrame(anim);
+  e.preventDefault(); cancelAnimationFrame(anim); anim = 0;
   const [px,py] = toSvg(e.clientX, e.clientY); setVB(zoomTarget(Math.exp(-e.deltaY*0.01), px, py));
 }, {passive:false});
 

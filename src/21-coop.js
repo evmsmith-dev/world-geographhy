@@ -180,6 +180,7 @@ function coopStop(keep){
 // goes on for the friend
 function coopClose(){
   const C = COOP; if(!C) return;
+  holdScreen();
   const r = C.rec, b = C.backend, code = C.code;
   coopStop(false); LS.set('coop', '');
   if(b && r){

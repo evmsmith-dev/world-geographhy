@@ -399,6 +399,7 @@ function hopStop(keep){
 // Leaving the Border Hop screen (← or the phone's back button): a game that hasn't started is canceled; one that's going on ends
 function hopClose(){
   const H = HOP; if(!H) return;
+  holdScreen();
   const r = H.rec, b = H.backend, code = H.code;
   hopStop(false); LS.set('hop', '');
   if(b && r){

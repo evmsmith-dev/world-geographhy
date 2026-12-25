@@ -537,7 +537,7 @@ function hopShowMap(map){
 function hopSyncMap(){
   const H = HOP; if(!H.where || H.view !== 'play') return;
   const trip = H.rec.trips[H.round], at = H.path.length ? H.path[H.path.length - 1] : trip && trip.s, map = at && H.where[at];
-  if(map && map !== H.map){ hopShowMap(map); cancelAnimationFrame(anim); setVB({x: 0, y: 0, w: VW}); showWholeMap(); if(trip) hopDrawStop(trip); }
+  if(map && map !== H.map){ hopShowMap(map); cancelAnimationFrame(anim); anim = 0; setVB({x: 0, y: 0, w: VW}); showWholeMap(); if(trip) hopDrawStop(trip); }
 }
 // the gateways out of this map: a sign on each gateway country naming where it goes, and where I am, buttons to cross
 const hopGatesOut = n => Object.entries(HOP.graph[n] || {}).filter(([y, how]) => how.startsWith('gate') && HOP.where[y] !== HOP.where[n]).map(([y, how]) => ({y, how, map: HOP.where[y]}));
@@ -633,7 +633,7 @@ function hopEnterRound(i){
   Object.assign(H, {round: i, shown: false, shownAt: 0, revealed: false, lockUntil: 0, path: trip.sl ? [] : [trip.s], startTries: 0, hint: false, done: false, sent: !!R[H.seat], paintSig: ''});
   if(R[H.seat]){ H.path = R[H.seat].path.slice(); H.done = R[H.seat].done; H.hint = !!R[H.seat].hint; }
   hopSyncMap();
-  H.drawn = {}; current = null; cancelAnimationFrame(anim); $('mapSheet').classList.remove('racelocked'); setVB({x: 0, y: 0, w: VW}); // every trip starts from the whole map
+  H.drawn = {}; current = null; cancelAnimationFrame(anim); anim = 0; $('mapSheet').classList.remove('racelocked'); setVB({x: 0, y: 0, w: VW}); // every trip starts from the whole map
   hopDrawStop(trip); hopPaint(); feedback('');
 }
 // the trip, at the top: two countries with their flags, or two landmarks with their drawings; and a stop, ticked once visited

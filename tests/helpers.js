@@ -7,7 +7,8 @@ export const test = base.extend({
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     // (the browser's own notes when it can't reach the website, like checking for a new offline helper while offline, don't count)
-    page.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|error occurred when fetching the script|Failed to update a ServiceWorker/.test(m.text())) errors.push(m.text()); });
+    // (nor does the iPad's browser saying it dropped one of the game's own map files, which happens when a test opens the page again while maps are still loading)
+    page.on('console', m => { if(m.type() === 'error' && !/localhost:\d+\/data\/\S+ due to access control checks|Failed to load resource|error occurred when fetching the script|Failed to update a ServiceWorker/.test(m.text())) errors.push(m.text()); });
     await use(page);
     expect(errors, 'errors on the page').toEqual([]);
   },
@@ -117,11 +118,12 @@ export async function tapPlace(page, name, {zoom = true} = {}){
   return spot;
 }
 
-// Wait until the map stops moving: the game sliding in, zoom animations, and the map resizing when a panel opens or closes below it
+// Wait until the map stops moving: the game sliding in, zoom animations, and the map resizing when a panel opens or closes below it.
+// anim (src/08-map.js) is the zoom that's running: on a busy computer the map can look still in the middle of one
 export async function mapSettled(page){
   let last = null;
   for(let i = 0; i < 40; i++){
-    const now = await page.evaluate(() => { const m = document.getElementById('map'), r = m.getBoundingClientRect(); return [m.getAttribute('viewBox'), r.left, r.top, r.width, r.height, document.getElementById('scrPlay').getAnimations().length + document.querySelectorAll('.oldscreen').length].join(' '); });
+    const now = await page.evaluate(() => { const m = document.getElementById('map'), r = m.getBoundingClientRect(); return [m.getAttribute('viewBox'), r.left, r.top, r.width, r.height, document.getElementById('scrPlay').getAnimations().length + document.querySelectorAll('.oldscreen').length + (anim ? 1 : 0)].join(' '); });
     if(now === last && now.endsWith(' 0')) return;
     last = now; await page.waitForTimeout(150);
   }

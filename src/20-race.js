@@ -434,7 +434,7 @@ function racePaint(mark){ NAMES.forEach(n => setPlaceClass(n, (mark && mark[n]) 
 function raceEnterRound(i){
   const R0 = RACE, R = raceRoundList(R0.rec)[i];
   Object.assign(R0, {round: i, shown: false, shownAt: 0, revealed: false, tries: 0, lastWrong: null, firstWrong: null, lockUntil: 0, mine: R[R0.seat] || null});
-  R0.drawn = {}; current = null; racePaint(); cancelAnimationFrame(anim); $('mapSheet').classList.remove('racelocked'); setVB({x: 0, y: 0, w: VW}); // every place starts from the whole map, on both devices
+  R0.drawn = {}; current = null; racePaint(); cancelAnimationFrame(anim); anim = 0; $('mapSheet').classList.remove('racelocked'); setVB({x: 0, y: 0, w: VW}); // every place starts from the whole map, on both devices
   feedback('');
 }
 function raceTick(){

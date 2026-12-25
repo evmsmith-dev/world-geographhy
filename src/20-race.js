@@ -464,7 +464,7 @@ function raceTick(){
     if(!R0.shown){ // the place, the same moment on both devices; each player's time starts when it's on their own screen
       R0.shown = true;
       raceSet('findQ', T.flags ? `${flagImg(target, 'big')}<span>Find the ${T.itemWord || 'country'} with this flag</span>` : `<span>${esc(findAsk(target))}</span>`);
-      R0.shownAt = performance.now(); requestAnimationFrame(() => { if(RACE === R0 && R0.round === i) R0.shownAt = performance.now(); });
+      moveQuestion(); R0.shownAt = performance.now(); requestAnimationFrame(() => { if(RACE === R0 && R0.round === i) R0.shownAt = performance.now(); });
     }
     const left = Math.max(0, raceDeadline(r, i) - now);
     if(R0.lockUntil && performance.now() >= R0.lockUntil){ R0.lockUntil = 0; $('mapSheet').classList.remove('racelocked'); }

@@ -163,7 +163,7 @@ async function mysteryShow(q){
   $('sub').textContent = `Read the clue, then tap the mystery ${word} on the map. Each wrong guess shows another clue.`;
   $('choices').hidden = true; $('choices').innerHTML = '';
   dailyPaint(); showWholeMap(true);
-  mysteryClue();
+  mysteryClue(); moveQuestion();
 }
 // show the clues so far, newest last, and what this one is worth
 function mysteryClue(){
@@ -198,7 +198,7 @@ function mysteryDone(found, guess){
   // dailyAnswer counts it, saves it and moves on; the points are Mystery Country's own
   dailyAnswer(found, found ? `Yes! It's <b>${esc(the(q.n))}</b>! You found it with ${R.clue + 1} clue${R.clue ? 's' : ''}: <b>+${got} point${got === 1 ? '' : 's'}</b>.`
     : `The mystery ${T.itemWord || 'state'} was <b>${esc(the(q.n))}</b>.`);
-  $('tally').innerHTML = `<b>${R.points}</b> points${runBar()}`;
+  $('tally').innerHTML = `<b>${R.points}</b> points${runBar(true)}`;
 }
 async function mysteryFinish(){
   const R = DAILY, max = R.qs.length * 6, key = R.mysteryOf, before = (player.mystery || {})[key] || 0;

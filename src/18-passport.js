@@ -24,6 +24,7 @@ const stampHtml = (s, small) => small ? `<span class="stamp on small" style="--t
       ${picImg(s.n, '', '')}<span class="pmark" aria-hidden="true"><b>${esc(s.where.replace(/^the /, ''))}</b>${esc(dateFmt(s.at))}</span><span class="sn">${esc(s.n)}</span></button>`
   : `<span class="stamp off" role="img" aria-label="A stamp not collected yet">${picImg(s.n, '', '')}<span class="sn">Not yet</span></span>`;
 
+let stampsToShow = []; // stamps earned since the passport was last open: they thump down when it opens
 async function openPassport(){
   const all = await passportOf(player.id), got = all.filter(s => s.at).length;
   const groups = LANDMARK_TOPICS.map(t => ({t, list: all.filter(s => s.topic === t.id)}));
@@ -32,6 +33,9 @@ async function openPassport(){
     <div class="meter" role="img" aria-label="${got} of ${all.length} stamps"><i style="width:${Math.round(100 * got / all.length)}%"></i></div>
     ${groups.map(({t, list}) => `<section class="ppage"><h3>${esc(t.group)} <span class="muted">${list.filter(s => s.at).length} of ${list.length}</span></h3>
       <div class="stamps">${list.map(s => stampHtml(s)).join('')}</div></section>`).join('')}</div>`});
+  const news = stampsToShow.map(n => panel.querySelector(`[data-stamp="${CSS.escape(n)}"]`)).filter(Boolean); stampsToShow = [];
+  if(news.length) news[0].scrollIntoView({block:'center'});
+  news.forEach((b, i) => { b.classList.add('thump'); b.style.setProperty('--wait', `${.35 + Math.min(i, 8) * .18}s`); });
   panel.addEventListener('click', e => { const b = e.target.closest('[data-stamp]'); if(b) openStamp(all.find(s => s.n === b.dataset.stamp)); });
 }
 
@@ -52,9 +56,10 @@ async function newStamps(showToast){
   const got = (await passportOf(player.id)).filter(s => s.at), seen = new Set(player.stamps || []);
   const fresh = got.filter(s => !seen.has(s.n)).sort((a, b) => b.at - a.at);
   if(!fresh.length) return;
+  stampsToShow = [...new Set([...fresh.map(s => s.n), ...stampsToShow])];
   player.stamps = got.map(s => s.n); await DB.put('players', player);
-  if(showToast) toast(`🛂 ${fresh.length === 1 ? `New passport stamp: ${fresh[0].n}!` : `${fresh.length} new passport stamps!`}`,
-    [{label:'See passport', run: () => { if(!$('scrPlay').hidden) popLayer(() => openPassport()); else openPassport(); }}, {label:'OK', ghost:true}], 7000);
+  if(showToast) toast(`${fresh.length === 1 ? `New passport stamp: ${fresh[0].n}!` : `${fresh.length} new passport stamps!`}`,
+    [{label:'See passport', run: () => { if(!$('scrPlay').hidden) popLayer(() => openPassport()); else openPassport(); }}, {label:'OK', ghost:true}], 7000, stampHtml(fresh[0], true).replace('stamp on', 'stamp on thump'));
 }
 
 $('scoresBody').addEventListener('click', e => { if(e.target.closest('#passBtn')) openPassport(); }); // on the Progress screen

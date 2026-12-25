@@ -37,6 +37,7 @@ $('playerGrid').addEventListener('click', e => {
 });
 $('playerGrid').addEventListener('keydown', e => { if((e.key==='Enter'||e.key===' ') && e.target.matches('.ptile[data-id]')){ e.preventDefault(); choosePlayer(e.target.dataset.id); } });
 async function choosePlayer(id){
+  stampsToShow = [];
   player = (await DB.get('players', id)) || players.find(p=>p.id===id); LS.set('player', id);
   const i = players.findIndex(p => p.id === id); if(i >= 0) players[i] = player;
   if(layers.length && !$('scrPlayers').hidden && !$('playersBack').hidden) popLayer(); // back to home

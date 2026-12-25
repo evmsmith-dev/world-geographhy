@@ -117,12 +117,12 @@ export async function tapPlace(page, name, {zoom = true} = {}){
   return spot;
 }
 
-// Wait until the map stops moving: zoom animations, and the map resizing when a panel opens or closes below it
+// Wait until the map stops moving: the game sliding in, zoom animations, and the map resizing when a panel opens or closes below it
 export async function mapSettled(page){
   let last = null;
   for(let i = 0; i < 40; i++){
-    const now = await page.evaluate(() => { const m = document.getElementById('map'), r = m.getBoundingClientRect(); return [m.getAttribute('viewBox'), r.top, r.width, r.height].join(' '); });
-    if(now === last) return;
+    const now = await page.evaluate(() => { const m = document.getElementById('map'), r = m.getBoundingClientRect(); return [m.getAttribute('viewBox'), r.left, r.top, r.width, r.height, document.getElementById('scrPlay').getAnimations().length].join(' '); });
+    if(now === last && now.endsWith(' 0')) return;
     last = now; await page.waitForTimeout(150);
   }
 }

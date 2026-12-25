@@ -60,7 +60,8 @@ function showCard(){
   $('fAnswer').textContent = ''; $('fSub').innerHTML = ''; // filled in only when flipped, so there's no peeking
   drawCardArt($('fFront'), n, 'front'); drawCardArt($('fBack'), n, 'back');
   $('fPrompt').textContent = T.flashFront(n);
-  $('tally').innerHTML = wholeBar(fi - again.length, again.length, deck.length);
+  $('tally').innerHTML = wholeBar(fi - again.length, again.length, deck.length); growBars($('tally'), 'game');
+  if(fi) slideIn($('card'), 60, 220);
   $('fProg').innerHTML = `Card <b>${fi+1}</b> of ${deck.length}` + (fround>1 ? ` · round ${fround}` : '') + (again.length ? ` · ${again.length} to study again` : '');
 }
 function reveal(){

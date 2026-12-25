@@ -317,6 +317,7 @@ function coopAimAt(i){
   const C = COOP;
   Object.assign(C, {aim: i, tries: 0, lastWrong: null, firstWrong: null, lockUntil: 0, shownAt: performance.now()});
   $('mapSheet').classList.remove('racelocked');
+  if(i >= 0) moveQuestion();
   if(i >= 0) C.backend.transact(C.code, x => coopWithAim(x, C.uid, i));
 }
 // a place goes back on the list (passed, or missed 3 times): this player gets it again only when there's nothing else

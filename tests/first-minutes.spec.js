@@ -115,8 +115,8 @@ test('the bar along the bottom goes between Home, Friends and Progress, and stay
   // over a full page: Progress goes back to Progress, Home closes both in one tap
   await page.click('#passBtn');
   await expect(page.locator('.passport')).toBeVisible();
-  const panel = await page.locator('.scrim.full .panel').boundingBox(), bar = await page.locator('#navBar').boundingBox();
-  expect(panel.y + panel.height, 'the passport ends above the bar').toBeLessThanOrEqual(bar.y + 1);
+  const over = async () => { const panel = await page.locator('.scrim.full .panel').boundingBox(), bar = await page.locator('#navBar').boundingBox(); return panel.y + panel.height - bar.y; };
+  await expect.poll(over, 'the passport ends above the bar, once it has slid up').toBeLessThanOrEqual(1);
   await page.click('#homeScores');
   await expect(page.locator('.passport')).toHaveCount(0);
   await expect(page.locator('#scrScores')).toBeVisible();

@@ -123,7 +123,7 @@ function coopScreen(title){
   returnTo = coopFrom; showScreen('scrPlay'); pushLayer(coopClose);
   ['mapSheet', 'play', 'results', 'flash', 'dailyDone'].forEach(id => $(id).hidden = true);
   $('raceBox').hidden = false; $('clock').hidden = true; $('tally').textContent = ''; $('sub').textContent = ''; $('legend').innerHTML = '';
-  $('chipText').innerHTML = `${COOP_TITLE}<small>${esc(title)}</small>`;
+  $('chipText').innerHTML = pics(`Fill a map together<small>${esc(title)}</small>`);
   COOP = {screen: true};
 }
 const coopHomeBtn = '<div class="rowbtns center"><button class="primary" data-coop="home">Back</button></div>';
@@ -239,7 +239,7 @@ function coopPaceText(r, p){ return `${p.name} · ${fmtTime(Math.round(r.items.l
 function coopLobby(){
   const C = COOP, r = C.rec, me = C.seat, them = raceOther(me), t = TOPIC[r.topic], av = coopAvOf;
   C.view = 'lobby';
-  $('chipText').innerHTML = `${COOP_TITLE}<small>${esc(t ? t.name : '')}</small>`;
+  $('chipText').innerHTML = pics(`Fill a map together<small>${esc(t ? t.name : '')}</small>`);
   const pace = COOP_PACES.find(p => p.s === r.pace) || COOP_PACES[1];
   let html = `${coopHead}<p class="racetopic"><b>${esc(t ? t.name : '')}</b> · ${r.items.length} ${r.items.length === 1 ? 'place' : 'places'} to fill in together</p>`;
   const now = C.now();
@@ -262,7 +262,7 @@ function coopLobby(){
       <p class="muted racewait">Waiting for your friend to join…</p>`;
   } else {
     const st = s => raceAway(r, s) ? 'is away' : r.ready && r.ready[s] ? 'is ready ✓' : 'is getting the map…';
-    html += `<div class="racevs"><span class="rv"><span class="ra">${av('a')}</span>${me === 'a' ? 'You' : ''}<small>${st('a')}</small></span><span class="rvs">+</span><span class="rv"><span class="ra">${av('b')}</span>${me === 'b' ? 'You' : ''}<small>${st('b')}</small></span></div>`;
+    html += `<div class="racevs"><span class="rv"><span class="ra">${av('a')}</span>${me === 'a' ? 'You' : 'Friend'}<small>${st('a')}</small></span><span class="rvs">+</span><span class="rv"><span class="ra">${av('b')}</span>${me === 'b' ? 'You' : 'Friend'}<small>${st('b')}</small></span></div>`;
     if(me === 'a'){
       html += `<p class="sect">How much time?</p><div class="chips pick" role="group" aria-label="How much time">${COOP_PACES.map(p => `<button data-pace="${p.s}" aria-pressed="${r.pace === p.s}">${esc(coopPaceText(r, p))}</button>`).join('')}</div>`;
       const canGo = r.ready && r.ready.a && r.ready.b && !raceAway(r, 'b');
@@ -289,11 +289,11 @@ function coopStartView(){
   $('raceBox').hidden = true; $('mapSheet').hidden = false; $('play').hidden = false;
   raceHideBar(); $('findQ').hidden = false; $('clock').hidden = false; C.mapDrawn = true;
   coopLegend();
-  $('chipText').innerHTML = `${COOP_TITLE}<small>${esc(T.name)}</small>`;
+  $('chipText').innerHTML = pics(`Fill a map together<small>${esc(T.name)}</small>`);
   showWholeMap(true);
 }
-const coopLegend = () => { $('legend').innerHTML = `<span class="coopkey"><i class="me"></i>${coopAvOf(COOP.seat)} You</span><span class="coopkey"><i class="mate"></i>${coopAvOf(raceOther(COOP.seat))} Your friend</span>`; };
-function coopSet(id, html){ const d = COOP.drawn || (COOP.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = html; } } // only what changed, ten times a second
+const coopLegend = () => { $('legend').innerHTML = pics(`<span class="coopkey"><i class="me"></i>${coopAvOf(COOP.seat)} You</span><span class="coopkey"><i class="mate"></i>${coopAvOf(raceOther(COOP.seat))} Your friend</span>`); };
+function coopSet(id, html){ const d = COOP.drawn || (COOP.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = pics(html); } } // only what changed, ten times a second
 // mine green, my friend's blue; at the end, the ones left are red
 function coopPaint(final){
   const C = COOP, r = C.rec, f = coopFoundOf(r), me = C.seat;
@@ -427,7 +427,7 @@ function coopMapEnd(){
   raceHideBar(); $('findQ').hidden = false; $('clock').hidden = false; coopLegend();
   coopPaint(true);
   $('clock').textContent = fmtTime(Math.max(0, r.end - (r.done || r.end))); $('clock').classList.remove('low');
-  $('tally').innerHTML = `<span class="racescore">🗺️ <b>${filled}</b> of ${n} filled in</span>`; $('sub').textContent = '';
+  $('tally').innerHTML = pics(`<span class="racescore">🗺️ <b>${filled}</b> of ${n} filled in</span>`); $('sub').textContent = '';
   $('selLabel').textContent = filled === n ? 'The whole map!' : "Time's up!";
   C.drawn = {}; coopSet('findQ', `<span>${filled === n ? 'You filled it all in! 🎉' : `You found ${filled} of ${n} together!`}</span><button class="primary coopskip" data-coop="score">See how you did ▶</button>`);
   feedback(filled === n ? '' : `The ${n - filled === 1 ? 'red one was' : `${n - filled} red ones were`} left.`, filled === n ? 'ok' : 'bad');
@@ -456,7 +456,7 @@ function coopEndView(){
   }
   const nextName = theirNext && C.next && TOPIC[C.next.topic] ? TOPIC[C.next.topic].name : '';
   raceBox(`<h2>${esc(head)}</h2><p>${esc(sub)}</p>
-    <div class="racevs"><span class="rv"><span class="ra">${av(me)}</span>You<small>found ${mine}</small></span><span class="rvs">+</span><span class="rv"><span class="ra">${av(them)}</span>&nbsp;<small>found ${theirs}</small></span></div>
+    <div class="racevs"><span class="rv"><span class="ra">${av(me)}</span>You<small>found ${mine}</small></span><span class="rvs">+</span><span class="rv"><span class="ra">${av(them)}</span>Friend<small>found ${theirs}</small></span></div>
     ${leftover.length ? `<p class="racenote">Still to find:</p><p class="coopleft">${leftover.map(x => esc(x)).join(', ')}</p>` : ''}
     <div class="rowbtns center">
       ${r.left ? '' : theirNext ? `<button class="primary" data-coop="rematch">${nextName && C.next.topic !== r.topic ? `${av(them)} wants to fill another map: ${esc(nextName)}! Join` : `${av(them)} wants to play again! Join`}</button>`
@@ -465,7 +465,7 @@ function coopEndView(){
       ${C.mapDrawn ? '<button data-coop="map">🗺️ See the map</button>' : ''}
       <button data-coop="home">Back home</button>
     </div>`);
-  $('chipText').innerHTML = `${COOP_TITLE}<small>${esc(t ? t.name : '')} · All done</small>`;
+  $('chipText').innerHTML = pics(`Fill a map together<small>${esc(t ? t.name : '')} · All done</small>`);
   C.misses = practice;
 }
 // The next game with the same friend, no new code: the same map (Play again) or another one (Another map).

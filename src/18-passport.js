@@ -21,8 +21,8 @@ async function passportOf(pid){
 const stampHtml = (s, small) => small ? `<span class="stamp on small" style="--tilt:${((s.n.length * 7) % 9) - 4}deg">${picImg(s.n, '', '')}</span>` // inside the home card's button
   : s.at
   ? `<button class="stamp on" data-stamp="${esc(s.n)}" aria-label="${esc(s.n)}, stamped ${esc(stampDate(s.at))}" style="--tilt:${((s.n.length * 7) % 9) - 4}deg;--ink:${s.ink}">
-      ${picImg(s.n, '', '')}<span class="pmark" aria-hidden="true"><b>${esc(s.where.replace(/^the /, ''))}</b>${esc(stampDate(s.at))}</span><span class="sn">${esc(s.n)}</span></button>`
-  : `<span class="stamp off" role="img" aria-label="A stamp not collected yet">${picImg(s.n, '', '')}<span class="sn">?</span></span>`;
+      ${picImg(s.n, '', '')}<span class="pmark" aria-hidden="true"><b>${esc(s.where.replace(/^the /, ''))}</b>${esc(dateFmt(s.at))}</span><span class="sn">${esc(s.n)}</span></button>`
+  : `<span class="stamp off" role="img" aria-label="A stamp not collected yet">${picImg(s.n, '', '')}<span class="sn">Not yet</span></span>`;
 
 async function openPassport(){
   const all = await passportOf(player.id), got = all.filter(s => s.at).length;
@@ -41,7 +41,7 @@ async function openStamp(s){
   const fact = FACTS && FACTS.geo && FACTS.geo[s.n];
   const panel = openPanel({kind:'center', label:s.n, html:`<div class="stampbig" style="--ink:${s.ink}">${picImg(s.n, 'big', `A drawing of ${s.n}`)}
     <h2>${esc(s.n)} ${sayBtn(s.n, [s.n])}</h2><p class="muted">A landmark in ${esc(s.where)} · Stamped ${esc(stampDate(s.at))}</p>
-    ${fact ? `<p class="fact"><span class="fk">💡 Did you know?</span>${esc(fact)}</p>` : ''}
+    ${fact ? `<p class="fact"><span class="fk">${ICON.bulb} Did you know?</span>${esc(fact)}</p>` : ''}
     <button class="primary" data-close>OK</button></div>`});
   panel.querySelector('[data-close]').onclick = () => popLayer();
   panel.querySelector('[data-close]').focus();

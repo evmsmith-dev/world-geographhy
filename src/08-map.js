@@ -41,7 +41,7 @@ function drawMap(){
   M.items.filter(i => i.dot && i.c && (i.dot[0] < i.b[0] || i.dot[0] > i.b[2] || i.dot[1] < i.b[1] || i.dot[1] > i.b[3])).forEach(i => {
     const l = document.createElementNS(SVGNS, 'line'); l.setAttribute('class', 'leader'); l.setAttribute('aria-hidden', 'true');
     [['x1', i.dot[0]], ['y1', i.dot[1]], ['x2', i.c[0]], ['y2', i.c[1]]].forEach(([a, v]) => l.setAttribute(a, v)); svg.appendChild(l); });
-  M.items.filter(i => i.dot).forEach(i => { const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', i.dot[0]); c.setAttribute('cy', i.dot[1]); c.dataset.n = i.n; c.setAttribute('aria-hidden','true'); svg.appendChild(c); DOTS[i.n] = c; });
+  M.items.filter(i => i.dot).forEach(i => { const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', i.dot[0]); c.setAttribute('cy', i.dot[1]); c.setAttribute('class', `st ${kindClass(i)} dot`); c.dataset.n = i.n; c.setAttribute('aria-hidden','true'); svg.appendChild(c); DOTS[i.n] = c; });
   // tall maps (South America) shouldn't run off the bottom of the screen
   fitMap();
   setVB({x:0, y:0, w:VW});
@@ -135,13 +135,13 @@ $('zIn').onclick = () => animateTo(zoomTarget(1.8));
 $('zOut').onclick = () => animateTo(zoomTarget(1/1.8));
 $('zFit').onclick = () => animateTo({x:0, y:0, w:VW});
 // make sure a selected item is on screen and big enough to see
-function focusItem(n){
+function focusItem(n, least = 0){ // least: show at least this share of the map's width
   const [x0,y0,x1,y1] = ITEM[n].b, rect = svg.getBoundingClientRect();
   if(!rect.width) return;
   const bw = x1-x0, bh = y1-y0, size = Math.max(bw,bh) * rect.width/vb.w;
   const inView = x0>=vb.x && y0>=vb.y && x1<=vb.x+vb.w && y1<=vb.y+vb.h;
   if(inView && size >= 34) return;
-  const w = size >= 34 ? vb.w : clampW(Math.max(bw*4, bh*4*VW/VH));
+  const w = size >= 34 ? vb.w : clampW(Math.max(bw*4, bh*4*VW/VH, VW*least));
   animateTo({x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - w*VH/VW/2, w});
 }
 const toSvg = (cx, cy, v=vb) => { const r = svg.getBoundingClientRect(); return [v.x+(cx-r.left)/r.width*v.w, v.y+(cy-r.top)/r.height*v.h]; };

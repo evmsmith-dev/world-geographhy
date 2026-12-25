@@ -78,7 +78,7 @@ function editPlayer(p){
     if(!yes) return;
     await DB.del('players', p.id);
     for(const st of ['games','attempts','items']) for(const r of await DB.all(st)) if(r.pid===p.id) await DB.del(st, st==='attempts' ? r.id : r.key);
-    if(player && player.id===p.id){ player = null; LS.set('player',''); }
+    if(player && player.id===p.id){ player = null; LS.set('player',''); $('navBar').hidden = true; document.body.classList.remove('hasbar'); }
     await loadPlayers(); renderPlayers(!$('playersBack').hidden);
     toast(`${p.name} was deleted.`);
   });

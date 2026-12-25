@@ -391,7 +391,7 @@ function raceLobby(){
       <p class="muted racewait">Waiting for ${R0.invite} to join…</p>
       <p class="racehow">Not there anymore? Send them this code: <b class="racecodesmall">${esc(R0.code)}</b></p>`;
   } else if(r.status === 'waiting'){
-    html += `<p>Send your friend this code. They tap <b>👫 Play with a friend</b> on the home screen and type it in.</p>
+    html += `<p>Send your friend this code. They tap <b>👫 Friends</b> at the bottom of the screen and type it in.</p>
       <p class="racecode" aria-label="Race code ${[...R0.code].join(' ')}">${esc(R0.code)}</p>
       <div class="rowbtns center"><button data-race="share">📤 Send the link</button></div>
       <p class="muted racewait">Waiting for your friend to join…</p>`;
@@ -602,7 +602,7 @@ $('raceBox').addEventListener('click', e => {
   else if(what === 'practice'){ const tid = RACE.rec.topic, only = RACE.misses; popLayer(() => enterGame(tid, 'find', false, only)); }
 });
 
-/* ---- ways in: Race in Play with a friend on the home screen (src/21-coop.js), a button on each place's screen, and join links ---- */
+/* ---- ways in: Race in Play with a friend (Friends in the bottom bar) (src/21-coop.js), a button on each place's screen, and join links ---- */
 const raceModeButton = t => raceOnline() && RACE_TOPIC_RE.test(t.id) ? `<button class="modebig racemode" data-race-topic="${t.id}"><span class="mi">${ICON.flag}</span><span class="mn">Race a friend</span><span class="md">Who can find ${Math.min(raceTime('rounds'), t.count)} ${esc(t.flags ? 'flags' : t.nouns)} first? Race a friend on any other phone, tablet or computer.</span></button>` : '';
 // every topic to race on, by place, as buttons (data-race-topic)
 function raceTopicButtons(){

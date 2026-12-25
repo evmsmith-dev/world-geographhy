@@ -101,7 +101,51 @@ test('the bar along the bottom goes between Home, Friends and Progress, and stay
   await page.click('#homeScores');
   await page.click('#barHome');
   await expect(page.locator('#scrHome')).toBeVisible();
+  await expect(page.locator('#homeGroups')).not.toContainText('Play with a friend'); // the bar's Friends button does it
+  // on a place's screen too: Friends opens over the place, and Progress and Home leave it
   await openTopic(page, 'Europe', 'eu-countries');
+  await expect(page.locator('#navBar')).toBeVisible();
+  await expect(page.locator('#navBar [aria-current]')).toHaveCount(0);
+  await page.click('#barFriends');
+  await expect(page.locator('#friendJoinForm')).toBeVisible();
+  await page.click('.panel .x');
+  await expect(page.locator('#scrRegion')).toBeVisible();
+  await page.click('#homeScores');
+  await expect(page.locator('#scrScores')).toBeVisible();
+  // over a full page: Progress goes back to Progress, Home closes both in one tap
+  await page.click('#passBtn');
+  await expect(page.locator('.passport')).toBeVisible();
+  const panel = await page.locator('.scrim.full .panel').boundingBox(), bar = await page.locator('#navBar').boundingBox();
+  expect(panel.y + panel.height, 'the passport ends above the bar').toBeLessThanOrEqual(bar.y + 1);
+  await page.click('#homeScores');
+  await expect(page.locator('.passport')).toHaveCount(0);
+  await expect(page.locator('#scrScores')).toBeVisible();
+  await page.click('#passBtn');
+  await page.click('#barHome');
+  await expect(page.locator('.passport')).toHaveCount(0);
+  await expect(page.locator('#scrHome')).toBeVisible();
+  expect(await page.evaluate(() => layers.length), 'nothing left for the back button to close').toBe(0);
+  // Who's playing has it, a game doesn't
+  await page.click('#homePlayer');
+  await page.click('#barHome');
+  await expect(page.locator('#scrHome')).toBeVisible();
+  await openTopic(page, 'Europe', 'eu-countries');
+  await startMode(page, 'find');
+  await expect(page.locator('#navBar')).toBeHidden();
+  await page.click('#backHome');
+  await expect(page.locator('#navBar')).toBeVisible();
+});
+
+test('the welcome screen has no bar, and deleting the player takes it away', async ({page}) => {
+  await page.goto('/?test');
+  await expect(page.locator('#addPlayer')).toBeVisible();
+  await expect(page.locator('#navBar')).toBeHidden();
+  await newPlayer(page);
+  await page.click('#homePlayer');
+  await expect(page.locator('#navBar')).toBeVisible();
+  await page.locator('[data-edit]').first().click();
+  await page.click('#pDel');
+  await page.click('#dlgYes');
   await expect(page.locator('#navBar')).toBeHidden();
 });
 

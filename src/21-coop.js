@@ -256,7 +256,7 @@ function coopLobby(){
       <p class="muted racewait">Waiting for ${C.invite} to join…</p>
       <p class="racehow">Not there anymore? Send them this code: <b class="racecodesmall">${esc(C.code)}</b></p>`;
   } else if(r.status === 'waiting'){
-    html += `<p>Send your friend this code. They tap <b>👫 Play with a friend</b> on the home screen and type it in.</p>
+    html += `<p>Send your friend this code. They tap <b>👫 Friends</b> at the bottom of the screen and type it in.</p>
       <p class="racecode" aria-label="Game code ${[...C.code].join(' ')}">${esc(C.code)}</p>
       <div class="rowbtns center"><button data-coop="share">📤 Send the link</button></div>
       <p class="muted racewait">Waiting for your friend to join…</p>`;
@@ -511,7 +511,7 @@ $('findQ').addEventListener('click', e => {
   else if(a.dataset.coop === 'score'){ raceRestoreBar(); coopEndView(); }
 });
 
-/* ---- ways in: Team up in Play with a friend on the home screen, a button on each map's screen, and join links ---- */
+/* ---- ways in: Team up in Play with a friend (Friends in the bottom bar), a button on each map's screen, and join links ---- */
 const coopModeButton = t => raceOnline() && COOP_TOPIC_RE.test(t.id) ? `<button class="modebig coopmode" data-coop-topic="${t.id}"><span class="mi">${ICON.puzzle}</span><span class="mn">Fill a map together</span><span class="md">Team up with a friend on another device to find all ${t.count} ${esc(t.flags ? 'flags' : t.nouns)} before the time runs out.</span></button>` : '';
 // every map to fill, by place, as buttons (data-coop-topic)
 function coopTopicButtons(){
@@ -526,13 +526,9 @@ function openCoopPanel(){
   panel.addEventListener('click', e => { const b = e.target.closest('[data-coop-topic]'); if(b) popLayer(() => popLayer(() => coopCreate(b.dataset.coopTopic))); });
 }
 
-/* ---- Play with a friend: one card on the home screen for both online games ----
+/* ---- Play with a friend: the Friends button in the bottom bar, for all the online games ----
    One code box joins any kind of game (races, co-op and Border Hop games have their own codes, so it looks in all three),
    then Race, Team up or Border Hop starts a new one. */
-function friendCard(){
-  return raceOnline() ? `<button class="passbtn racebtn" id="friendBtn"><span class="pi" aria-hidden="true">${ICON.friends}</span>
-    <span class="pt">Play with a friend</span><span class="pd">Race, team up or Border Hop with a friend on another phone, tablet or computer.</span></button>` : '';
-}
 function openFriendPanel(){
   const panel = openPanel({title: 'Play with a friend', html: `
     <p class="sect">Got a code from a friend?</p>
@@ -563,7 +559,6 @@ function openFriendPanel(){
   panel.querySelector('#coopBtn').onclick = openCoopPanel;
   panel.querySelector('#hopBtn').onclick = openHopPanel;
 }
-$('homeGroups').addEventListener('click', e => { if(e.target.closest('#friendBtn')) openFriendPanel(); });
 $('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-coop-topic]'); if(b) coopCreate(b.dataset.coopTopic); });
 // ← in the middle of a game asks first
 {

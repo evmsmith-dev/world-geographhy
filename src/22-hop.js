@@ -488,7 +488,7 @@ function hopLobby(){
       <p class="muted racewait">Waiting for ${H.invite} to join…</p>
       <p class="racehow">Not there anymore? Send them this code: <b class="racecodesmall">${esc(H.code)}</b></p>`;
   } else if(r.status === 'waiting'){
-    html += `<p>Send your friend this code. They tap <b>👫 Play with a friend</b> on the home screen and type it in.</p>
+    html += `<p>Send your friend this code. They tap <b>👫 Friends</b> at the bottom of the screen and type it in.</p>
       <p class="racecode" aria-label="Game code ${[...H.code].join(' ')}">${esc(H.code)}</p>
       <div class="rowbtns center"><button data-hop="share">📤 Send the link</button></div>
       <p class="muted racewait">Waiting for your friend to join…</p>`;
@@ -870,7 +870,7 @@ $('findQ').addEventListener('click', e => {
   const gate = e.target.closest('[data-hop-gate]'); if(gate && HOP){ hopTap(gate.dataset.hopGate); return; }
   const a = e.target.closest('[data-hop]'); if(!a || !HOP) return; if(a.dataset.hop === 'undo') hopUndo(); else if(a.dataset.hop === 'hint') hopHint(); });
 
-/* ---- ways in: Border Hop in Play with a friend on the home screen (src/21-coop.js), a button on each map's screen, and join links ---- */
+/* ---- ways in: Border Hop in Play with a friend (Friends in the bottom bar) (src/21-coop.js), a button on each map's screen, and join links ---- */
 const hopModeButton = t => raceOnline() && HOP_TOPIC_RE.test(t.id) ? `<button class="modebig hopmode" data-hop-topic="${t.id}"><span class="mi">${ICON.hop}</span><span class="mn">Border Hop</span><span class="md">Race a friend on another device from one country to another, hopping across borders. Fewest hops wins!</span></button>` : '';
 // every map to hop across, as buttons (data-hop-topic)
 function hopTopicButtons(){

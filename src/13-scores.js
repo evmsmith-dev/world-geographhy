@@ -19,9 +19,14 @@ function openScores(){
   pushLayer(() => { showScreen('scrHome'); renderHome(); });
   renderScores();
 }
-$('homeScores').onclick = () => { if($('scrScores').hidden) openScores(); };
-$('barHome').onclick = () => { if($('scrHome').hidden) popLayer(); else window.scrollTo(0, 0); };
-$('barFriends').onclick = () => { if($('scrHome').hidden) popLayer(openFriendPanel); else openFriendPanel(); };
+// the bar along the bottom: each button works from any screen, also over the passport, the badges and the other full pages
+$('homeScores').onclick = () => {
+  if($('scrScores').hidden) popAll(openScores);
+  else if(overlays.length) popLayer(); // back from the passport or the badges
+  else window.scrollTo(0, 0);
+};
+$('barHome').onclick = () => { if(layers.length) popAll(); else window.scrollTo(0, 0); };
+$('barFriends').onclick = () => { if($('scrRegion').hidden || overlays.length) popAll(openFriendPanel); else openFriendPanel(); }; // from a place, the game comes back to that place
 $('scoresBack').onclick = () => popLayer();
 $('tabMe').onclick = () => { scoresTab = 'me'; renderScores(); };
 $('tabAll').onclick = () => { scoresTab = 'all'; renderScores(); };

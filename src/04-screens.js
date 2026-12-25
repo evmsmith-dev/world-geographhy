@@ -5,20 +5,26 @@
 /* ===================== 4. navigation & overlays ===================== */
 // Android's back button closes the top sheet or leaves the game, instead of closing the app.
 const useHistory = (() => { try{ return window.self === window.top; }catch(e){ return false; } })();
-const layers = []; let afterPop = null;
+const layers = []; let afterPop = null, popCount = 1;
 function pushLayer(close){ layers.push(close); if(useHistory) history.pushState({wgq:layers.length}, ''); }
 function popLayer(then){
   if(!layers.length){ then && then(); return; }
   if(useHistory){ afterPop = then || null; history.back(); }
   else { layers.pop()(); then && then(); }
 }
-addEventListener('popstate', () => { const c = layers.pop(); if(c) c(); const f = afterPop; afterPop = null; f && f(); });
+// closes everything that's open, back to the home screen, in one step
+function popAll(then){
+  if(popCount > 1) return; // already on the way
+  if(!useHistory || layers.length < 2){ if(layers.length > 1){ layers.pop()(); popAll(then); } else popLayer(then); return; }
+  afterPop = then || null; popCount = layers.length; history.go(-popCount);
+}
+addEventListener('popstate', () => { let n = popCount; popCount = 1; while(n--){ const c = layers.pop(); if(c) c(); } const f = afterPop; afterPop = null; f && f(); });
 
 const overlays = [];
 function openPanel({kind='sheet', title='', html='', label}){
   const scrim = document.createElement('div');
   scrim.className = 'scrim' + (kind==='center' ? ' center' : kind==='full' ? ' full' : '');
-  scrim.innerHTML = `<div class="panel" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(label||title)}">
+  scrim.innerHTML = `<div class="panel" role="dialog"${kind==='full' && !$('navBar').hidden ? '' : ' aria-modal="true"'} tabindex="-1" aria-label="${esc(label||title)}">
     ${kind==='sheet' ? '<div class="grab" aria-hidden="true"></div>' : ''}
     ${kind!=='center' ? '<button class="x" aria-label="Close">×</button>' : ''}
     ${title ? `<h2>${pics(esc(title))}</h2>` : ''}${pics(html)}</div>`;
@@ -38,8 +44,12 @@ document.addEventListener('keydown', e => {
   if(!top) return;
   if(e.key === 'Escape'){ e.preventDefault(); popLayer(); }
   else if(e.key === 'Tab'){ // keep focus inside the open panel
-    const f = [...top.querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled && x.offsetParent);
+    const can = 'button,a[href],input,[tabindex]:not([tabindex="-1"])', f = [...top.querySelectorAll(can)].filter(x=>!x.disabled && x.offsetParent);
     if(!f.length) return;
+    if(top.classList.contains('full') && !$('navBar').hidden){ // a full page leaves the bottom bar showing, so Tab goes on to it
+      const bar = [...$('navBar').querySelectorAll('button')].filter(x => !x.hidden), all = [...f, ...bar], i = all.indexOf(document.activeElement);
+      e.preventDefault(); all[i < 0 ? (e.shiftKey ? all.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus(); return;
+    }
     if(e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length-1].focus(); }
     else if(!e.shiftKey && document.activeElement === f[f.length-1]){ e.preventDefault(); f[0].focus(); }
   }
@@ -68,10 +78,10 @@ function toast(text, actions=[], ms=4000, pic=''){
 function hideToast(){ if(toastEl){ toastEl.remove(); toastEl=null; } }
 
 const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion'];
-// the bar along the bottom (Home, Friends, Progress) shows on the home and Progress screens
+// the bar along the bottom (Home, Friends, Progress) shows everywhere but in a game and on the welcome screen
 function showScreen(id){
   SCREENS.forEach(s => $(s).hidden = s !== id);
-  const bar = id === 'scrHome' || id === 'scrScores';
+  const bar = id !== 'scrPlay' && !!player;
   $('navBar').hidden = !bar; if(id === 'scrPlay'){ showSound(); inARow = 0; } document.body.classList.toggle('hasbar', bar);
   [['barHome', 'scrHome'], ['homeScores', 'scrScores']].forEach(([b, s]) => s === id ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current'));
   window.scrollTo(0,0);

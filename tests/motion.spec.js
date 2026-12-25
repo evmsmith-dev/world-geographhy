@@ -4,9 +4,14 @@ import { test, expect, newPlayer, mapSettled } from './helpers.js';
 // What was animated after doing something. It looks for half a second, and for want (if given) until that shows up:
 // on a busy computer, going back a screen can take longer than that to begin.
 const moving = (page, act, want) => page.evaluate(async ([act, want]) => {
-  const seen = new Set(); new Function(act)();
+  const seen = new Set(), note = e => seen.add(e.id || e.classList[0]), was = Element.prototype.animate, started = e => note(e.target);
+  // noted as they start too: between two slow frames a whole animation can come and go
+  Element.prototype.animate = function(...a){ note(this); return was.apply(this, a); };
+  addEventListener('animationstart', started, true);
+  new Function(act)();
   for(const t0 = performance.now(); performance.now() - t0 < (want && !seen.has(want) ? 8000 : 500); await new Promise(requestAnimationFrame))
-    document.getAnimations().forEach(a => { const e = a.effect.target; seen.add(e.id || e.classList[0]); });
+    document.getAnimations().forEach(a => note(a.effect.target));
+  Element.prototype.animate = was; removeEventListener('animationstart', started, true);
   return [...seen];
 }, [act, want]);
 

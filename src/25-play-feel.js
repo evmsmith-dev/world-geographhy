@@ -9,7 +9,11 @@ const middleOf = n => ITEM[n].dot || ITEM[n].c;
 // An answered place: its name shows on the map, and if it was found, it pops up and throws a few sparks.
 function popPlace(n, found){
   const it = ITEM[n], el = els[n]; if(!el) return;
-  if(!sinks(it)){ svg.appendChild(el); raiseDots(n); } // over its neighbors
+  if(!sinks(it)){ // over its neighbors while it pops, then back where it was: left on top, the Great Plains would cover the Black Hills
+    let next = el.nextElementSibling; while(next && !next.matches('path.st')) next = next.nextElementSibling;
+    svg.appendChild(el); raiseDots(n);
+    if(next) setTimeout(() => { if(el.parentNode === svg && next.parentNode === svg) svg.insertBefore(el, next); }, 500);
+  }
   showTag(n, found ? 1500 : 2300);
   if(!found || reduceMotion) return;
   const u = mapUnit(), px = Math.max(it.b[2] - it.b[0], it.b[3] - it.b[1]) / u;

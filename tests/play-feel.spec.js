@@ -34,6 +34,18 @@ test('a place found on the second try counts as found, but the game is not Perfe
   await expect(page.locator('#goodList')).toContainText('took 2 tries');
 });
 
+test('a big place that was found goes back under the small ones on top of it', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'United States', 'us-geo');
+  await startMode(page, 'find');
+  await mapSettled(page);
+  const order = () => page.$$eval('#map path.st', ps => ps.map(p => p.dataset.n));
+  const before = await order();
+  await page.evaluate(() => popPlace('Great Plains', true));
+  expect((await order()).at(-1), 'on top while it pops').toBe('Great Plains');
+  await expect.poll(order).toEqual(before);
+});
+
 test('the sound button next to the map turns sounds off, and it stays off', async ({page}) => {
   await newPlayer(page);
   await openTopic(page, 'Oceania', TOPIC);

@@ -317,6 +317,7 @@ function raceStop(keep){
 // Leaving the race screen (← or the phone's back button): a race that hasn't started is canceled; one that's going on is left
 function raceClose(){
   const R0 = RACE; if(!R0) return;
+  holdScreen();
   const r = R0.rec, b = R0.backend, code = R0.code;
   raceStop(false); LS.set('race', '');
   if(b && r){

@@ -484,6 +484,10 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .hasbar .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
 @keyframes fade{from{opacity:0}}
 /* a closed panel slides away (panelAway in src/26-motion.js) */
+/* the copy of the screen that's going away (src/26-motion.js), over the new one but under the bottom bar */
+.oldscreen{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--page)}
+.navbar{animation:barin .3s ease-out}
+@keyframes barin{from{transform:translateY(100%)}}
 .scrimaway{pointer-events:none;animation:fadeaway .26s ease-in-out forwards}
 .scrimaway .panelaway{animation:downaway .26s ease-in-out forwards}
 .scrimaway .panelaway *{animation:none!important}

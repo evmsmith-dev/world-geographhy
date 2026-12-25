@@ -9,33 +9,65 @@
 document.addEventListener('touchstart', () => {}, {passive:true});
 
 const GENTLE = 'cubic-bezier(.33,.6,.4,1)'; // an even glide that slows down at the end, with no jump at the start
-function slideIn(el, from, ms){
-  if(!el || reduceMotion) return null;
-  return el.animate([{transform:`translateX(${from}px)`, opacity:0}, {opacity:1, offset:.7}, {transform:'none', opacity:1}], {duration:ms, easing:GENTLE});
+function slideIn(el, from, ms, faint = 0){
+  if(!el || reduceMotion) return;
+  el.animate([{transform:`translateX(${from}px)`, opacity:faint}, {opacity:1, offset:.7}, {transform:'none', opacity:1}], {duration:ms, easing:GENTLE});
 }
 
-// A new screen: forward into a place or a game slides in from the right, going back from the left, and the bottom bar's screens fade in.
-// It waits until the screen is filled in (screenReady), so nothing changes or stutters halfway, but never longer than SCREEN_WAIT.
-const SCREEN_WAIT = 250;
-let coming = null; // the screen that's waiting to slide in
-function moveScreen(from, to){
-  if(!from || from === to) return;
-  if(coming){ coming.move.cancel(); coming = null; }
-  const depth = {scrHome:0, scrRegion:1, scrPlay:2}, flat = from === 'scrPlayers' || to === 'scrPlayers' || (to !== 'scrPlay' && (from === 'scrScores' || to === 'scrScores') && from !== 'scrPlay');
-  const move = slideIn($(to), flat ? 0 : (depth[to] ?? 1) > (depth[from] ?? 1) ? 44 : -44, 400);
-  if(!move || to === 'scrPlayers') return; // Who's playing is filled in before it shows
-  move.pause(); const mine = coming = {to, move};
-  setTimeout(() => { if(coming === mine) screenReady(to); }, SCREEN_WAIT);
+/* A new screen. The old one must not go away before the new one is there, or the page flashes its plain background in between.
+   So a picture of the old screen (a copy that can't be tapped) stays on top until the new one is filled in (screenReady),
+   or for SCREEN_WAIT at most (a tap meanwhile does nothing: it would land on a screen nobody sees yet), and then dissolves straight into it. The copy sits in a closed shadow root: the rest of the
+   game never finds its ids or buttons. Going forward both move a little to the left, going back to the right. */
+const SCREEN_WAIT = 350;
+let oldScreen = null; // {box, inner, from, to} while it waits on top
+let copyLook = null; // the game's styles, for the copy
+function lookForCopy(){
+  if(copyLook) return copyLook;
+  const css = [...document.styleSheets].flatMap(s => [...s.cssRules]).filter(r => !(r instanceof CSSFontFaceRule)).map(r => r.cssText).join('\n');
+  copyLook = new CSSStyleSheet(); copyLook.replaceSync(css + '\n*{animation:none!important;transition:none!important}');
+  return copyLook;
 }
+if(!reduceMotion) addEventListener('load', () => setTimeout(() => { try{ lookForCopy(); }catch(e){} }, 1500)); // ready before the first move
+// Take the copy. A screen that tidies itself up before it goes calls this first, so the copy shows it as it was.
+function holdScreen(){
+  const from = SCREENS.find(s => !$(s).hidden);
+  if(reduceMotion || !from || oldScreen) return;
+  try{
+    const el = $(from), r = el.getBoundingClientRect(), box = document.createElement('div'), root = box.attachShadow({mode:'closed'});
+    root.adoptedStyleSheets = [lookForCopy()];
+    box.className = 'oldscreen'; box.setAttribute('aria-hidden', 'true');
+    const inner = document.createElement('div'); inner.inert = true;
+    const copy = el.cloneNode(true);
+    inner.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+    const was = el.querySelectorAll('canvas,input');
+    copy.querySelectorAll('canvas,input').forEach((x, i) => { if(x.tagName === 'INPUT') x.value = was[i].value; else if(was[i].width) x.getContext('2d').drawImage(was[i], 0, 0); });
+    inner.appendChild(copy); root.appendChild(inner);
+    if(!$('navBar').hidden){ const bar = $('navBar').cloneNode(true); bar.inert = true; root.appendChild(bar); } // going into a game, the bar dissolves too
+    document.body.appendChild(box);
+    oldScreen = {box, inner, from, to:null};
+    const mine = oldScreen; setTimeout(() => { if(oldScreen === mine) letGo(); }, SCREEN_WAIT);
+  }catch(e){ oldScreen = null; } // an older browser: the new screen just shows
+}
+function moveScreen(to){ if(oldScreen) oldScreen.to = to; if(to === 'scrPlayers') screenReady(to); } // Who's playing is filled in before it shows
 function screenReady(id){
-  if(!coming || coming.to !== id) return;
-  const {move} = coming; coming = null;
-  requestAnimationFrame(() => { if(move.playState === 'paused') move.play(); }); // once the new screen is drawn
+  if(!oldScreen || oldScreen.to !== id) return;
+  const mine = oldScreen; requestAnimationFrame(() => { if(oldScreen === mine && mine.to === id) letGo(); }); // once the new screen is drawn
+}
+function letGo(){
+  const {box, inner, from, to} = oldScreen; oldScreen = null;
+  if(!to || to === from){ box.remove(); return; }
+  box.style.pointerEvents = 'none';
+  const depth = {scrHome:0, scrRegion:1, scrPlay:2}, d = depth[to] - depth[from], way = d > 0 ? 1 : d < 0 ? -1 : 0; // the bottom bar's screens only dissolve
+  if(way){
+    $(to).animate([{transform:`translateX(${28 * way}px)`}, {transform:'none'}], {duration:380, easing:GENTLE});
+    inner.animate([{transform:'none'}, {transform:`translateX(${-28 * way}px)`}], {duration:380, easing:GENTLE, fill:'forwards'});
+  }
+  box.animate([{opacity:1}, {opacity:0}], {duration:320, easing:'ease-in-out', fill:'forwards'}).onfinish = () => box.remove();
 }
 // the next question and its answers slide in, a little quicker when playing against the clock
 function moveQuestion(){
   if(window.WGQ_TEST && WGQ_TEST.quickNext) return; // long runs in the automatic checks
-  ['selLabel', 'findQ', 'choices'].forEach(id => { if(!$(id).hidden) slideIn($(id), 32, DAILY && DAILY.clock ? 220 : 340); });
+  ['selLabel', 'findQ', 'choices'].forEach(id => { if(!$(id).hidden) slideIn($(id), 24, DAILY && DAILY.clock ? 220 : 340, .35); });
 }
 
 // A closed panel is gone at once, so the game never waits for it; a copy that can't be tapped or read out slides away in its place.

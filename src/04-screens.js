@@ -80,8 +80,8 @@ function hideToast(){ if(toastEl){ const t = toastEl; toastEl = null; if(reduceM
 const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion'];
 // the bar along the bottom (Home, Friends, Progress) shows everywhere but in a game and on the welcome screen
 function showScreen(id){
-  const from = SCREENS.find(s => !$(s).hidden);
-  SCREENS.forEach(s => $(s).hidden = s !== id); moveScreen(from, id);
+  if($(id).hidden) holdScreen();
+  SCREENS.forEach(s => $(s).hidden = s !== id); moveScreen(id);
   const bar = id !== 'scrPlay' && !!player;
   $('navBar').hidden = !bar; if(id === 'scrPlay'){ showSound(); inARow = 0; } document.body.classList.toggle('hasbar', bar);
   [['barHome', 'scrHome'], ['homeScores', 'scrScores']].forEach(([b, s]) => s === id ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current'));

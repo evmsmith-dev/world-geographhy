@@ -144,7 +144,8 @@ test('the old screen stays until the new one is filled in, then dissolves: never
     const seen = await page.evaluate(async ([act, sel]) => {
       const el = document.querySelector(sel), old = () => document.querySelector('.oldscreen'), opacity = () => old() ? +getComputedStyle(old()).opacity : 0;
       let late = 0, uncovered = false, came = false, last = performance.now(); // things added to the new screen once the old one has started to go
-      const mo = new MutationObserver(m => { if(opacity() < .9) late += m.length; }); mo.observe(el, {childList: true, subtree: true});
+      // (what comes after SCREEN_WAIT doesn't count: the game stops waiting then, on purpose, and a busy computer can take that long)
+      const began = performance.now(), mo = new MutationObserver(m => { if(opacity() < .9 && performance.now() - began < SCREEN_WAIT) late += m.length; }); mo.observe(el, {childList: true, subtree: true});
       new Function(act)();
       // for a second, or longer if the new screen takes longer to come (up to 8 seconds, on a busy computer)
       for(const t0 = performance.now(); performance.now() - t0 < (el.hidden || old() ? 8000 : 1000); await new Promise(requestAnimationFrame)){

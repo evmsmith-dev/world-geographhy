@@ -31,7 +31,7 @@ function art(r){
 }
 const svg = (r, corner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">\n<rect width="512" height="512" rx="${corner}" fill="${PAGE}"/>\n${art(r).replace(/(\d+\.\d)\d+/g, '$1')}\n</svg>\n`;
 const plain = svg(196, 112), square = svg(196, 0), safe = svg(162, 0); // safe: Android may cut the icon to a circle, so everything stays near the middle
-writeFileSync(at('assets/icons/icon.svg'), plain);
+writeFileSync(at('assets/icons/globe.svg'), plain);
 
 const browser = await chromium.launch(), page = await browser.newPage();
 async function shot(html, w, h, file, clear){
@@ -41,6 +41,6 @@ async function shot(html, w, h, file, clear){
   await page.screenshot({path: at(file), omitBackground: !!clear});
 }
 const sized = (s, n) => s.replace('width="512" height="512"', `width="${n}" height="${n}" style="display:block"`);
-for(const [s, n, file] of [[plain, 192, 'icon-192'], [plain, 512, 'icon-512'], [safe, 512, 'icon-maskable-512'], [square, 180, 'apple-touch-icon'], [plain, 32, 'favicon-32']])
+for(const [s, n, file] of [[plain, 192, 'globe-192'], [plain, 512, 'globe-512'], [safe, 512, 'globe-maskable-512'], [square, 180, 'globe-apple-touch-icon'], [plain, 32, 'globe-favicon-32']])
   await shot(sized(s, n), n, n, `assets/icons/${file}.png`, s === plain);
 await browser.close();

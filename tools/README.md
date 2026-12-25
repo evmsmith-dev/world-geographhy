@@ -1,6 +1,6 @@
 # Map tools
 
-These scripts build the game's map files (and the one Firebase file). The game doesn't use them; they're here so the files can be rebuilt.
+These scripts build the game's map files (and the Firebase and globe files). The game doesn't use them; they're here so the files can be rebuilt.
 
 ## build-geo.mjs: Land & Water maps (the six continents and the United States)
 
@@ -96,3 +96,12 @@ the game loads it only when someone races.
 
 1. `cd tools && npm i --no-save firebase@13.4.0 esbuild@0.25.12` (or a newer Firebase version)
 2. `node build-firebase.mjs`
+
+## build-globe.mjs: the turning globe on the welcome screen
+
+Builds `data/continents.json` (each continent's outline, from Natural Earth's countries) and `src/vendor/globe-geo.js` (the parts
+of d3-geo that draw a round world, as one file).
+
+1. Download `ne_110m_admin_0_countries.geojson` from https://github.com/nvkelso/natural-earth-vector (the `geojson` folder) into an empty folder.
+2. In that folder: `npm i d3-geo@3.1.1 d3-geo-projection@4.0.0 topojson-server@3.0.1 topojson-client@3.1.0 esbuild@0.25.12`
+3. In that folder: `node <the game>/tools/build-globe.mjs ne_110m_admin_0_countries.geojson`

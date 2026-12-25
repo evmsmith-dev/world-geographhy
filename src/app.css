@@ -7,44 +7,61 @@
 @font-face{font-family:"Alegreya Sans SC";font-weight:500;font-display:swap;src:url(../assets/fonts/alegreya-sans-sc-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans SC";font-weight:800;font-display:swap;src:url(../assets/fonts/alegreya-sans-sc-latin-800-normal.woff2) format("woff2")}
 
+/* "Sunny sea": sand-colored land on a warm sea, each place in its own bright color, yellow for the main button.
+   There is no dark mode, on purpose: the bright map is the game. */
 :root{
-  --bg:#eef1f3; --sheet:#ffffff; --ink:#1d2a33; --muted:#5d6c76; --line:#c9d2d8;
-  --land:#dfe5e9; --border:#ffffff; --answered:#9fb9cc; --sel:#d9822b; --hi:#fbeedd;
-  --sea:#d6e7f2; --globe:#e9eef2; --other:#cdd5db;
-  --ok:#2f8a4f; --ok-bg:#e3f2e7; --bad:#c23b31; --bad-bg:#f8e3e1;
-  --btn:#1d2a33; --btn-fg:#ffffff; --scrim:rgb(10 16 20 / .5);
+  --page:#17708f;                                      /* behind everything */
+  --bg:#ffffff; --sheet:#fff8e8; --line:#dccfae;       /* buttons and boxes; cards; their edges */
+  --deepink:#0d2f3f; --softink:#4c6470; --ink:var(--deepink); --muted:var(--softink);
+  --sea:#8ed3e2; --shore:#b9e6ec; --globe:#a3dce8; --other:#d8dcc6;
+  --land:#f7e6bd; --sand1:#f3deac; --sand2:#faedcd; --sand3:#eed8a4; --border:#b8925a;
+  --answered:#a79be0; --sel:#f07a13; --hi:#ffeebb; --shown:#fffdf5;
+  --ok:#1f8a57; --ok-bg:#d9f0e0; --bad:#c22f33; --bad-bg:#fbdcd6;
+  --btn:#0c4a63; --btn-fg:#ffffff; --scrim:rgb(6 32 44 / .6);
+  --go:#ffc93c; --goedge:#c98a10;                      /* the main button, and earned badges */
+  /* each place's own color */
+  --africa:#ff9f3f; --europe:#b7a3f5; --asia:#ff8577; --namerica:#62c98a; --samerica:#ffd23f; --oceania:#ff9fcb; --us:#74bdf5; --world:#ffffff;
   --display:"Alegreya Sans SC","Gill Sans",system-ui,sans-serif;
   --body:"Alegreya Sans","Gill Sans",system-ui,sans-serif;
-  color-scheme:light;
+  color-scheme:only light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#12181d; --sheet:#1a2329; --ink:#e4ebef; --muted:#97a6b0; --line:#33424c;
-  --land:#2c3943; --border:#12181d; --answered:#4d6d84; --sel:#e8963e; --hi:#3a2c1c;
-  --sea:#1b3242; --globe:#16232c; --other:#222d34;
-  --ok:#3f9e60; --ok-bg:#1d3326; --bad:#d65448; --bad-bg:#3a1f1d;
-  --btn:#e4ebef; --btn-fg:#12181d; --scrim:rgb(0 0 0 / .6); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#12181d; --sheet:#1a2329; --ink:#e4ebef; --muted:#97a6b0; --line:#33424c;
-  --land:#2c3943; --border:#12181d; --answered:#4d6d84; --sel:#e8963e; --hi:#3a2c1c;
-  --sea:#1b3242; --globe:#16232c; --other:#222d34;
-  --ok:#3f9e60; --ok-bg:#1d3326; --bad:#d65448; --bad-bg:#3a1f1d;
-  --btn:#e4ebef; --btn-fg:#12181d; --scrim:rgb(0 0 0 / .6); color-scheme:dark}
+/* the color of the place a screen, tile or badge is about: --place */
+[data-region],[data-place]{--place:var(--world);--foundkey:var(--place)}
+[data-region="Africa"],[data-place="Africa"]{--place:var(--africa)}
+[data-region="Europe"],[data-place="Europe"]{--place:var(--europe)}
+[data-region="Asia"],[data-place="Asia"]{--place:var(--asia)}
+[data-region="North America"],[data-place="North America"]{--place:var(--namerica)}
+[data-region="South America"],[data-place="South America"]{--place:var(--samerica)}
+[data-region="Oceania"],[data-place="Oceania"]{--place:var(--oceania)}
+[data-region="United States"],[data-place="United States"]{--place:var(--us)}
+/* on the World map each continent has its own color */
+[data-place="World"]{--foundkey:linear-gradient(135deg,var(--africa) 33%,var(--namerica) 33% 66%,var(--europe) 66%)}
+[data-place="World"] .st[data-n="Africa"]{--place:var(--africa)}
+[data-place="World"] .st[data-n="Europe"]{--place:var(--europe)}
+[data-place="World"] .st[data-n="Asia"]{--place:var(--asia)}
+[data-place="World"] .st[data-n="North America"]{--place:var(--namerica)}
+[data-place="World"] .st[data-n="South America"]{--place:var(--samerica)}
+[data-place="World"] .st[data-n="Australia"]{--place:var(--oceania)}
 
 *,*::before,*::after{box-sizing:border-box}
+:where(button,input,.tcard,.famcard,.badge,.bgroup,.ptile,.sheetbox,.bar,.panel,.face,.psum div,.prow,.pgroup,.installcard,.stamp,.review li:not(.empty),.fact){--ink:var(--deepink);--muted:var(--softink);color:var(--ink)}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;
+/* words straight on the page are light; on a card, a button or a panel they are dark */
+body{--ink:#fff;--muted:#d3e9f0;margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;
   padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:14px 32px;
   -webkit-tap-highlight-color:transparent}
 .wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:.02em;margin:0;text-wrap:balance}
 p{margin:0}
-input,button{font:inherit;font-size:1rem;border-radius:6px;color:inherit}
+input,button{font:inherit;font-size:1rem;border-radius:12px;color:var(--ink)}
 button{padding:9px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
 button:hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
-button.primary{background:var(--btn);color:var(--btn-fg);border-color:var(--btn);font-weight:700}
+button.primary{background:var(--go);border-color:var(--go);font-weight:700;box-shadow:0 3px 0 var(--goedge)}
+button.primary:hover{border-color:var(--goedge)}
+button.primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--goedge)}
 button.ghost{background:transparent;border-color:transparent}
 button.danger{color:var(--bad);border-color:var(--bad)}
 button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
@@ -64,6 +81,22 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .ptile .edit{position:absolute;top:6px;right:6px;min-height:0;width:36px;height:36px;padding:0;border-color:transparent;background:transparent;color:var(--muted);font-size:1rem}
 .pname{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* the globe above the players (src/globe.js). With no players yet it's the welcome screen: the game's name, a big globe, Play */
+#globe{display:block;width:100%;height:clamp(150px,28vh,260px);margin:4px 0 10px}
+#playersIntro{margin-bottom:14px}
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:calc(100dvh - 46px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.welcome .apphead{align-self:stretch}
+.welcome .apphead h1{flex:1 1 100%;font-size:clamp(3rem,15.5vw,5rem);line-height:.9;padding-top:clamp(10px,4vh,40px)}
+.welcome .apphead h1 small{display:block;font-size:.56em;line-height:1.1;color:#ffe29a}
+.welcome #globe{flex:1 1 0;height:auto;min-height:180px}
+.welcome #playersIntro{font-size:1.15rem}
+.welcome .players{display:block;width:100%;max-width:440px}
+@media (max-height:520px){ /* a phone on its side: the name on one line, so Play fits too */
+  .welcome .apphead h1{font-size:2rem;padding-top:0} .welcome .apphead h1 small{display:inline;font-size:1em}
+  .welcome #globe{min-height:120px}
+}
+.play{width:100%;min-height:62px;border-radius:18px;font-family:var(--display);font-weight:800;font-size:1.7rem;box-shadow:0 5px 0 var(--goedge)}
+
 /* ---------- home ---------- */
 .apphead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .apphead h1{font-size:clamp(1.6rem,4.5vw,2.3rem);flex:1 1 260px}
@@ -75,8 +108,8 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .tcard{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .tcard h3{font-size:1.35rem}
 .tcard .sub{color:var(--muted);font-size:.95rem}
-.meter{height:8px;border-radius:99px;background:var(--land);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.meter{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 20%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--go);border-radius:99px}
 .stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.92rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .stats b{color:var(--ink)}
 
@@ -117,12 +150,12 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .board td.dim{color:var(--muted);font-style:italic}
 
 /* ---------- Daily 10, streaks, badges ---------- */
-.dailybtn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:14px;width:100%;text-align:left;padding:16px 18px;border-radius:14px;background:var(--btn);color:var(--btn-fg);border-color:var(--btn);margin:12px 0 4px}
+.dailybtn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:14px;width:100%;text-align:left;padding:16px 18px;border-radius:18px;background:var(--go);border-color:var(--go);box-shadow:0 4px 0 var(--goedge);margin:12px 0 8px}
 .dailybtn .dt{font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:.03em}
 .dailybtn .dd{grid-row:2;opacity:.85;font-size:.95rem}
 .dailybtn .streak{grid-row:1/3;grid-column:2;align-self:center;display:flex;flex-direction:column;align-items:center;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums}
 .dailybtn .streak small{font-family:var(--body);font-weight:500;font-size:.75rem;opacity:.85;margin-top:2px}
-.dailybtn.done{background:var(--sheet);color:var(--ink);border-color:var(--line)}
+.dailybtn.done{background:var(--sheet);border-color:var(--line);box-shadow:none}
 .dailydone{max-width:560px;margin:0 auto;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .dailydone h2{font-size:1.8rem}
 .dailydone p{color:var(--muted);max-width:40ch}
@@ -134,14 +167,18 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .badgesec h2{font-size:1.3rem;margin-bottom:4px}
 .badgesec h2 .muted{font-family:var(--body);font-weight:500;font-size:1rem;letter-spacing:0}
 .streakline{margin-bottom:10px}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 10px;border-radius:12px;background:var(--sheet);border:1px solid var(--line)}
-.badge .bi{font-size:2rem;line-height:1.1}
-.badge .bn{font-weight:700;line-height:1.2}
-.badge .bd{font-size:.82rem;color:var(--muted);line-height:1.3}
-.badge.on{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);background:var(--hi)}
-.badge.off .bi{filter:grayscale(1);opacity:.35}
-.badge.off .bn{color:var(--muted)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px}
+.badge{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 9px 12px;border-radius:16px;background:color-mix(in srgb,var(--sheet) 88%,var(--btn));border:3px solid transparent;min-width:0}
+.badge .bi svg{display:block;width:76px;height:76px;margin-bottom:3px}
+.badge .bn{font-family:var(--display);font-weight:800;font-size:1.12rem;line-height:1.12;text-wrap:balance}
+.badge .bd{font-size:.92rem;color:var(--muted);line-height:1.25}
+.badge.on{background:var(--bg);border-color:var(--go)}
+.badge.on .bi svg{width:88px;height:88px}
+.badge.off:not(.secret) .bi{filter:grayscale(1);opacity:.42}
+.badge.secret.off{border:3px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+/* a place's badge: its map in its own color */
+.bplace rect{fill:var(--place)} .bplace use{fill:var(--sheet)}
+.bplace[data-place="World"] rect{fill:var(--sea)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- home: keep going + places ---------- */
@@ -151,14 +188,16 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .resumebtn .rm{grid-row:2;color:var(--muted);font-size:.92rem}
 .resumebtn .go{grid-row:1/3;grid-column:2;align-self:center;color:var(--sel);font-size:1.1rem}
 .regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
-.rtile{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:var(--sheet);border-radius:14px;padding:12px;min-width:0}
+.rtile{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:var(--place);border-color:transparent;border-radius:18px;padding:12px;min-width:0;--muted:#17394a}
 .rtile .rthumb{display:block;width:100%;height:84px;margin-bottom:2px}
-.rtile .rthumb path{fill:var(--answered)}
-.rtile .rthumb path.o{fill:var(--land)}
+.rtile .rthumb path{fill:var(--sheet);stroke:var(--deepink);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rtile .rthumb path.o{display:none}
+.rtile[data-region="World"] .rthumb path{fill:var(--sea)}
 .rtile .rname{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:.02em;line-height:1.1}
 .rtile .rsub{color:var(--muted);font-size:.85rem;line-height:1.25}
 .rtile .rprog{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
-.rtile .meter{margin-top:2px}
+.rtile .meter{margin-top:2px;background:rgb(13 47 63 / .17)}
+.rtile .meter i{background:var(--deepink)}
 /* ---------- a place: how to play ---------- */
 .partrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .partrow .chips{gap:6px}
@@ -202,7 +241,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:420px){.board .who .av{display:none}}
 
 /* ---------- play top bar ---------- */
-.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:8px;background:var(--bg);padding-block:4px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:8px;background:var(--page);padding-block:4px}
 .tchip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;justify-content:flex-start;background:var(--sheet);font-family:var(--display);font-weight:800;font-size:clamp(.92rem,3.9vw,1.05rem);letter-spacing:.02em}
 .tchip #chipText{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.15;flex:1 1 auto}
 .tchip #chipText,.tchip #chipText small,.tchip .ct{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -215,13 +254,17 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .tally b{font-size:1.4rem}
 
 /* ---------- map ---------- */
-.sheetbox{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px}
+.sheetbox{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:10px}
 .mapbox{position:relative;border-radius:4px;overflow:hidden}
 svg.map{display:block;margin:0 auto;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 /* the zoom buttons sit under the map, so they never cover a place near its edge (the Urals) */
 .zrow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:6px}
 .zoom{display:flex;gap:6px;flex:none}
+/* the map lies in the sea, edge to edge */
+#mapSheet .mapbox{border-radius:0}
+#mapSheet .zrow,#mapSheet .legend{padding-inline:12px}
+#mapSheet{background:var(--sea);border-color:transparent;padding-inline:0;overflow:hidden;--muted:#1f4657}
 .zoom button{width:42px;height:42px;padding:0;font-size:1.35rem;line-height:1;background:var(--sheet);box-shadow:0 1px 4px rgb(0 0 0 / .15)}
 .zhint{margin:0 4px;flex:1;font-size:.85rem;line-height:1.3;color:var(--muted)}
 @media (pointer:fine){.zhint{display:none}}
@@ -231,11 +274,14 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 .locator path.o{fill:var(--other)}
 .locator circle.hi{fill:var(--sel);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
 .other{fill:var(--other);pointer-events:none}
+.shore{fill:var(--shore);stroke:var(--shore);stroke-width:12;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .map .st{fill:var(--land);stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
 .map .st.ocean{fill:var(--sea);stroke:color-mix(in srgb,var(--sea),var(--ink) 30%);stroke-width:.9;stroke-dasharray:5 4}
+/* four shades of sand (sandOf in 08-map.js) */
+.map .st.sand1{fill:var(--sand1)} .map .st.sand2{fill:var(--sand2)} .map .st.sand3{fill:var(--sand3)}
 /* hover tint only with a real mouse; on phones the last-touched place would stay tinted */
 @media (hover:hover){
-  .map .st:hover{fill:color-mix(in srgb,var(--land),var(--sel) 30%)}
+  .map .st.land:hover,.map .st:hover{fill:color-mix(in srgb,var(--land),var(--sel) 30%)}
   .map .st.ocean:hover{fill:color-mix(in srgb,var(--sea),var(--sel) 25%)}
 }
 .map .st.done,.map .st.ocean.done{fill:var(--answered)}
@@ -253,7 +299,7 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 
 /* ---------- answer bar ---------- */
-.bar{position:sticky;bottom:0;z-index:4;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 -6px 18px rgb(0 0 0 / .06);margin-bottom:env(safe-area-inset-bottom,0px)}
+.bar{position:sticky;bottom:0;z-index:4;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 -6px 18px rgb(0 0 0 / .06);margin-bottom:env(safe-area-inset-bottom,0px)}
 .bar .label{font-family:var(--display);font-weight:500;letter-spacing:.06em;font-size:1rem;color:var(--muted);flex-basis:100%}
 .combo{position:relative;flex:1 1 220px;min-width:0}
 .combo input{width:100%;padding:9px 34px 9px 10px;border:1px solid var(--line);background:var(--bg);min-height:42px}
@@ -287,7 +333,7 @@ img.flag{display:block;width:100%;height:auto;aspect-ratio:4/3;border:1px solid 
 .findq span{display:block;font-size:clamp(1.05rem,3.6vw,1.3rem)}
 img.flag.tiny{display:inline-block;width:30px;height:auto;vertical-align:-4px;margin:0 8px 0 0}
 .feedback img.flag.tiny{margin-left:4px}
-/* landmark drawings (assets/landmarks/): each has its own sky, so it looks the same in light and dark mode */
+/* landmark drawings (assets/landmarks/): each has its own sky */
 img.lmpic{display:block;aspect-ratio:5/4;height:auto;border-radius:12px;box-shadow:0 2px 8px rgb(0 0 0 / .14);-webkit-user-drag:none}
 .findq img.lmpic.big{width:auto;height:clamp(84px,17vh,140px);margin:0 auto 6px}
 svg.shape .flagframe{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -316,11 +362,11 @@ svg.shape .flagframe{stroke:var(--line);stroke-width:1;vector-effect:non-scaling
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px rgb(0 0 0 / .08);display:flex;flex-direction:column;align-items:center;padding:16px;gap:6px;min-width:0}
 .face.back{transform:rotateY(180deg)}
 .face svg.shape{flex:1 1 auto;width:100%;min-height:0}
-svg.shape path.item{fill:var(--answered);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+svg.shape path.item{fill:var(--place);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 svg.shape path.dim{fill:var(--land);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke}
 svg.shape path.dimsea{fill:var(--sea)}
 svg.shape path.hi{fill:var(--sel);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
-svg.shape .star{fill:var(--sel);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .fprompt{font-family:var(--display);font-weight:800;font-size:clamp(1.15rem,3.6vw,1.5rem);letter-spacing:.03em;text-align:center;text-wrap:balance}
 .fhint{color:var(--muted);font-size:.9rem}
 .backinfo{display:flex;align-items:center;justify-content:center;gap:14px;max-width:100%;min-width:0}
@@ -383,7 +429,9 @@ svg.shape .star{fill:var(--sel);stroke:var(--ink);stroke-width:1.2;vector-effect
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--btn);color:var(--btn-fg);border-radius:10px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0 / .25);width:max-content;max-width:calc(100% - 32px);animation:pop .2s ease-out}
+.toast > svg{width:52px;height:52px;flex:none}
 .toast span{font-weight:700}
+.toast > svg + span{flex:1 1 180px}
 .toast button{min-height:36px;padding:6px 12px;background:var(--btn-fg);color:var(--btn);border-color:var(--btn-fg);font-weight:700}
 .toast button.ghost{background:transparent;color:var(--btn-fg);border-color:transparent}
 
@@ -392,6 +440,7 @@ svg.shape .star{fill:var(--sel);stroke:var(--ink);stroke-width:1.2;vector-effect
 @media (max-width:600px){
   body{padding-block:10px 24px}
   .sheetbox{padding:6px}
+  #mapSheet{padding-inline:0}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important}
@@ -414,10 +463,12 @@ svg.shape .star{fill:var(--sel);stroke:var(--ink);stroke-width:1.2;vector-effect
 .bgroup[open] summary::before{transform:rotate(90deg)}
 .bgroup .bgn{font-family:var(--display);letter-spacing:.02em}
 .bgroup .bgc{color:var(--muted);font-weight:500;font-size:.92rem}
-.bgroup .bgi{margin-left:auto;letter-spacing:2px;white-space:nowrap;overflow:hidden}
+.bgroup .bgi{margin-left:auto;display:flex;gap:4px}
+.bgroup .bgi svg{width:26px;height:26px}
+.bgroup[open] .bgi{display:none}
 .bgroup .badges{padding-bottom:12px}
-.badge .bp{display:block;width:80%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
-.badge .bp i{display:block;height:100%;background:var(--sel)}
+.badge .bp{display:block;width:84%;height:8px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden;margin-top:4px}
+.badge .bp i{display:block;height:100%;background:var(--ok)}
 .pdone{margin-left:4px;font-size:.9em}
 .gotbadge{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.bgroup summary::before{transition:none}}
@@ -435,13 +486,9 @@ svg.shape .star{fill:var(--sel);stroke:var(--ink);stroke-width:1.2;vector-effect
   .findq img.lmpic.big{height:clamp(64px,13vh,110px)}
 }
 
-/* secret badges */
-.badge.secret.off{border-style:dashed}
-.badge.secret.on{background:linear-gradient(135deg,var(--hi),color-mix(in srgb,var(--hi) 40%,var(--sheet)))}
-
 /* repeat counter on a badge, and the quiet "again" note */
-.badge{position:relative}
-.badge .btimes{position:absolute;top:6px;right:8px;font-weight:800;font-size:.85rem;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.badge .btimes{position:absolute;top:6px;right:6px;font-weight:800;font-size:.9rem;background:var(--go);border-radius:999px;padding:1px 7px}
+.feedback .again svg{width:30px;height:30px;vertical-align:-9px;margin-right:3px}
 .feedback .again{display:block;color:var(--ink);font-weight:700;margin-bottom:2px}
 
 /* mix-up help: the place that was picked by mistake, and the tip */
@@ -610,7 +657,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .pcard .pd{color:var(--muted);font-size:.9rem}
 .pcard .pi{display:flex;gap:4px;min-height:30px;align-items:center;flex-wrap:wrap}
 .pcard .pi .muted{font-size:.82rem;line-height:1.2}
-.pcard .bicons{font-size:1.35rem;letter-spacing:2px}
+.pcard .bicons svg{width:32px;height:32px}
 .pcard .stamp.small{width:40px}
 .psec{margin-bottom:16px}
 .psec h2{font-size:1.2rem;margin-bottom:8px}
@@ -630,7 +677,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .trow{border-top:1px solid var(--line)}
 .trow > summary{min-height:44px}
 .trow .tn{flex:1 1 auto;min-width:0;font-weight:700}
-.trow .tbar{flex:0 0 64px;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.trow .tbar{flex:0 0 64px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}
 .trow .tbar i{display:block;height:100%;background:var(--ok)}
 .trow .tl{flex:0 0 auto;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.92rem}
 .trow .tbody{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px}
@@ -697,7 +744,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .raceerr code{font-size:.8rem;word-break:break-all}
 
 /* Fill a map together (src/21-coop.js): my finds are green (.ok), my friend's blue */
-:root{--mate:#3b74c4} @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mate:#5b93e0}} :root[data-theme="dark"]{--mate:#5b93e0}
+:root{--mate:#3b74c4}
 .map .st.mate,.map .st.mate:hover{fill:var(--mate)}
 .coopkey{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:.9rem}
 .coopkey i{background:var(--ok)}
@@ -707,7 +754,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .passbtn.coopbtn{margin-top:12px}
 
 /* Border Hop (src/22-hop.js): my trail green (.ok), where I am outlined, the goal purple, the shortest way blue (.mate) */
-:root{--goal:#8a4fc0} @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--goal:#a874dc}} :root[data-theme="dark"]{--goal:#a874dc}
+:root{--goal:#8a4fc0}
 .map .st.hopgoal,.map .st.hopgoal:hover{fill:var(--goal)}
 .map .st.hophere{stroke:var(--ink);stroke-width:2.5}
 .map .st.hophint:not(.hopgoal),.map .st.hophint:not(.hopgoal):hover{fill:var(--hi)}
@@ -746,3 +793,12 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .findq .hopgatebtn{margin:4px 6px 0 0;font-size:.95rem;padding:4px 12px}
 .findq .hopgatebtn small{color:var(--muted);font-weight:600;margin-left:4px}
 .passbtn.hopworld{margin-top:12px}
+
+/* Find it: a found place fills with its place's own color, and one that had to be shown is lit up in white */
+.map.finding .st{--ok:var(--place)}
+.map.finding .st:not(.river){--sel:var(--shown)}
+.map.finding .st.sel,.map.finding .st.sel.ok{stroke:var(--deepink);stroke-width:3}
+.map.finding .st.river.sel.ok{stroke:var(--place)}
+.map.finding .st.sel{--bad:var(--shown)}
+/* the US regions wait in plain sand, so the blue of a found one stands out */
+.map.finding .tone1,.map.finding .tone4{fill:var(--land)} .map.finding .tone2{fill:var(--sand1)} .map.finding .tone3{fill:var(--sand2)} .map.finding .tone5{fill:var(--sand3)}

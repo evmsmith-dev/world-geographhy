@@ -30,7 +30,7 @@ async function renderScores(){
   if(scoresTab === 'me'){
     await Promise.all([...new Set(TOPICS.filter(t => t.showsItem).map(t => t.map))].map(m => loadMap(m).catch(() => null)));
     const parts = await Promise.all(TOPICS.map(async t => ({t, ...(await topicStats(player.id, t))})));
-    const badges = await computeBadges(player);
+    const badges = await computeBadges(player); await badgeMaps();
     const got = badges.filter(b => b.earned).length;
     const d = streakNow(player);
     const stamps = (await passportOf(player.id)).filter(s => s.at).length, total = LANDMARK_TOPICS.reduce((n, t) => n + t.count, 0);
@@ -67,8 +67,8 @@ async function renderScores(){
       <section class="pcards">
         <button class="pcard" id="passBtn"><span class="pt">🛂 My Passport</span><span class="pd">${stamps} of ${total} stamps</span>
           <span class="pi" aria-hidden="true">${(await passportOf(player.id)).filter(s => s.at).sort((a, b) => b.at - a.at).slice(0, 3).map(s => stampHtml(s, true)).join('') || '<span class="muted">Learn a landmark to get your first stamp!</span>'}</span></button>
-        <button class="pcard" id="badgesBtn"><span class="pt">🏅 Badges</span><span class="pd">${got} of ${badges.length}</span>
-          <span class="pi bicons" aria-hidden="true">${newest.map(b => b.icon).join('') || '<span class="muted">Play a game to earn your first badge!</span>'}</span></button></section>
+        <button class="pcard" id="badgesBtn"><span class="pt">Badges</span><span class="pd">${got} of ${badges.length}</span>
+          <span class="pi bicons" aria-hidden="true">${newest.map(badgePic).join('') || '<span class="muted">Play a game to earn your first badge!</span>'}</span></button></section>
       ${practice.length ? `<section class="psec"><h2>Needs practice</h2>${practice.slice(0, 3).map(prow).join('')}
         ${practice.length > 3 ? `<details class="pmore"><summary>${practice.length - 3} more to practice</summary>${practice.slice(3).map(prow).join('')}</details>` : ''}</section>` : ''}
       <section class="psec"><h2>Your places</h2>${groups.length ? groups.map(({r, list}) => `<details class="pgroup"${groups.length === 1 ? ' open' : ''}>
@@ -137,6 +137,7 @@ $('scoresBody').addEventListener('click', e => {
 
 // all the badges, in their groups, in a screen of their own
 async function openBadges(){
+  await badgeMaps();
   const badges = await computeBadges(player), got = badges.filter(b => b.earned).length, d = streakNow(player);
   openPanel({kind:'full', title:`Badges · ${got} of ${badges.length}`, html:`<div class="badgesec">
     <p class="muted streakline">Daily 10 streak: <b>${d.streak} day${d.streak===1?'':'s'}</b> · Best: <b>${d.best} day${d.best===1?'':'s'}</b></p>

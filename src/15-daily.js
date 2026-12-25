@@ -208,34 +208,33 @@ $('dailyDone').addEventListener('click', e => { if(!e.target.closest('#runAgain'
 
 // ---- badges ----
 const BADGES = [
-  {id:'first', icon:'🎉', name:'First Game', desc:'Finish your first Test, Practice or Find it game.'},
-  {id:'perfect', icon:'⭐', name:'Perfect!', desc:'Get every answer right in a Test.'},
-  {id:'speed', icon:'⚡', name:'Speed Star', desc:'Get 10 right in one game of Beat the Clock.'},
-  {id:'explorer', icon:'🧭', name:'Explorer', desc:'Finish a game in every place.'},
-  {id:'daily1', icon:'📅', name:'Daily Player', desc:'Finish your first Daily 10.'},
-  {id:'daily10', icon:'💯', name:'Daily Perfect', desc:'Get 10 out of 10 on a Daily 10.'},
-  {id:'streak3', icon:'🔥', name:'3-Day Streak', desc:'Do the Daily 10 three days in a row.'},
-  {id:'streak7', icon:'🔥', name:'7-Day Streak', desc:'Do the Daily 10 seven days in a row.'},
-  {id:'streak30', icon:'🏆', name:'30-Day Streak', desc:'Do the Daily 10 thirty days in a row.'},
-  {id:'clock20', icon:'⏱️', name:'Beat the Clock', desc:'Get 20 right in one game of Beat the Clock.'},
-  {id:'detective', icon:'🕵️', name:'Super Detective', desc:'Score 25 points or more in one game of Mystery Country.'},
+  {id:'first', name:'First Game', desc:'Finish your first Test, Practice or Find it game.'},
+  {id:'perfect', name:'Perfect!', desc:'Get every answer right in a Test.'},
+  {id:'speed', name:'Speed Star', desc:'Get 10 right in one game of Beat the Clock.'},
+  {id:'explorer', name:'Explorer', desc:'Finish a game in every place.'},
+  {id:'daily1', name:'Daily Player', desc:'Finish your first Daily 10.'},
+  {id:'daily10', name:'Daily Perfect', desc:'Get 10 out of 10 on a Daily 10.'},
+  {id:'streak3', name:'3-Day Streak', desc:'Do the Daily 10 three days in a row.'},
+  {id:'streak7', name:'7-Day Streak', desc:'Do the Daily 10 seven days in a row.'},
+  {id:'streak30', name:'30-Day Streak', desc:'Do the Daily 10 thirty days in a row.'},
+  {id:'clock20', name:'Beat the Clock', desc:'Get 20 right in one game of Beat the Clock.'},
+  {id:'detective', name:'Super Detective', desc:'Score 25 points or more in one game of Mystery Country.'},
   // secret badges: shown locked with a hint until earned
-  {id:'flawless', icon:'💎', name:'Flawless', desc:'Got every answer right in a Test of one part, like West Africa.', hint:'Get every answer right in a Test of one part.', secret:true},
-  {id:'sweep', icon:'🧹', name:'Clean Sweep', desc:'Got every answer right in a Test of every part of one place.', hint:'Get a perfect Test in every part of one place.', secret:true},
-  {id:'lightning', icon:'🌩️', name:'Lightning', desc:'Got 30 right in one game of Beat the Clock.', hint:'Be super fast in Beat the Clock.', secret:true},
-  {id:'globetrotter', icon:'✈️', name:'Globe Trotter', desc:'Got every answer right in a Test in every place.', hint:'Get a perfect Test all around the world.', secret:true},
-  {id:'comeback', icon:'💪', name:'Comeback Kid', desc:'Got one right in a Test that you missed in an earlier Test.', hint:'Miss one in a Test, then get it right next time.', secret:true},
+  {id:'flawless', name:'Flawless', desc:'Got every answer right in a Test of one part, like West Africa.', hint:'Get every answer right in a Test of one part.', secret:true},
+  {id:'sweep', name:'Clean Sweep', desc:'Got every answer right in a Test of every part of one place.', hint:'Get a perfect Test in every part of one place.', secret:true},
+  {id:'lightning', name:'Lightning', desc:'Got 30 right in one game of Beat the Clock.', hint:'Be super fast in Beat the Clock.', secret:true},
+  {id:'globetrotter', name:'Globe Trotter', desc:'Got every answer right in a Test in every place.', hint:'Get a perfect Test all around the world.', secret:true},
+  {id:'comeback', name:'Comeback Kid', desc:'Got one right in a Test that you missed in an earlier Test.', hint:'Miss one in a Test, then get it right next time.', secret:true},
   ...TOPICS.flatMap(t => [
-    {id:'master-'+t.id, icon:badgeIcon(t), name:`${t.name} Master`, desc:`Learn all ${t.count} ${t.nouns === 'places' ? 'continents and oceans' : t.nouns}.`, group:t.group, topic:t.id, need:t.count, master:true},
+    {id:'master-'+t.id, name:`${t.name} Master`, desc:`Learn all ${t.count} ${t.nouns === 'places' ? 'continents and oceans' : t.nouns}.`, group:t.group, topic:t.id, need:t.count, master:true},
     // smaller badges, one for each part of a big place, so there's always one within reach
-    ...(t.parts ? Object.entries(t.parts).map(([part, names]) => ({id:`part-${t.id}-${part}`, icon:badgeIcon(t), name:`${partTitle(t.group, part)} ${t.tab}`,
+    ...(t.parts ? Object.entries(t.parts).map(([part, names]) => ({id:`part-${t.id}-${part}`, name:`${partTitle(t.group, part)} ${t.tab}`,
       desc:`Learn all ${names.length} ${t.nouns} in ${partPhrase(t.group, part)}.`, group:t.group, topic:t.id, part, need:names.length})) : []),
   ]),
   // the World Tour: learn everything on every continent (learned anywhere counts)
-  ...TOURS.map(t => ({id:'master-'+t.id, icon:t.icon, name:`${t.name} Master`, desc:`Learn all ${t.count} ${t.nouns} in the world.`, group:t.group, tour:t.id, need:t.count, master:true})),
-  {id:'worldtour', icon:'🌐', name:'Around the World', desc:'Found all 195 countries in one World Tour without a single miss.', hint:'Find every country in the world in one go, without a miss.', secret:true},
+  ...TOURS.map(t => ({id:'master-'+t.id, name:`${t.name} Master`, desc:`Learn all ${t.count} ${t.nouns} in the world.`, group:t.group, tour:t.id, need:t.count, master:true})),
+  {id:'worldtour', name:'Around the World', desc:'Found all 195 countries in one World Tour without a single miss.', hint:'Find every country in the world in one go, without a miss.', secret:true},
 ];
-function badgeIcon(t){ return t.landmarks ? '🗽' : t.flags ? '🚩' : t.showsItem ? '🏛️' : t.geo ? '🏞️' : '🗺️'; }
 async function computeBadges(p){
   const attempts = (await DB.all('attempts')).filter(a => a.pid === p.id && TOPIC[a.topic]);
   const items = (await DB.all('items')).filter(r => r.pid === p.id);
@@ -271,14 +270,14 @@ async function computeBadges(p){
   const kept = p.badges || {}; // once earned, a badge is never taken away (a later miss doesn't remove it)
   return BADGES.map(b => ({...b, earned: !!has[b.id] || !!kept[b.id], have: have(b), times: times[b.id] || 0}));
 }
-const badgeCard = b => b.secret && !b.earned ? `<div class="badge off secret"><span class="bi" aria-hidden="true">❓</span><span class="bn">Secret badge</span><span class="bd">${esc(b.hint)}</span><span class="sr">Not earned yet</span></div>` : `<div class="badge ${b.earned?'on':'off'}${b.secret?' secret':''}">${b.earned && b.times > 1 ? `<span class="btimes" aria-label="Done ${b.times} times">×${b.times}</span>` : ''}<span class="bi" aria-hidden="true">${b.icon}</span><span class="bn">${esc(b.name)}</span><span class="bd">${esc(b.desc)}</span>${b.earned ? '' : b.have != null && b.have > 0 ? `<span class="bp" role="img" aria-label="${b.have} of ${b.need} learned"><i style="width:${Math.round(100*b.have/b.need)}%"></i></span><span class="bd"><b>${b.have}</b> of ${b.need}</span>` : '<span class="sr">Not earned yet</span>'}</div>`;
+const badgeCard = b => b.secret && !b.earned ? `<div class="badge off secret"><span class="bi">${badgePic(b)}</span><span class="bn">Secret badge</span><span class="bd">${esc(b.hint)}</span><span class="sr">Not earned yet</span></div>` : `<div class="badge ${b.earned?'on':'off'}${b.secret?' secret':''}">${b.earned && b.times > 1 ? `<span class="btimes" aria-label="Done ${b.times} times">×${b.times}</span>` : ''}<span class="bi">${badgePic(b)}</span><span class="bn">${esc(b.name)}</span><span class="bd">${esc(b.desc)}</span>${b.earned ? '' : b.have != null && b.have > 0 ? `<span class="bp" role="img" aria-label="${b.have} of ${b.need} learned"><i style="width:${Math.round(100*b.have/b.need)}%"></i></span><span class="bd"><b>${b.have}</b> of ${b.need}</span>` : '<span class="sr">Not earned yet</span>'}</div>`;
 // one folding section per place, so the list stays short; open the ones being worked on
 function badgeGroups(badges){
   const groups = [{name:'Getting started', list:badges.filter(b => !b.group && !b.secret)}, {name:'Secret badges', list:badges.filter(b => b.secret)}, ...REGIONS.map(r => ({name:r.name, list:badges.filter(b => b.group === r.name)}))];
   const sorted = l => l.slice().sort((a,b) => b.earned - a.earned || (b.have||0)/b.need - (a.have||0)/a.need || (a.master?1:0) - (b.master?1:0));
   return groups.filter(g => g.list.length).map((g, i) => {
     const got = g.list.filter(b => b.earned).length, busy = g.list.some(b => !b.earned && b.have > 0);
-    return `<details class="bgroup"${i <= 1 || busy ? ' open' : ''}><summary><span class="bgn">${esc(g.name)}</span><span class="bgc">${got} of ${g.list.length}</span>${got ? `<span class="bgi" aria-hidden="true">${g.list.filter(b => b.earned).slice(0, 6).map(b => b.icon).join('')}</span>` : ''}</summary>
+    return `<details class="bgroup"${i <= 1 || busy ? ' open' : ''}><summary><span class="bgn">${esc(g.name)}</span><span class="bgc">${got} of ${g.list.length}</span>${got ? `<span class="bgi" aria-hidden="true">${g.list.filter(b => b.earned).slice(0, 5).map(badgePic).join('')}</span>` : ''}</summary>
       <div class="badges">${sorted(g.list).map(badgeCard).join('')}</div></details>`;
   }).join('');
 }
@@ -292,16 +291,17 @@ async function checkBadgesNow(){
   if(saved){ player.badges = {...(saved.badges || {}), ...(player.badges || {})}; player.feats = {...(saved.feats || {}), ...(player.feats || {})}; player.times = {...(saved.times || {}), ...(player.times || {})}; }
   const list = await computeBadges(player), had = player.badges || {};
   // a badge already earned and done again: count it, and say so quietly
+  await badgeMaps(); // the pictures in the notes below
   const seen = player.times || {}, again = list.filter(b => had[b.id] && seen[b.id] != null && b.times > seen[b.id]); // nothing on the first check after an update
   if(list.some(b => b.times && b.times !== seen[b.id])){ player.times = Object.fromEntries(list.filter(b => b.times).map(b => [b.id, b.times])); await DB.put('players', player); }
   if(again.length){ const b = again.sort((x, y) => (y.secret ? 1 : 0) - (x.secret ? 1 : 0))[0], el = $('callout'); // the rarer badge wins
-    if(el && !$('results').hidden) el.innerHTML = `<span class="again">${b.icon} ${esc(b.name.replace(/!$/, ''))} again! That's ${b.times} times.</span> ` + el.innerHTML; }
+    if(el && !$('results').hidden) el.innerHTML = `<span class="again">${badgePic(b)} ${esc(b.name.replace(/!$/, ''))} again! That's ${b.times} times.</span> ` + el.innerHTML; }
   const rank = b => b.secret ? 0 : b.part ? 1 : b.master ? 2 : 3;
   const fresh = list.filter(b => b.earned && !had[b.id]).sort((a,b) => rank(a) - rank(b)); // show a secret or place badge first
   await newStamps(!fresh.length); // new passport stamps (src/18-passport.js), said only when there's no new badge to say
   if(!fresh.length) return;
   player.badges = {...had}; fresh.forEach(b => player.badges[b.id] = Date.now());
   await DB.put('players', player);
-  toast(`${fresh[0].icon} ${fresh[0].secret ? 'Secret badge unlocked' : 'New badge'}: ${fresh[0].name}!${fresh.length > 1 ? ` (and ${fresh.length-1} more)` : ''}`, [{label:'See badges', run: () => { const go = () => { openScores(); openBadges(); }; if(!$('scrPlay').hidden) popLayer(go); else go(); }}, {label:'OK', ghost:true}], 7000);
+  toast(`${fresh[0].secret ? 'Secret badge unlocked' : 'New badge'}: ${fresh[0].name}!${fresh.length > 1 ? ` (and ${fresh.length-1} more)` : ''}`, [{label:'See badges', run: () => { const go = () => { openScores(); openBadges(); }; if(!$('scrPlay').hidden) popLayer(go); else go(); }}, {label:'OK', ghost:true}], 7000, badgePic(fresh[0]));
   confetti();
 }

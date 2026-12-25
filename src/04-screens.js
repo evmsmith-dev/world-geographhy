@@ -56,10 +56,11 @@ function confirmDialog({title, text, ok='OK', danger=false}){
   });
 }
 let toastEl = null, toastTimer = 0;
-function toast(text, actions=[], ms=4000){
+// pic is a drawing to show in front of the words (a badge's picture)
+function toast(text, actions=[], ms=4000, pic=''){
   if(toastEl) toastEl.remove(); clearTimeout(toastTimer);
   toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role','status');
-  toastEl.innerHTML = `<span>${esc(text)}</span>` + actions.map((a,i)=>`<button data-i="${i}" class="${a.ghost?'ghost':''}">${esc(a.label)}</button>`).join('');
+  toastEl.innerHTML = pic + `<span>${esc(text)}</span>` + actions.map((a,i)=>`<button data-i="${i}" class="${a.ghost?'ghost':''}">${esc(a.label)}</button>`).join('');
   toastEl.addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; const a=actions[+b.dataset.i]; hideToast(); a.run && a.run(); });
   document.body.appendChild(toastEl);
   if(ms) toastTimer = setTimeout(hideToast, ms);

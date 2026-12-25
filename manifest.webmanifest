@@ -1,14 +1,14 @@
 {
   "name": "World Geography Quiz",
   "short_name": "Geography Quiz",
-  "description": "Learn US states, state capitals, continents and oceans with map quizzes and flashcards.",
+  "description": "Learn the countries, capitals, flags and landmarks of the world with map quizzes, flashcards and badges.",
   "id": "world-geography-quiz",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#eef1f3",
-  "theme_color": "#eef1f3",
+  "background_color": "#17708f",
+  "theme_color": "#17708f",
   "categories": ["education", "games", "kids"],
   "icons": [
     { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

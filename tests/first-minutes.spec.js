@@ -47,3 +47,41 @@ test('a badge note sits at the bottom, clear of the buttons at the top', async (
   expect(box.y, 'below the top buttons').toBeGreaterThan(top.y + top.height);
   expect(box.y + box.height).toBeGreaterThan(page.viewportSize().height * 0.6);
 });
+
+test('the first visit is a welcome screen with a globe and one Play button; the globe is drawn, and stays above the players later', async ({page}) => {
+  await page.goto('/?test');
+  await expect(page.locator('#playersTitle')).toHaveText('World Geography Quiz');
+  await expect(page.locator('#addPlayer')).toHaveText('Play');
+  await expect(page.locator('#addPlayer'), 'no scrolling needed').toBeInViewport({ratio: 1});
+  const drawn = () => page.evaluate(() => { const g = document.getElementById('globe'), d = g.getContext('2d').getImageData(g.width / 2, g.height / 2, 1, 1).data; return d[3]; });
+  await expect.poll(drawn, {message: 'something is drawn in the middle of the globe'}).toBe(255);
+  await page.click('#addPlayer');
+  await page.fill('#pName', 'Ama');
+  await page.click('#pForm button[type=submit]');
+  await page.click('#helpOk');
+  await page.click('#homePlayer');
+  await expect(page.locator('#playersTitle')).toHaveText("Who's playing?");
+  await expect(page.locator('#globe')).toBeVisible();
+  await expect(page.locator('.ptile[data-id]')).toHaveCount(1);
+});
+
+test('every badge has a picture, and a place\'s badge shows its map', async ({page}) => {
+  await newPlayer(page);
+  const missing = await page.evaluate(async () => { await badgeMaps(); return BADGES.filter(b => !badgePic({...b, earned: true}).startsWith('<svg') || (b.group && !badgePic(b).includes('<use'))).map(b => b.id); });
+  expect(missing, 'badges with no picture').toEqual([]);
+  expect(await page.$$eval('#badgeMaps path', ps => ps.length), 'one map for each place').toBe(8);
+});
+
+test('Find it: a found place takes its continent\'s color, and a place that had to be shown is white, not red', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'Africa', 'af-countries');
+  await startMode(page, 'find');
+  const fill = n => page.$eval(`#map path.st[data-n="${n}"]`, p => getComputedStyle(p).fill);
+  const first = await page.evaluate(() => findTarget());
+  await page.evaluate(n => select(n), first);
+  await expect.poll(() => fill(first)).toBe('rgb(255, 159, 63)'); // --africa
+  await expect.poll(() => page.evaluate(() => findTarget())).not.toBe(first);
+  const second = await page.evaluate(() => findTarget());
+  await page.click('#skipBtn');
+  await expect.poll(() => fill(second)).toBe('rgb(255, 253, 245)'); // --shown
+});

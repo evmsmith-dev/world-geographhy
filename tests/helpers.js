@@ -28,6 +28,7 @@ export async function newPlayer(page, name = 'Ama'){
   await page.fill('#pName', name);
   await page.click('#pForm button[type=submit]');
   await page.click('#helpOk');
+  await expect(page.locator('.panel')).toHaveCount(0); // closed, so the next step doesn't get ahead of it
   await expect(page.locator('#scrHome')).toBeVisible();
 }
 

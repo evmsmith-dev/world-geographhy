@@ -902,6 +902,16 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 
 /* Find it: a found place fills with its place's own color, and one that had to be shown is lit up in white */
 .map.finding .st{--ok:var(--place)}
+/* Land & Water: places lie on top of each other (rivers and lakes on plains), so when they're answered each kind keeps its own
+   shade of the color: plains lightest, then deserts, lakes and seas, mountains, and rivers darkest */
+.map .st.ok{--now:var(--ok)} .map .st.bad{--now:var(--bad)} .map .st.done{--now:var(--answered)} .map .st.mate{--now:var(--mate)}
+.map .st.plain:is(.ok,.bad,.done,.mate):not(.sel,.mixup,.wrongflash){fill:color-mix(in srgb,var(--now) 48%,#fff)}
+.map .st.desert:is(.ok,.bad,.done,.mate):not(.sel,.mixup,.wrongflash){fill:color-mix(in srgb,var(--now) 74%,#fff)}
+.map .st.mtn:is(.ok,.bad,.done,.mate):not(.sel,.mixup,.wrongflash){fill:color-mix(in srgb,var(--now) 78%,var(--deepink))}
+.map .st.river:is(.ok,.bad,.done,.mate):not(.sel,.mixup,.wrongflash){stroke:color-mix(in srgb,var(--now) var(--deep,75%),var(--deepink))}
+.map.finding .st.river,.map .st.river.done{--deep:45%} /* soft colors need more dark in them to show as a line; the green and the red are dark already */
+/* the United States' blue is too close to the blue of water that isn't found yet, so its Land & Water map uses purple */
+#scrPlay[data-place="United States"][data-geo]{--place:var(--europe)}
 .map.finding .st:not(.river){--sel:var(--shown)}
 .map.finding .st.sel,.map.finding .st.sel.ok{stroke:var(--deepink);stroke-width:3}
 .map.finding .st.river.sel.ok{stroke:var(--place)}

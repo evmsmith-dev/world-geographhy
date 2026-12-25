@@ -610,7 +610,7 @@ function hopPaint(){
   const sig = NAMES.map(cls).join(',');
   if(sig === H.paintSig) return; H.paintSig = sig;
   NAMES.forEach(n => setPlaceClass(n, cls(n)));
-  if(here && !sinks(ITEM[here])){ svg.appendChild(els[here]); raiseDots(here); } // the outline of where I am shows over its neighbors
+  if(here) toFront(here); // the outline of where I am shows over its neighbors
   hopRaiseBoats();
 }
 // A mountain range or desert to go through (or a closed one) is drawn over the countries, striped, for the whole trip

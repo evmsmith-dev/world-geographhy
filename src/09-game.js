@@ -173,7 +173,7 @@ function select(n){
       : `${right} ${a ? `You said ${esc(a)}.` : `You left it blank.`}`;
     paint(); return;
   }
-  if(!sinks(ITEM[n])){ svg.appendChild(els[n]); raiseDots(n); } // bring to front so its outline shows, but keep tap dots on top
+  toFront(n); // bring to front so its outline shows, but keep tap dots on top
   if(isSolved(n)) feedback(T.showsItem ? `<b>${esc(key(n))}</b>. You got this one!` : `That's <b>${esc(the(n))}</b>. You got this one!`, 'ok');
   else if(G.mode==='practice' && G.answers[n]) feedback(`You said ${esc(G.answers[n])}. ${T.showsItem ? `The capital is <b>${esc(key(n))}</b>` : `This is <b>${esc(n)}</b>`}.`, 'bad');
   else feedback('');

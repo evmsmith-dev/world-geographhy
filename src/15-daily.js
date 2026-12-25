@@ -21,6 +21,10 @@ let DAILY = null; // {qs:[{t,n,style}], i, right, tries, busy}
 // Spaced review: a mix of places missed lately, places learned a while ago that are due to come back
 // (1, 3, 7, 14, then 30 days after each right answer in a row), a few new ones, and some surprises.
 const REVIEW_DAYS = [0, 1, 3, 7, 14, 30];
+// A new player's first Daily 10s start with the continents, then big, well-known places, so they begin with some right answers.
+const DAILY_NEW = 20; // a player is new until they've answered this many different places
+const DAILY_EASY = {'na-countries': ['United States', 'Canada', 'Mexico'], 'sa-countries': ['Brazil', 'Argentina'], 'eu-countries': ['Italy', 'France', 'Spain', 'United Kingdom'],
+  'af-countries': ['Egypt', 'South Africa', 'Madagascar'], 'as-countries': ['China', 'India', 'Japan'], 'oc-countries': ['Australia', 'New Zealand'], 'us-states': ['Texas', 'Florida', 'California', 'Alaska']};
 async function pickDaily(){
   if(window.WGQ_TEST && WGQ_TEST.dailyQuestions){ const out = WGQ_TEST.dailyQuestions.map(([t, n, style]) => ({t, n, style})); for(const q of out){ await loadMap(TOPIC[q.t].map); if(TOPIC[q.t].flags) await loadFlags(TOPIC[q.t].map); } return out; } // tests can set the questions
   const DAY = 864e5, now = Date.now();
@@ -48,6 +52,12 @@ async function pickDaily(){
   // the rest: mostly from the topics the player plays, and otherwise (or for a new player) from the starting topics
   // (the continents and oceans, and the countries and states), not capitals or flags of places they've never played
   const starter = TOPICS.filter(t => t.id === 'world' || /-(countries|states)$/.test(t.id)).map(t => t.id);
+  const isNew = all.length < DAILY_NEW;
+  if(isNew){
+    const easy = [...shuffle((await loadMap('world')).items.filter(i => i.kind !== 'ocean').map(i => ({t: 'world', n: i.n}))).slice(0, 4),
+      ...shuffle(Object.entries(DAILY_EASY).flatMap(([t, ns]) => ns.map(n => ({t, n}))))];
+    for(const q of easy){ if(qs.length >= room) break; const k = q.t + '|' + q.n; if(!seen.has(k) && !known.has(k)){ seen.add(k); qs.push(q); } }
+  }
   let guard = 0;
   while(qs.length < room && guard++ < 200){
     const pool = played.length && Math.random() < 0.85 ? played : starter;
@@ -58,7 +68,7 @@ async function pickDaily(){
     seen.add(tid + '|' + n); qs.push({t: tid, n});
   }
   // put each mixed-up pair back to back, somewhere in the list
-  const out = shuffle(qs);
+  const out = isNew ? [...qs.filter(q => q.t === 'world'), ...shuffle(qs.filter(q => q.t !== 'world'))] : shuffle(qs);
   pairQs.forEach(pq => out.splice(Math.floor(Math.random() * (out.length + 1)), 0, ...shuffle(pq)));
   for(const q of out){ await loadMap(TOPIC[q.t].map); if(TOPIC[q.t].flags) await loadFlags(TOPIC[q.t].map); q.style = runStyle(TOPIC[q.t]); }
   return out;
@@ -137,7 +147,7 @@ async function dailyShow(){
     const right = key(q.n), others = choiceOrder(right, NAMES.map(key)).slice(0, 3), opts = shuffle([right, ...others]);
     ch.classList.toggle('flags', !!T.flags);
     ch.innerHTML = opts.map((v,i) => T.flags ? `<button data-dv="${esc(v)}" aria-label="Flag ${i+1}">${flagImg(v)}</button>` : `<button data-dv="${esc(v)}">${esc(v)}</button>`).join('');
-    if(!pic) focusItem(q.n);
+    if(!pic) focusItem(q.n, .4); // with enough of the map around a small place to tell where it is
   }
   dailyPaint(); showWholeMap(DAILY.i === 0 || T !== DAILY.lastT); DAILY.lastT = T;
 }

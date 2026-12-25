@@ -930,3 +930,10 @@ h2.more{font-size:1.2rem;margin-top:10px}
 /* Play with a friend: each game has its own color */
 #raceBtn,#coopBtn,#hopBtn{border:0;border-radius:18px;padding:16px;color:var(--deepink);--muted:var(--deepink);background:#ff8a7a}
 #coopBtn{background:#6ccf92} #hopBtn{background:var(--go)}
+
+/* About and privacy */
+.aboutlink{display:block;margin:18px auto 0;border:0;background:none;box-shadow:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:.95rem}
+.about h3{margin:18px 0 6px;font-size:1.15rem}
+.about ul{margin:0 0 10px;padding-left:1.2em;display:grid;gap:8px;line-height:1.4}
+.about p{line-height:1.45}
+.about a{color:var(--btn);font-weight:700}

@@ -71,3 +71,26 @@ test('emoji in messages show as our own drawings, and stay in the text for scree
   });
   expect(seen).toEqual({text: '🦊 won ⭐⭐', title: '⭐ kept', drawings: 3});
 });
+
+test("a new player's first Daily 10 starts with continents, then well-known places", async ({page}) => {
+  await newPlayer(page);
+  const qs = await page.evaluate(() => pickDaily());
+  expect(qs).toHaveLength(10);
+  expect(new Set(qs.map(q => q.t + q.n)).size, 'no question twice').toBe(10);
+  expect(qs.slice(0, 4).map(q => q.t)).toEqual(['world', 'world', 'world', 'world']);
+  const known = await page.evaluate(() => Object.entries(DAILY_EASY).flatMap(([t, ns]) => ns.map(n => t + n)));
+  for(const q of qs.slice(4)) expect(known).toContain(q.t + q.n);
+  // and each of those places is really on its map
+  expect(await page.evaluate(async () => { const gone = []; for(const [t, ns] of Object.entries(DAILY_EASY)){ const m = await loadMap(TOPIC[t].map); ns.forEach(n => m.items.some(i => i.n === n) || gone.push(n)); } return gone; })).toEqual([]);
+});
+
+test('About and privacy opens from the welcome screen and from Settings', async ({page}) => {
+  await page.goto('/?test');
+  await page.click('#aboutLink');
+  await expect(page.locator('.about')).toContainText('Progress stays on this device');
+  await page.click('.panel .x');
+  await newPlayer(page);
+  await page.click('#homeSettings');
+  await page.click('#doAbout');
+  await expect(page.locator('.about')).toContainText('Natural Earth');
+});

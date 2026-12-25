@@ -15,12 +15,14 @@ function openSettings(){
     <p class="muted" style="font-size:.95rem;margin-bottom:10px">Progress is saved only on this device. Save a backup file to keep it safe, or to move it to a new device.</p>
     <div class="rowbtns" style="justify-content:flex-start"><button id="doExport">Save a backup</button><button id="doImport">Load a backup</button></div>
     ${canInstall() ? `<p class="sect">App</p><p class="muted" style="font-size:.95rem;margin-bottom:10px">Put the game on your home screen. It opens like an app and works with no internet.</p><div class="rowbtns" style="justify-content:flex-start"><button id="doInstall">${ICON.phone} Install the game</button></div>` : ''}
+    <p class="sect">About</p><div class="rowbtns" style="justify-content:flex-start"><button id="doAbout">About and privacy</button></div>
     <p class="muted" style="margin-top:18px;font-size:.85rem">World Geography Quiz · version ${esc(BUILD.slice(0,16).replace('T',' '))}</p>`});
   const flip = async (id, k) => { player.prefs[k] = !player.prefs[k]; panel.querySelector('#'+id).setAttribute('aria-checked', String(player.prefs[k])); await DB.put('players', player); if(k==='sound'){ showSound(); sound('right'); } if(k==='say' && player.prefs.say) say('Hello', player.name + '!'); };
   panel.querySelector('#swSound').onclick = () => flip('swSound','sound');
   panel.querySelector('#swEasy').onclick = () => flip('swEasy','easy');
   if(CAN_SAY) panel.querySelector('#swSay').onclick = () => flip('swSay','say');
   panel.querySelector('#swUpnext').onclick = async () => { player.prefs.upnext = player.prefs.upnext === false; panel.querySelector('#swUpnext').setAttribute('aria-checked', String(player.prefs.upnext)); await DB.put('players', player); renderHome(); };
+  panel.querySelector('#doAbout').onclick = openAbout;
   panel.querySelector('#doExport').onclick = exportData;
   panel.querySelector('#doImport').onclick = () => $('importFile').click();
   const inst = panel.querySelector('#doInstall'); if(inst) inst.onclick = installGame;
@@ -47,6 +49,32 @@ $('importFile').addEventListener('change', async e => {
     if(player){ LS.set('player', player.id); renderHome(); toast('Backup loaded.'); } else { renderPlayers(false); showScreen('scrPlayers'); }
   });
 });
+// About the game, and what grown-ups may want to know. Keep the privacy part true: check it when online play or anything saved changes.
+function openAbout(){
+  openPanel({kind:'full', title:'About and privacy', html:`<div class="about">
+    <p>World Geography Quiz is a free map game for learning the countries, capitals, flags and landmarks of the world. It has no ads, nothing to buy and no accounts.</p>
+    <h3>Privacy, for parents</h3>
+    <ul>
+      <li><b>Progress stays on this device.</b> Names, scores, badges and stamps are saved in this browser. They aren't sent anywhere. Removing the game or clearing the browser's data erases them, so save a backup in Settings to keep them.</li>
+      <li><b>No tracking.</b> The game doesn't use analytics or advertising.</li>
+      <li><b>Playing with a friend uses the internet.</b> The game sends the player's animal picture, the places in the game, and each player's answers and times to Google Firebase, with a random ID for the device. It never sends names, and players can't chat. A game can be deleted a day after it starts, and is cleaned up the next time someone plays online.</li>
+      <li><b>Google helps keep online games safe.</b> When someone plays online, Google's reCAPTCHA checks that it's a real browser, and Firebase keeps IP addresses for a short time.</li>
+      <li><b>The game is hosted on GitHub Pages.</b> Like most websites, GitHub records visitors' IP addresses for security.</li>
+      <li><b>Say it</b> uses the browser's own voice. Some browsers make that voice online.</li>
+    </ul>
+    <p><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privacy</a></p>
+    <h3>Credits</h3>
+    <ul>
+      <li><b>Maps:</b> Natural Earth, in the public domain.</li>
+      <li><b>Country flags:</b> flag-icons by Panayiotis Lipiridis (MIT license).</li>
+      <li><b>State flags:</b> us-state-flags by Foxsense Innovations (ISC license).</li>
+      <li><b>Globe:</b> d3-geo by Mike Bostock (ISC license).</li>
+      <li><b>Letters:</b> Alegreya Sans by Juan Pablo del Peral, Huerta Tipográfica (SIL Open Font License).</li>
+      <li><b>Landmarks, badges, icons and animals:</b> drawn for this game.</li>
+    </ul>
+    <p><a href="https://github.com/evmsmith-dev/world-geographhy#credits" target="_blank" rel="noopener">Full credits and licenses</a></p></div>`});
+}
+$('aboutLink').onclick = openAbout; // on the welcome and Who's playing screens
 function openHelp(){
   // the short version first (most kids won't read more before playing); everything else is under "More help"
   openPanel({kind:'full', title:'How to play', html:`

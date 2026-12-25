@@ -114,3 +114,8 @@ every size of it in `assets/icons/`. When the picture changes, give the files a 
 
 1. In an empty folder: `npm i d3-geo@3.1.1 playwright && npx playwright install chromium`
 2. In that folder: `node <the game>/tools/build-icon.mjs`
+
+## build-preview.mjs: the picture for shared links
+
+Makes `assets/preview.png` (1200 by 630), which messages and social apps show next to the game's link, from the icon and the game's name.
+Run it after `build-icon.mjs`, in the same folder: `node <the game>/tools/build-preview.mjs`

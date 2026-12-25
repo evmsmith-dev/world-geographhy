@@ -28,7 +28,7 @@ After it's published, GitHub can take a few more minutes before every device see
 
 ## Scores and backups
 
-Scores are saved only on the device, in the browser's storage for this site. Nothing is sent anywhere, except during Race a friend and Fill a map together: then the game (the places, each player's avatar number, times and which places each one found, no names) goes through Firebase, and is deleted a day later.
+Scores are saved only on the device, in the browser's storage for this site. Nothing is sent anywhere, except during Race a friend, Fill a map together and Border Hop (the game says this too, under **About and privacy**, so keep both true): then the game (the places, each player's avatar number, times and which places each one found, no names) goes through Firebase, and is deleted a day later.
 Removing the app or clearing the browser's site data erases them, so use **⚙ Settings → Save a backup** before switching devices or reinstalling, and **Load a backup** afterward.
 
 ## Files
@@ -43,6 +43,7 @@ Removing the app or clearing the browser's site data erases them, so use **⚙ S
 | `data/` | `flags.json` (country flags), `usflags.json` (state flags), `facts.json` (the “Did you know?” fun facts), `thumbs.json` (small map pictures for the home screen) |
 | `assets/landmarks/` | A drawing of each landmark, shown in Explore, on flashcards and in "Which landmark is this?" questions (made by `tools/build-pictures.mjs`) |
 | `assets/icons/` | App icons |
+| `assets/preview.png` | The picture shown when someone shares the link (made by `tools/build-preview.mjs`; its address is in `index.html`) |
 | `assets/fonts/` | Fonts, stored locally so the game works offline |
 | `database.rules.json` | The Firebase database rules for Race a friend and Fill a map together: paste them into the Firebase console (see `docs/firebase-setup.md`) |
 | `docs/firebase-setup.md` | How to set up Firebase so Race a friend and Fill a map together work |
@@ -55,6 +56,8 @@ When you add a file the game uses, add it to the list in `sw.js` too (a test che
 ## Credits
 
 Mountain range, plain, desert, sea, lake and national park shapes and city locations come from Natural Earth (https://www.naturalearthdata.com), which is in the public domain. Parks that Natural Earth doesn't include are placed by hand at the park (Arches, Acadia, Mammoth Cave and Carlsbad Caverns from the US National Park Service's coordinates, also public domain). The continents on the welcome screen's globe are from Natural Earth too. Landmarks are placed by hand at each landmark's location, and their drawings are original, made for this game.
+
+The letters are [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by Juan Pablo del Peral, Huerta Tipográfica, used under the SIL Open Font License.
 
 The globe is drawn with parts of [d3-geo](https://github.com/d3/d3-geo) (Copyright 2010-2024 Mike Bostock), used under the ISC license (its text is below, under State flag credits).
 

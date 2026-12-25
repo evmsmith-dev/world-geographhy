@@ -135,13 +135,13 @@ $('zIn').onclick = () => animateTo(zoomTarget(1.8));
 $('zOut').onclick = () => animateTo(zoomTarget(1/1.8));
 $('zFit').onclick = () => animateTo({x:0, y:0, w:VW});
 // make sure a selected item is on screen and big enough to see
-function focusItem(n){
+function focusItem(n, least = 0){ // least: show at least this share of the map's width
   const [x0,y0,x1,y1] = ITEM[n].b, rect = svg.getBoundingClientRect();
   if(!rect.width) return;
   const bw = x1-x0, bh = y1-y0, size = Math.max(bw,bh) * rect.width/vb.w;
   const inView = x0>=vb.x && y0>=vb.y && x1<=vb.x+vb.w && y1<=vb.y+vb.h;
   if(inView && size >= 34) return;
-  const w = size >= 34 ? vb.w : clampW(Math.max(bw*4, bh*4*VW/VH));
+  const w = size >= 34 ? vb.w : clampW(Math.max(bw*4, bh*4*VW/VH, VW*least));
   animateTo({x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - w*VH/VW/2, w});
 }
 const toSvg = (cx, cy, v=vb) => { const r = svg.getBoundingClientRect(); return [v.x+(cx-r.left)/r.width*v.w, v.y+(cy-r.top)/r.height*v.h]; };

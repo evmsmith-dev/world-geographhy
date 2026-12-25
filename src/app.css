@@ -60,14 +60,22 @@ input,button{font:inherit;font-size:1rem;border-radius:12px;color:var(--ink)}
 button{padding:9px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
 button:hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
-button.primary{background:var(--go);border-color:var(--go);font-weight:700;box-shadow:0 3px 0 var(--goedge)}
+/* Buttons stand up from the page: --rise is how high, --edge the color of the side you see. Pressed, they go all the way down.
+   .pressed is what a finger holds down (src/26-motion.js); :active is for a mouse. */
+button,.ptile{--rise:3px;--edge:color-mix(in srgb,var(--line) 72%,#4a3208);box-shadow:0 var(--rise) 0 var(--edge);
+  transition:translate .14s ease-out,scale .14s ease-out,box-shadow .14s ease-out,filter .14s ease-out}
+.card{transition:scale .18s ease-out}
+button.primary{--edge:var(--goedge);background:var(--go);border-color:var(--go);font-weight:700}
 button.primary:hover{border-color:var(--goedge)}
-button.primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--goedge)}
-/* pressed: everything you can tap sinks a little, quickly down and softly back */
-button,.ptile,.card{transition:scale .18s ease-out}
-button:active:not(:disabled,.switch,.primary),.card:active{scale:.96;transition-duration:.05s}
-.ptile:active:not(:has(.edit:active)){scale:.96;transition-duration:.05s}
-button.primary,.dailybtn,.modebig.now{transition:transform .12s ease-out,box-shadow .12s ease-out}
+.rtile{--edge:color-mix(in srgb,var(--place) 62%,var(--deepink))}
+/* these lie flat: they get a darker spot instead */
+button:is(.ghost,.switch,.say,.clear,.edit,.x,.aboutlink,.stamp),.navbar button,.tabs button,button:disabled{--rise:0px}
+.choices button:disabled{--rise:3px}
+button:is(:active,.pressed):not(:disabled,.switch),.ptile:is(:active,.pressed):not(:has(.edit:is(:active,.pressed))){translate:0 var(--rise);box-shadow:0 0 0 var(--edge);filter:brightness(.9);transition-duration:.04s}
+button:is(.ghost,.say,.clear,.edit,.x,.aboutlink,.stamp):is(:active,.pressed):not(:disabled),.card:is(:active,.pressed){scale:.94;transition-duration:.04s}
+button:is(.ghost,.say,.clear,.edit,.x):is(:active,.pressed):not(:disabled){background:rgb(13 47 63 / .16)}
+.tabs button:is(:active,.pressed):not(:disabled){box-shadow:inset 0 4px 7px rgb(6 32 44 / .4);filter:brightness(.88)}
+.navbar button:is(:active,.pressed){scale:.94;background:rgb(255 255 255 / .2);filter:none}
 button.ghost{background:transparent;border-color:transparent}
 button.danger{color:var(--bad);border-color:var(--bad)}
 button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
@@ -118,7 +126,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
   .welcome .apphead h1{font-size:2rem;padding-top:0} .welcome .apphead h1 small{display:inline;font-size:1em}
   .welcome #globe{min-height:120px}
 }
-.play{width:100%;min-height:62px;border-radius:18px;font-family:var(--display);font-weight:800;font-size:1.7rem;box-shadow:0 5px 0 var(--goedge)}
+.play{width:100%;min-height:62px;border-radius:18px;font-family:var(--display);font-weight:800;font-size:1.7rem;--rise:5px}
 
 /* ---------- home ---------- */
 .apphead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -143,7 +151,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .explorebtn .md{display:block;color:var(--muted);font-size:.92rem}
 .extools{flex-basis:100%;display:flex;gap:8px}
 .extools button{padding:6px 12px;min-height:38px;font-size:.95rem}
-.extools button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+.extools button[aria-pressed="true"]{--edge:#062c3c;background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
 .exinfo{flex-basis:100%;display:flex;align-items:center;gap:14px;min-height:64px}
 .exinfo img.flag.exflag{width:96px;flex:none;box-shadow:0 1px 4px rgb(0 0 0 / .12)}
 .exinfo img.lmpic.expic{width:120px;flex:none}
@@ -173,13 +181,12 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .board td.dim{color:var(--muted);font-style:italic}
 
 /* ---------- Daily 10, streaks, badges ---------- */
-.dailybtn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:14px;width:100%;text-align:left;padding:16px 18px;border-radius:18px;background:var(--go);border-color:var(--go);box-shadow:0 4px 0 var(--goedge);margin:12px 0 8px}
+.dailybtn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:14px;width:100%;text-align:left;padding:16px 18px;border-radius:18px;background:var(--go);border-color:var(--go);--rise:4px;--edge:var(--goedge);margin:12px 0 8px}
 .dailybtn .dt{font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:.03em}
 .dailybtn .dd{grid-row:2;opacity:.85;font-size:.95rem}
 .dailybtn .streak{grid-row:1/3;grid-column:2;align-self:center;display:flex;flex-direction:column;align-items:center;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums}
 .dailybtn .streak small{font-family:var(--body);font-weight:500;font-size:.75rem;opacity:.85;margin-top:2px}
-.dailybtn:active:not(:disabled,.done),.modebig.now:active:not(:disabled){scale:none;transform:translateY(3px);box-shadow:0 1px 0 var(--goedge);transition-duration:.05s}
-.dailybtn.done{background:var(--sheet);border-color:var(--line);box-shadow:none}
+.dailybtn.done{background:var(--sheet);border-color:var(--line);--edge:color-mix(in srgb,var(--line) 72%,#4a3208)}
 /* the streak ticks up: yesterday's number rolls away and today's rolls in */
 .tick{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom}
 .tick b{display:inline-block;font-weight:inherit;animation:tickin .45s cubic-bezier(.3,1.4,.5,1) .7s backwards}
@@ -238,9 +245,10 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .modebig .mn{font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:.03em}
 .modebig .md{grid-row:2;color:var(--muted);font-size:.95rem}
 .modebig .resume{grid-row:1/3;grid-column:2;color:var(--sel);font-weight:700;font-size:.85rem}
-.modebig[aria-current="true"]{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn)}
+.modebig[aria-current="true"]{border-color:var(--btn)}
+.modebig[aria-current="true"]:not(:focus-visible){outline:1px solid var(--btn);outline-offset:-2px}
 .chips.pick button{border-radius:99px;padding:6px 14px;min-height:38px;background:var(--bg)}
-.chips.pick button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+.chips.pick button[aria-pressed="true"]{--edge:#062c3c;background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
 :is(.panel,.panelaway) .tabs{margin:4px 0 6px}
 
 /* ---------- scores ---------- */
@@ -295,7 +303,7 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 #mapSheet .mapbox{border-radius:0}
 #mapSheet .zrow,#mapSheet .legend{padding-inline:12px}
 #mapSheet{background:var(--sea);border-color:transparent;padding-inline:0;overflow:hidden;--muted:#1f4657}
-.zoom button{width:42px;height:42px;padding:0;font-size:1.35rem;line-height:1;background:var(--sheet);box-shadow:0 1px 4px rgb(0 0 0 / .15)}
+.zoom button{width:42px;height:42px;padding:0;font-size:1.35rem;line-height:1;background:var(--sheet)}
 .zhint{margin:0 4px;flex:1;font-size:.85rem;line-height:1.3;color:var(--muted)}
 @media (pointer:fine){.zhint{display:none}}
 .globe{fill:var(--globe)}
@@ -355,7 +363,7 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 .findq{flex-basis:100%;font-family:var(--display);font-weight:800;font-size:clamp(1.4rem,5vw,1.9rem);letter-spacing:.02em;line-height:1.15;text-wrap:balance}
 .choices{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .choices button{min-height:54px;font-size:1.1rem;font-weight:700;background:var(--bg);white-space:normal;line-height:1.2}
-.choices button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+.choices button[aria-pressed="true"]{--edge:#062c3c;background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
 /* as you play (src/25-play-feel.js) */
 .map .st{transform-box:fill-box;transform-origin:center}
 .map .spark{pointer-events:none;transform-box:fill-box;transform-origin:center}
@@ -367,7 +375,7 @@ svg.map.zoomed{cursor:grab} svg.map.zoomed:active{cursor:grabbing}
 @keyframes fresh{from{background:#fff;transform:scaleX(.2)}}
 .pbar.whole i{flex:none;border-radius:0;transition:width .25s}
 .pbar .y{background:var(--go)} .pbar .n{background:rgb(255 255 255 / .62)}
-.soundbtn{width:42px;height:42px;min-height:0;padding:0;flex:none;margin-right:auto;display:inline-grid;place-items:center;background:var(--sheet);box-shadow:0 1px 4px rgb(0 0 0 / .15)}
+.soundbtn{width:42px;height:42px;min-height:0;padding:0;flex:none;margin-right:auto;display:inline-grid;place-items:center;background:var(--sheet)}
 .soundbtn .icon{width:22px;height:22px}
 .soundbtn[aria-pressed="false"]{color:var(--muted)}
 .map .st.wrongflash,.map .st.wrongflash:hover{fill:var(--bad)}
@@ -545,7 +553,7 @@ body:has(#scrPlay:not([hidden]) #results:not([hidden])) .toast{bottom:auto;top:c
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important}
   .map .st,.cardin,.switch::after,button,.ptile,.card{transition:none!important}
-  button:active:not(:disabled),.ptile:active,.card:active{scale:none;transform:none;filter:brightness(.92)} /* pressed still shows, without moving */
+  :is(button,.ptile,.card):is(:active,.pressed):not(:disabled,.switch){scale:none!important;translate:none!important;filter:brightness(.88)} /* pressed still shows, without moving */
 }
 
 /* Say it speaker buttons */
@@ -760,7 +768,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .psum small{color:var(--muted);font-size:.78rem;line-height:1.15}
 .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:16px}
 .pcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);min-width:0}
-.pcard.passcard{background:var(--btn);color:#fff;border-color:transparent;--muted:#d5eaf1;position:relative;min-height:92px;justify-content:center;padding-right:190px}
+.pcard.passcard{--edge:#062c3c;background:var(--btn);color:#fff;border-color:transparent;--muted:#d5eaf1;position:relative;min-height:92px;justify-content:center;padding-right:190px}
 .pcard.passcard .pi{position:absolute;right:14px;top:50%;transform:translateY(-50%);gap:0}
 .pcard.passcard .stamp.small{width:66px;margin-left:-12px}
 .pcard.passcard .pi .muted{width:165px;text-align:right}
@@ -793,7 +801,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .trow .tl{flex:0 0 auto;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.92rem}
 .trow .tbody{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px}
 @media (prefers-reduced-motion:reduce){.pgroup > summary::before, .trow > summary::before{transition:none}}
-.chips.scrollrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chips.scrollrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .chips.scrollrow::-webkit-scrollbar{display:none}
 .chips.scrollrow button{flex:none}
 .notyet{margin-top:12px;line-height:1.5}
@@ -936,7 +944,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .upnext .ri .icon{display:block;width:32px;height:32px}
 .upnext .rt{grid-column:2;font-size:1.2rem} .upnext .rm{grid-column:2} .upnext .go{grid-column:3}
 /* Mystery Country on the home screen: dark, so it stands apart from the daily and the places */
-#mysteryBtn{--ink:#fff;--muted:#d5e6ec;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:18px;background:var(--btn);line-height:1.2}
+#mysteryBtn{--edge:#062c3c;--ink:#fff;--muted:#d5e6ec;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:18px;background:var(--btn);line-height:1.2}
 .rtile:not([data-region="World"]) .rsub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .passbtn .pi .icon,.explorebtn .ei .icon,.installcard .ii .icon{display:block;width:32px;height:32px}
 .rtile{position:relative;align-items:center;text-align:center}
@@ -956,7 +964,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .modebig .mi .icon{display:block;width:30px;height:30px}
 .modebig .mn{grid-column:2} .modebig .md{grid-column:2}
 .modebig .resume,.modebig .mgo{grid-row:1/3;grid-column:3}
-.modebig.now{background:var(--go);border-color:var(--go);box-shadow:0 4px 0 var(--goedge);margin-bottom:4px;--muted:#38423a}
+.modebig.now{background:var(--go);border-color:var(--go);--rise:4px;--edge:var(--goedge);margin-bottom:4px;--muted:#38423a}
 .modebig.now .resume{color:var(--ink)}
 .modebig .resume{color:#a84c00}
 .steps4{grid-template-columns:minmax(0,1fr)}
@@ -979,8 +987,8 @@ h2.more{font-size:1.2rem;margin-top:10px}
 #scoresH .av{width:44px;height:44px}
 
 /* Play with a friend: each game has its own color */
-#raceBtn,#coopBtn,#hopBtn{border:0;border-radius:18px;padding:16px;color:var(--deepink);--muted:var(--deepink);background:#ff8a7a}
-#coopBtn{background:#6ccf92} #hopBtn{background:var(--go)}
+#raceBtn,#coopBtn,#hopBtn{--edge:#b04f43;border:0;border-radius:18px;padding:16px;color:var(--deepink);--muted:var(--deepink);background:#ff8a7a}
+#coopBtn{--edge:#3f8a60;background:#6ccf92} #hopBtn{--edge:var(--goedge);background:var(--go)}
 
 /* About and privacy */
 .aboutlink{display:block;margin:18px auto 0;border:0;background:none;box-shadow:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:.95rem}

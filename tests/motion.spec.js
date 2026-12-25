@@ -10,14 +10,58 @@ const moving = (page, act) => page.evaluate(async act => { // what was animated 
 
 test('buttons sink when pressed, and come back', async ({page}) => {
   await newPlayer(page);
-  for(const sel of ['.rtile', '#mysteryBtn', '#homeSettings', '#homeScores']){
+  for(const sel of ['.rtile', '#mysteryBtn', '#homeSettings', '#homeHelp']){
     const b = page.locator(sel).first(), box = await b.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await expect(b, sel).toHaveCSS('scale', '0.96');
+    await expect(b, sel).toHaveCSS('translate', '0px 3px'); // as far as its edge is high
+    await expect(b, sel).toHaveCSS('filter', 'brightness(0.9)');
     await page.mouse.move(1, 1); await page.mouse.up();
-    await expect(b, sel).toHaveCSS('scale', 'none');
+    await expect(b, sel).toHaveCSS('translate', 'none');
   }
+});
+
+test('a quick finger tap shows the button pressed before anything happens, and counts once', async ({page}) => {
+  await newPlayer(page);
+  await expect(page.locator('.panelaway')).toHaveCount(0);
+  const tap = async sel => { // what the button looked like at every frame until the tap did its work
+    const b = page.locator(sel).first(); await b.evaluate(el => el.scrollIntoView({block: 'center'})); // not under the bottom bar
+    const box = await b.boundingBox();
+    await b.evaluate(el => {
+      window.tapped = {low: 0, clicks: 0};
+      el.addEventListener('click', () => window.tapped.clicks++);
+      requestAnimationFrame(function look(){ if(window.tapped.clicks) return; if(el.matches('.pressed') && getComputedStyle(el).filter !== 'none') window.tapped.low++; requestAnimationFrame(look); });
+    });
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect.poll(() => page.evaluate(() => window.tapped.clicks), sel).toBe(1);
+    await expect(page.locator('.pressed')).toHaveCount(0);
+    const t = await page.evaluate(() => window.tapped);
+    expect(t.low, `${sel} was seen pressed`).toBeGreaterThan(0);
+    expect(t.clicks, `${sel} worked once`).toBe(1);
+  };
+  await tap('.rtile[data-region="Europe"]');
+  await expect(page.locator('#scrRegion')).toBeVisible(); await expect(page.locator('.oldscreen')).toHaveCount(0);
+  await tap('#regionTabs [data-tab="eu-capitals"]');
+  await expect(page.locator('#regionTabs [data-tab="eu-capitals"]')).toHaveAttribute('aria-selected', 'true');
+  await tap('.modebig[data-mode="find"]');
+  await expect(page.locator('#scrPlay')).toBeVisible(); await mapSettled(page);
+  const asked = await page.textContent('#findQ');
+  await tap('#skipBtn');
+  await expect(page.locator('#findQ')).not.toHaveText(asked);
+  const was = await page.getAttribute('#soundBtn', 'aria-pressed');
+  await tap('#soundBtn');
+  await expect(page.locator('#soundBtn')).toHaveAttribute('aria-pressed', was === 'true' ? 'false' : 'true');
+});
+
+test('a finger that starts to scroll on a button does not press it', async ({page}) => {
+  await newPlayer(page);
+  const seen = await page.locator('.rtile').first().evaluate(async el => {
+    const send = type => el.dispatchEvent(new PointerEvent(type, {bubbles: true, pointerType: 'touch', pointerId: 5}));
+    send('pointerdown'); const first = el.matches('.pressed'); await new Promise(r => setTimeout(r, 15)); send('pointercancel');
+    await new Promise(r => setTimeout(r, 120)); return [first, el.matches('.pressed')];
+  });
+  expect(seen).toEqual([false, false]);
+  await expect(page.locator('#scrHome')).toBeVisible();
 });
 
 test('screens slide in, the page never gets wider, and a closed panel leaves nothing behind', async ({page}) => {
@@ -41,8 +85,9 @@ test('with reduced motion on, nothing moves but a pressed button still shows it'
   expect(await moving(page, 'popLayer()')).toEqual([]);
   const b = page.locator('#regionBack'), box = await b.boundingBox();
   await page.mouse.move(box.x + 10, box.y + 10); await page.mouse.down();
-  await expect(b).toHaveCSS('filter', 'brightness(0.92)');
+  await expect(b).toHaveCSS('filter', 'brightness(0.88)');
   await expect(b).toHaveCSS('scale', 'none');
+  await expect(b).toHaveCSS('translate', 'none');
   await page.mouse.move(1, 1); await page.mouse.up();
 });
 

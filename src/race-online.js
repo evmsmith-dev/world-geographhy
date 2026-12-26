@@ -1,5 +1,6 @@
 // World Geography Quiz: the Firebase half of Race a friend (src/20-race.js), Fill a map together (src/21-coop.js) and
-// Border Hop (src/22-hop.js). Races are kept under races/, co-op games under coops/, Border Hop games under hops/: the same functions for all three.
+// Border Hop (src/22-hop.js). Races are kept under races/, co-op games under coops/, Border Hop games under hops/,
+// Closest Guess games (src/28-closest-online.js) under guesses/: the same functions for all four.
 // Loaded only when someone opens Race a friend, so the rest of the game stays small and works offline.
 // Anonymous sign-in (no email, no password, nothing personal) and the Realtime Database.
 // database.rules.json is the server's half of this file: it refuses anything this file wouldn't write.
@@ -33,7 +34,7 @@ export async function createRaceBackend({config, appCheckKey = null, appCheckPro
   });
   const serverNow = () => Date.now() + offset;
 
-  // the same functions for races (races/{code}), co-op games (coops/{code}) and Border Hop games (hops/{code})
+  // the same functions for races (races/{code}), co-op games (coops/{code}) Border Hop games (hops/{code}) and Closest Guess games (guesses/{code})
   const store = root => {
     const raceRef = code => ref(db, `${root}/${code}`);
     return {
@@ -83,5 +84,5 @@ export async function createRaceBackend({config, appCheckKey = null, appCheckPro
       },
     };
   };
-  return {kind: 'firebase', uid: user.uid, serverNow, ...store('races'), coop: store('coops'), hop: store('hops')};
+  return {kind: 'firebase', uid: user.uid, serverNow, ...store('races'), coop: store('coops'), hop: store('hops'), guess: store('guesses')};
 }

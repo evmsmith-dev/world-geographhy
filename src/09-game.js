@@ -166,6 +166,7 @@ function select(n){
   if(RACE){ raceTap(n); return; } // Race a friend (src/20-race.js)
   if(COOP){ coopTap(n); return; } // Fill a map together (src/21-coop.js)
   if(HOP){ hopTap(n); return; } // Border Hop (src/22-hop.js)
+  if(DUEL) return; // Closest Guess online takes pins, not places (src/28-closest-online.js)
   if(!G || G.mode==='flash' || !inPlay(n)) return;
   if(G.mode === 'find' && !reviewing){ findTap(n); return; }
   if(easy() && !reviewing && n !== current) moveQuestion();

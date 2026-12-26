@@ -169,6 +169,7 @@ test('a join link joins the game, running out of time saves the trail so far, an
 
   // another game, and the guest leaves partway
   await page.click('[data-hop="rematch"]');
+  await expect(guest.locator('[data-hop="rematch"]')).toContainText('wants to play again! Join'); // whoever picks first gets the Start button
   await guest.click('[data-hop="rematch"]');
   await startGame(page, guest);
   await guest.click('#backHome');

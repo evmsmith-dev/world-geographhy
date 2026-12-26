@@ -17,12 +17,12 @@ const moving = (page, act, want) => page.evaluate(async ([act, want]) => {
 
 test('buttons sink when pressed, and come back', async ({page}) => {
   await newPlayer(page);
-  for(const sel of ['.rtile', '#mysteryBtn', '#homeSettings', '#homeHelp']){
+  for(const [sel, down, dark] of [['.rtile', '0px 7px', 'brightness(0.8)'], ...['#mysteryBtn', '#homeSettings', '#homeHelp'].map(b => [b, '0px 3px', 'brightness(0.9)'])]){ // a place is big, so it sinks deeper
     const b = page.locator(sel).first(), box = await b.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await expect(b, sel).toHaveCSS('translate', '0px 3px'); // as far as its edge is high
-    await expect(b, sel).toHaveCSS('filter', 'brightness(0.9)');
+    await expect(b, sel).toHaveCSS('translate', down); // as far as its edge is high
+    await expect(b, sel).toHaveCSS('filter', dark);
     await page.mouse.move(1, 1); await page.mouse.up();
     await expect(b, sel).toHaveCSS('translate', 'none');
   }

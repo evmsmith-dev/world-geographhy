@@ -7,14 +7,14 @@
 /* Pressed buttons. A quick tap of a finger is over before a phone shows the button as pressed, and by then the next screen is
    coming. So a button gets .pressed (its look is in app.css) as the finger lands, and what it does waits until that has shown
    for PRESS_SHOWN, and has really been drawn (a slow phone may not have got to it yet). A slower tap has nothing to wait for. A mouse shows it by itself. */
-const PRESS_WAIT = 40, PRESS_SHOWN = 90; // in milliseconds. The short wait first is so that nothing sinks when a finger only scrolls
+const PRESS_WAIT = 40, PRESS_SHOWN = 90, PRESS_BIG = 140; // in milliseconds (a place on the home screen is big and has further to go). The short wait first is so that nothing sinks when a finger only scrolls
 let pressPassing = false; // while a tap that waited is passed on
 let press = null; // {el, at: when it went down, shown: a promise for when it has been seen, seen, and the timers wait and up} for the last finger that landed on a button
 function pressDown(p){
   clearTimeout(p.wait); if(p.at) return;
   p.at = performance.now(); p.el.classList.add('pressed');
   const drawn = new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 400); });
-  p.shown = Promise.all([drawn, new Promise(done => setTimeout(done, PRESS_SHOWN))]).then(() => { p.seen = true; });
+  p.shown = Promise.all([drawn, new Promise(done => setTimeout(done, p.el.matches('.rtile') ? PRESS_BIG : PRESS_SHOWN))]).then(() => { p.seen = true; });
 }
 function pressUp(p){ clearTimeout(p.wait); clearTimeout(p.up); p.el.classList.remove('pressed'); if(press === p) press = null; }
 addEventListener('pointerdown', e => {

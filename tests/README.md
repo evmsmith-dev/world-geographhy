@@ -24,6 +24,7 @@ The game itself doesn't use anything in this folder.
 | `closest-online.spec.js` | Closest Guess with a friend, with two tabs through the same stand-in: joining by code and by link, the friend's pin staying hidden until both have guessed, the closer pin winning, ties, a pin that's locked in when the time runs out, the end screen and the next game with no new code, a player leaving, and that the other games' codes still work before Firebase has the new rules. |
 | `install.spec.js` | The offer to install the game: the home screen card and the Settings button, the browser's own prompt on Android and computers, the Add to Home Screen steps on iPhone and iPad, Not now, and nothing once it's installed. |
 | `layout.spec.js` | Tabs aren't cut off, the place screen is centered, the zoom buttons don't cover the map, and the game fits on the screen without scrolling. |
+| `menus.spec.js` | No menu needs scrolling on a Galaxy S26 (home, every tab of every place, Friends and Progress), the place screen's map colors in what's been learned, and Friends starts with the place you're on. |
 | `offline.spec.js` | After one visit, the game opens and plays with no internet. |
 | `upgrade.spec.js` | A device with an older version (from before the files moved into folders) updates to this one when the kid presses Update, keeps its progress, and still works offline. It reads the old version from the git history. |
 

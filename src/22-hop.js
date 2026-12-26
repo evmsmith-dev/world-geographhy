@@ -871,8 +871,7 @@ $('findQ').addEventListener('click', e => {
   const gate = e.target.closest('[data-hop-gate]'); if(gate && HOP){ hopTap(gate.dataset.hopGate); return; }
   const a = e.target.closest('[data-hop]'); if(!a || !HOP) return; if(a.dataset.hop === 'undo') hopUndo(); else if(a.dataset.hop === 'hint') hopHint(); });
 
-/* ---- ways in: Border Hop in Play with a friend (Friends in the bottom bar) (src/21-coop.js), a button on each map's screen, and join links ---- */
-const hopModeButton = t => raceOnline() && HOP_TOPIC_RE.test(t.id) ? `<button class="modebig hopmode" data-hop-topic="${t.id}"><span class="mi">${ICON.hop}</span><span class="mn">Border Hop</span><span class="md">Race a friend on another device from one country to another, hopping across borders. Fewest hops wins!</span></button>` : '';
+/* ---- ways in: Border Hop in Play with a friend (Friends in the bottom bar) (src/21-coop.js), and join links ---- */
 // every map to hop across, as buttons (data-hop-topic)
 function hopTopicButtons(){
   const ts = REGIONS.flatMap(r => r.topics.filter(t => HOP_TOPIC_RE.test(t.id)).map(t => ({r, t})));
@@ -888,7 +887,6 @@ function openHopPanel(){
   panel.querySelector('#hopMix').onchange = e => LS.set('hop-mix', e.target.checked ? 'yes' : 'no');
   panel.addEventListener('click', e => { const b = e.target.closest('[data-hop-topic]'); if(b) popLayer(() => popLayer(() => hopCreate(b.dataset.hopTopic))); });
 }
-$('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-hop-topic]'); if(b) hopCreate(b.dataset.hopTopic); });
 // ← in the middle of a game asks first: leaving ends it for both players
 {
   const back = $('backHome').onclick;

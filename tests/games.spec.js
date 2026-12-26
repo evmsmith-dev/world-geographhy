@@ -28,7 +28,7 @@ test('Beat the Clock: as many as you can before time runs out, then your best, a
   await expect(page.locator('#tally')).toHaveText(`${got} right`);
   await expect(page.locator('#clock')).toBeHidden();
   await page.click('#dailyHome');
-  await expect(page.locator('.clockbtn')).toContainText(`Your best: ${got}.`);
+  await expect(page.locator('.clockbtn')).toContainText(`Best ${got}`);
   // play again from the end screen; a chosen part plays only that part
   await page.click('.partrow [data-part="Western"]');
   await page.click('.clockbtn');

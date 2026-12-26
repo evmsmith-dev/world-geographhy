@@ -10,7 +10,7 @@ async function startTourMode(page, mode){
   await page.click(`.modebig[data-tmode="${mode}"]`);
   await expect(page.locator('#chipText')).toContainText('Question');
 }
-const stats = page => page.locator('#regionBody .stats');
+const stats = page => page.locator('#regionStats');
 
 test('the World has tabs for all the countries and all the Land & Water places', async ({page}) => {
   await newPlayer(page);
@@ -72,7 +72,7 @@ test('a whole Land & Water World Tour, all 110 places, earns the badges', async 
   await expect(page.locator('.toast')).toContainText('badge');
   await page.click('#dailyHome');
   await expect(stats(page)).toContainText('110 of 110 learned');
-  await expect(stats(page)).toContainText('Badge earned: Land & Water of the World Master');
+  await expect(page.locator('#regionBody .extras')).toContainText('Badge earned: Land & Water of the World Master');
   await expect(page.locator('.modebig[data-tmode="find"]')).not.toContainText('Keep going');
 });
 

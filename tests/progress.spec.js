@@ -1,4 +1,4 @@
-// The Progress screen: everything at a glance, short enough on a phone
+// The Progress screen: everything at a glance, on one phone screen
 import {test, expect, newPlayer, goHome} from './helpers.js';
 
 // a player who has played 8 topics in 4 places, a few games each, with some misses
@@ -18,26 +18,30 @@ async function busyPlayer(page){
 }
 const height = page => page.evaluate(() => document.getElementById('scrScores').scrollHeight);
 
-test('Progress fits in about a screen and a half on a phone, with a summary, the passport, badges and what needs practice', async ({page}) => {
+test('Progress fits on one phone screen, with a summary, the passport, badges and what needs practice', async ({page}) => {
   await busyPlayer(page);
-  const screen = page.viewportSize().height;
-  expect(await height(page), 'the Me tab, with 8 topics played').toBeLessThan(screen * 1.6);
-  await expect(page.locator('.psum div')).toHaveCount(4);
-  await expect(page.locator('.psum')).toContainText('stamps');
+  expect(await height(page), 'the Me tab, with 8 topics played').toBeLessThanOrEqual(page.viewportSize().height);
+  await expect(page.locator('.psum div')).toHaveCount(2);
+  await expect(page.locator('.psum')).toContainText('learned');
   await expect(page.locator('.pcards #passBtn')).toContainText('of 95 stamps');
   await expect(page.locator('.pcards #badgesBtn')).toContainText(/\d+ of \d+/);
-  // needs practice: the top 3, the rest folded away, each with its button
-  await expect(page.locator('.psec > .prow')).toHaveCount(3);
-  await expect(page.locator('.pmore summary')).toHaveText('5 more to practice');
-  // only the places played, closed, one line per topic played
-  await expect(page.locator('.pgroup .gn')).toHaveText(['United States', 'Europe', 'Africa', 'Asia', 'South America']);
-  await expect(page.locator('.pgroup[open]')).toHaveCount(0);
-  await expect(page.locator('.trow')).toHaveCount(8);
-  const europe = page.locator('.pgroup', {hasText: 'Europe'});
-  await europe.locator('summary').first().click();
+  // needs practice: the top one, the rest behind See all
+  await expect(page.locator('.prow:visible')).toHaveCount(1);
+  await page.click('#practiceAll');
+  await expect(page.locator('.prow:visible')).toHaveCount(8);
+  await page.click('#practiceAll');
+  await expect(page.locator('.prow:visible')).toHaveCount(1);
+  // every place, and a tap shows its topics
+  await expect(page.locator('[data-progress]')).toHaveCount(8);
+  await page.click('[data-progress="Europe"]');
+  const europe = page.locator('.panel');
+  await expect(europe.locator('.trow')).toHaveCount(3);
+  await expect(europe).toContainText('Not started yet: Flags · Land & Water');
   await europe.locator('.trow summary').first().click();
   await expect(europe.locator('.trow[open] .bars')).toBeVisible();
   await expect(europe.locator('.trow[open] .recent li')).toHaveCount(4);
+  await page.keyboard.press('Escape');
+  await expect(europe).toHaveCount(0);
   // the badges open in a screen of their own, and back
   await page.click('#badgesBtn');
   await expect(page.locator('.panel .bgroup').first()).toBeVisible();
@@ -46,7 +50,7 @@ test('Progress fits in about a screen and a half on a phone, with a summary, the
   await expect(page.locator('.panel .bgroup')).toHaveCount(0);
   await expect(page.locator('#scrScores')).toBeVisible();
   // Practice these: straight into a game of those
-  const first = page.locator('.psec > .prow').first();
+  const first = page.locator('.prow:visible').first();
   const n = Number((await first.locator('button').textContent()).match(/\d+/)[0]);
   await first.locator('button').click();
   await expect(page.locator('#scrPlay')).toBeVisible();
@@ -69,7 +73,7 @@ test('a new player: Progress is one screen with friendly first steps', async ({p
   await newPlayer(page);
   await page.click('#homeScores');
   await expect(page.locator('.psum')).toBeVisible();
-  await expect(page.locator('#passBtn')).toContainText('Learn a landmark to get your first stamp!');
-  await expect(page.locator('#scoresBody')).toContainText('Play a game and your places show up here.');
+  await expect(page.locator('#passBtn')).toContainText('0 of 95 stamps');
+  await expect(page.locator('[data-progress]')).toHaveCount(8);
   expect(await height(page)).toBeLessThanOrEqual(page.viewportSize().height);
 });

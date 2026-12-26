@@ -10,13 +10,12 @@ const STAMP_INK = ['#c0392b', '#2c5aa0', '#2e7d4f', '#7b4fa0', '#b5651d']; // ea
 const stampDate = ms => new Date(ms).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
 
 // The Park Ranger book works the same way, with a stamp for each national park.
-// title: what the book is called; page: its button; card: its line on the Progress screen before the first stamp;
-// seen: where a player's stamps are kept, so a game can tell which ones are new
+// title: what the book is called; page: its button; seen: where a player's stamps are kept, so a game can tell which ones are new
 const STAMP_BOOKS = {
   passport: {title:'Passport', one:'passport stamp', open:'See passport', what:'A landmark in', seen:'stamps', list: passportOf, pages: () => LANDMARK_TOPICS.map(t => t.group),
-    empty:'Learn a landmark to get your first stamp!', how:'Get a landmark right to stamp it, in Find it, Practice, a Test, the Daily 10 or the World Tour, or with 100 points in Closest Guess.'},
+    how:'Get a landmark right to stamp it, in Find it, Practice, a Test, the Daily 10 or the World Tour, or with 100 points in Closest Guess.'},
   ranger: {title:'Park Ranger book', one:'park stamp', open:'See ranger book', what:'A national park in', seen:'parkStamps', list: parkStampsOf, pages: () => Object.keys(PARK_PARTS).map(parkPage),
-    empty:'Learn a park to get your first stamp!', how:'Get a national park right to stamp it, in Find it, Practice, a Test or the Daily 10, or with 100 points in Closest Guess.'},
+    how:'Get a national park right to stamp it, in Find it, Practice, a Test or the Daily 10, or with 100 points in Closest Guess.'},
 };
 const PARK_INK = ['#1f6f8b', '#2e7d4f', '#b5651d', '#7b4fa0', '#c0392b', '#2c5aa0'];
 const parkPage = part => ({Pacific:'Pacific Coast', Rockies:'Rocky Mountains', East:'The East', Midwest:'The Midwest', Southwest:'The Southwest'})[part] || part;
@@ -90,11 +89,10 @@ async function newStamps(showToast){
   }
 }
 
-// a book's card on the Progress screen, with its newest stamps
+// a book's card on the Progress screen
 async function bookCard(which, id){
-  const book = STAMP_BOOKS[which], all = await book.list(player.id), got = all.filter(s => s.at).sort((a, b) => b.at - a.at);
-  return `<button class="pcard passcard${which === 'ranger' ? ' ranger' : ''}" id="${id}"><span class="pt">${book.title}</span><span class="pd">${got.length} of ${all.length} stamps</span>
-    <span class="pi" aria-hidden="true">${got.slice(0, 3).map(s => stampHtml(s, true)).join('') || `<span class="muted">${book.empty}</span>`}</span></button>`;
+  const book = STAMP_BOOKS[which], all = await book.list(player.id);
+  return `<button class="pcard passcard${which === 'ranger' ? ' ranger' : ''}" id="${id}">${which === 'ranger' ? ICON.pine : ICON.passport}<span class="pt">${which === 'ranger' ? 'Ranger book' : book.title}</span><span class="pd">${all.filter(s => s.at).length} of ${all.length} stamps</span></button>`;
 }
 $('scoresBody').addEventListener('click', e => { if(e.target.closest('#passBtn')) openPassport(); else if(e.target.closest('#rangerBtn')) openPassport('ranger'); }); // on the Progress screen
 $('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-passport]'); if(b) openPassport(b.dataset.passport || 'passport'); });

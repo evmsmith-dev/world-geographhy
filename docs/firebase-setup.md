@@ -56,8 +56,8 @@ Without them the database refuses everything.
 1. **Security → Authentication → Settings → Authorized domains → Add domain**.
 2. Add `evmsmith-dev.github.io`.
 
-Merge the change. Once GitHub Pages has published it, **👫 Play with a friend** (Race and Team up) shows up on the home screen, and **🏁 Race a friend** on the
-Countries, States, Flags and Continents & Oceans tabs.
+Merge the change. Once GitHub Pages has published it, **Friends** shows up in the bar at the bottom of the
+screen, with all the games for two.
 
 ## 6. App Check (recommended)
 

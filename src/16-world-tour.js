@@ -24,20 +24,24 @@ async function renderTour(t, draw){
   const done = st.learned >= t.count || !!kept['master-' + t.id];
   const modes = Object.entries(TOUR_MODES).filter(([, x]) => !x.only || x.only === t.id); // "Which country?" is for landmarks
   const saved = await Promise.all(modes.map(([m]) => DB.get('games', tourKey(t, m))));
+  const m = await loadMap('world').catch(() => null);
   if(draw !== regionDraw) return; // another tab was tapped meanwhile
+  if(m) tourMap(m, st.per);
+  $('regionStats').innerHTML = `<b>${st.learned}</b> of ${t.count} learned`;
+  const book = t.id === 'world-landmarks' ? `<button class="passlink" data-passport>${ICON.passport} Your passport</button>` : t.id === 'world-countries' ? `<button class="passlink" data-countcard>${ICON.world} How many countries are there?</button>` : '';
   $('regionBody').innerHTML = `
-    <p class="sub">Find all ${t.count} ${t.nouns}${t.id === 'world-countries' ? ' of the world' : ''}, continent by continent.
-      What you learn here counts for each continent too.</p>
-    ${t.id === 'world-landmarks' ? `<button class="passlink" data-passport>${ICON.passport} See the stamps in your passport</button>` : ''}
-    ${t.id === 'world-countries' ? `<button class="passlink" data-countcard>${ICON.world} How many countries are there?</button>` : ''}
-    <div class="meter" role="img" aria-label="${st.learned} of ${t.count} learned"><i style="width:${Math.round(100*st.learned/t.count)}%"></i></div>
-    <p class="stats"><span><b>${st.learned}</b> of ${t.count} learned</span>${done ? `<span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(t.name)} Master</b></span>` : ''}</p>
+    <p class="sub">Play ${t.id === 'world-countries' ? `all ${t.count} countries` : `all ${t.count} places`}, one continent at a time. What you learn counts there too.</p>
     <ul class="tourparts">${st.per.map(p => `<li><span>${esc(TOPIC[p.f].group)}</span> <b>${p.learned}</b> of ${p.count}</li>`).join('')}</ul>
-    <div class="modelist">${modes.map(([m, x], i) => `
-      <button class="modebig" data-tour="${t.id}" data-tmode="${m}"><span class="mi">${m === 'find' ? ICON.pin : m === 'name' ? ICON.pencil : m === 'country' ? ICON.flag : ICON.world}</span>
-        <span class="mn">${x.name}</span><span class="md">${esc(x.desc(t))}</span>${saved[i] ? `<span class="resume">Keep going: ${saved[i].i} of ${saved[i].qs.length}</span>` : `<span class="mgo">${ICON.go}</span>`}
-      </button>`).join('')}</div>`;
-  growBars($('regionBody'), `${player.id} ${t.id}`); screenReady('scrRegion');
+    <div class="modelist tiles" data-count="${modes.length}">${modes.map(([m, x], i) => modeTile({attrs:`data-tour="${t.id}" data-tmode="${m}"`, icon: m === 'find' ? ICON.pin : m === 'name' ? ICON.pencil : m === 'country' ? ICON.flag : ICON.world,
+      name:x.name, desc:x.desc(t), note: saved[i] ? `Keep going: ${saved[i].i} of ${saved[i].qs.length}` : ''})).join('')}</div>
+    ${book || done ? `<div class="placenotes">${book}${done ? `<p class="stats extras"><span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(t.name)} Master</b></span></p>` : ''}</div>` : ''}`;
+  screenReady('scrRegion');
+}
+// the map at the top: each continent fills with its color, more of it the more is learned there
+function tourMap(m, per){
+  heroMap(m, new Set(), null, 'tour');
+  per.forEach(p => { const g = TOPIC[p.f].group, el = $('regionMap').querySelector(`[data-n="${g === 'Oceania' ? 'Australia' : g}"]`);
+    if(el && p.learned){ el.classList.add('some'); el.style.setProperty('--some', `${Math.round(15 + 85 * p.learned / p.count)}%`); } });
 }
 $('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-tmode]'); if(b) startTour(TOUR[b.dataset.tour], b.dataset.tmode); });
 

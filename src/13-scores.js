@@ -3,7 +3,7 @@
 'use strict';
 
 /* ===================== 10b. scores ===================== */
-let scoresTab = 'me', scoresPlace = null;
+let scoresTab = 'me', scoresPlace = null, placeRows = {};
 const dateFmt = t => new Date(t).toLocaleDateString(undefined, {month:'short', day:'numeric'});
 async function topicStats(pid, t, part){
   let [items, attempts] = await Promise.all([DB.byPT('items', pid, t.id), DB.byPT('attempts', pid, t.id)]);
@@ -26,25 +26,24 @@ $('homeScores').onclick = () => {
   else window.scrollTo(0, 0);
 };
 $('barHome').onclick = () => { if(layers.length) popAll(); else window.scrollTo(0, 0); };
-$('barFriends').onclick = () => { if($('scrRegion').hidden || overlays.length) popAll(openFriendPanel); else openFriendPanel(); }; // from a place, the game comes back to that place
-$('scoresBack').onclick = () => popLayer();
+$('barFriends').onclick = () => { if(document.querySelector('.scrim.friends')) return; if($('scrRegion').hidden || overlays.length) popAll(openFriendPanel); else openFriendPanel(); }; // from a place, the game comes back to that place
 $('tabMe').onclick = () => { scoresTab = 'me'; renderScores(); };
 $('tabAll').onclick = () => { scoresTab = 'all'; renderScores(); };
 async function renderScores(){
   $('tabMe').setAttribute('aria-selected', String(scoresTab==='me'));
   $('tabAll').setAttribute('aria-selected', String(scoresTab==='all'));
   const body = $('scoresBody');
-  $('scoresH').innerHTML = scoresTab === 'me' ? `${avatar(player)} ${esc(player.name)}'s progress` : 'Progress';
+  $('scoresH').innerHTML = scoresTab === 'me' ? `${avatar(player)}<span class="sr">${esc(player.name)}'s </span>Progress` : 'Progress';
+  $('scoresSum').hidden = scoresTab !== 'me';
   if(scoresTab === 'me'){
     await Promise.all([...new Set(TOPICS.filter(t => t.showsItem).map(t => t.map))].map(m => loadMap(m).catch(() => null)));
     const parts = await Promise.all(TOPICS.map(async t => ({t, ...(await topicStats(player.id, t))})));
-    const badges = await computeBadges(player); await badgeMaps();
+    const badges = await computeBadges(player);
     const got = badges.filter(b => b.earned).length;
     const d = streakNow(player);
-    const stamps = await stampCount(player.id), passCard = await bookCard('passport', 'passBtn'), rangerCard = await bookCard('ranger', 'rangerBtn');
+    const passCard = await bookCard('passport', 'passBtn'), rangerCard = await bookCard('ranger', 'rangerBtn');
     const played = parts.filter(x => x.attempts.length || x.items.length);
     const learnedAll = played.reduce((n, x) => n + x.learned, 0);
-    const kept = player.badges || {}, newest = badges.filter(b => b.earned).sort((a, b) => (kept[b.id] || 0) - (kept[a.id] || 0)).slice(0, 5);
     // the ones to practice, from every topic played: the top few of each
     const name = (t, i) => { if(!t.showsItem) return i.item; try{ return `${t.answer(i.item)}, ${i.item}`; }catch(e){ return i.item; } };
     const trickyOf = x => x.items.filter(i => i.wrong > 0 && (i.last === 'wrong' || i.wrong >= i.right))
@@ -66,22 +65,20 @@ async function renderScores(){
           <span class="tl">${learned}/${t.count}</span></summary>
         <div class="tbody"><p class="stats"><span><b>${learned}</b> of ${t.count} learned</span>${best!=null ? `<span>Best test: <b>${best}/${t.count}</b></span>` : ''}<span>Games: <b>${attempts.length}</b></span></p>${chart}</div></details>`;
     };
-    const groups = REGIONS.map(r => ({r, list: played.filter(x => x.t.group === r.name)})).filter(g => g.list.length);
-    body.innerHTML = `<section class="psum" aria-label="Summary">
-        <div><b>${learnedAll}</b><small>learned</small></div>
-        <div><b>${ICON.flame} ${d.streak}</b><small>day streak${d.best > d.streak ? ` · best ${d.best}` : ''}</small></div>
-        <div><b>${got}</b><small>badge${got === 1 ? '' : 's'}</small></div>
-        <div><b>${stamps}</b><small>stamp${stamps === 1 ? '' : 's'}</small></div></section>
-      <section class="pcards">
+    placeRows = Object.fromEntries(REGIONS.map(r => { // what a place's button opens: its topics played, and the rest on one line
+      const list = played.filter(x => x.t.group === r.name), off = r.topics.filter(t => !list.some(x => x.t === t));
+      return [r.name, list.map(topicRow).join('') + (off.length ? `<p class="muted notyet">Not started yet: ${off.map(t => esc(t.tab === t.name ? t.name : t.tab)).join(' · ')}</p>` : '')];
+    }));
+    const inPlace = r => parts.filter(x => x.t.group === r.name).reduce((n, x) => [n[0] + x.learned, n[1] + x.t.count], [0, 0]);
+    await loadThumbs();
+    $('scoresSum').innerHTML = `<div><b>${learnedAll}</b> <small>learned</small></div><div><b>${ICON.flame} ${d.streak}</b><small class="sr"> day streak</small></div>`;
+    body.innerHTML = `<section class="pcards">
         ${passCard}
         ${rangerCard}
-        <button class="pcard" id="badgesBtn"><span class="pt">Badges</span><span class="pd">${got} of ${badges.length}</span>
-          <span class="pi bicons" aria-hidden="true">${newest.map(badgePic).join('') || '<span class="muted">Play a game to earn your first badge!</span>'}</span></button></section>
-      ${practice.length ? `<section class="psec"><h2>Needs practice</h2>${practice.slice(0, 3).map(prow).join('')}
-        ${practice.length > 3 ? `<details class="pmore"><summary>${practice.length - 3} more to practice</summary>${practice.slice(3).map(prow).join('')}</details>` : ''}</section>` : ''}
-      <section class="psec"><h2>Your places</h2>${groups.length ? groups.map(({r, list}) => `<details class="pgroup"${groups.length === 1 ? ' open' : ''}>
-          <summary><span class="gn">${esc(r.name)}</span><span class="gc">${list.reduce((n, x) => n + x.learned, 0)} learned</span></summary>
-          ${list.map(topicRow).join('')}</details>`).join('') : '<p class="muted">Play a game and your places show up here.</p>'}</section>`;
+        <button class="pcard" id="badgesBtn">${ICON.medal}<span class="pt">Badges</span><span class="pd">${got} of ${badges.length}</span></button></section>
+      ${practice.length ? `<section class="psec"><div class="phead"><h2>Needs practice</h2>${practice.length > 1 ? `<button class="ghost" id="practiceAll" aria-expanded="false" aria-controls="practiceMore">See all ${practice.length}</button>` : ''}</div>${prow(practice[0])}
+        <div id="practiceMore" hidden>${practice.slice(1).map(prow).join('')}</div></section>` : ''}
+      <section class="psec"><h2>Your places</h2><div class="regions">${REGIONS.map(r => { const [l, n] = inPlace(r); return placeTile(r, l, n, `data-progress="${esc(r.name)}"`); }).join('')}</div></section>`;
   } else {
     // everyone's data in two reads, then grouped per player
     const [allItems, allAttempts, allBadges, allStamps] = await Promise.all([DB.all('items'), DB.all('attempts'), Promise.all(players.map(computeBadges)),
@@ -138,6 +135,8 @@ async function renderScores(){
 }
 $('scoresBody').addEventListener('click', e => {
   if(e.target.closest('#badgesBtn')){ openBadges(); return; }
+  const all = e.target.closest('#practiceAll'); if(all){ const open = $('practiceMore').hidden; $('practiceMore').hidden = !open; all.setAttribute('aria-expanded', String(open)); all.textContent = open ? 'Show less' : `See all ${$('practiceMore').children.length + 1}`; return; }
+  const pl = e.target.closest('[data-progress]'); if(pl){ openPanel({title: pl.dataset.progress, html: placeRows[pl.dataset.progress]}); return; }
   const pc = e.target.closest('[data-place]'); if(pc){ scoresPlace = pc.dataset.place; renderScores(); return; }
   const b = e.target.closest('[data-practice]'); if(!b) return;
   const topic = b.dataset.practice, items = JSON.parse(b.dataset.items);

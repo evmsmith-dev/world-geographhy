@@ -10,7 +10,7 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `04-screens.js` | Moving between screens, the back button, panels and dialogs |
 | `05-sound.js` | Sounds, speech ("Say it") and confetti |
 | `06-players.js` | Players: making, picking and editing them |
-| `07-home.js` | The home screen and the place screen (tabs and ways to play) |
+| `07-home.js` | The home screen and the place screen (its map, which colors in what's been learned, the tabs and the ways to play) |
 | `08-map.js` | Loading and drawing maps, zooming, dragging, tapping and search |
 | `09-game.js` | Playing: Test, Practice and Review, answers and scores |
 | `10-find-it.js` | Find it: the game names a place and the player taps it |

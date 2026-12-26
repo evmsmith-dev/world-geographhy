@@ -10,7 +10,7 @@ const yesterday = () => { const d = new Date(); d.setDate(d.getDate()-1); return
 function streakNow(p){ const d = p.daily || {}; const alive = d.last === today() || d.last === yesterday(); return {streak: alive ? (d.streak||0) : 0, best: d.best||0, doneToday: d.last === today(), lastScore: d.lastScore}; }
 function dailyCard(){
   const s = streakNow(player);
-  const status = s.doneToday ? `Done today! You got ${s.lastScore} of 10. Play again for fun.` : !(player.daily || {}).last ? '10 quick questions to get you started. After that, they help you remember what you learn.' : '10 quick questions, picked to help you remember what you learned.';
+  const status = s.doneToday ? `Done today! You got ${s.lastScore} of 10.` : !(player.daily || {}).last ? '10 quick questions to get you started' : '10 quick questions, picked for you';
   return `<button class="dailybtn${s.doneToday?' done':''}" id="dailyBtn">
     <span class="dt">Daily 10${s.doneToday ? ' ✓' : ''}</span><span class="dd">${esc(status)}</span>
     <span class="streak" aria-label="${s.streak} day streak">${ICON.flame}<span>${s.streak}</span><small>day${s.streak===1?'':'s'}</small></span>

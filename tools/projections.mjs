@@ -16,3 +16,13 @@ export const PROJ = {
 
 // a d3 projection for one of the maps above
 export const projectionFor = P => P.make ? P.make() : d3.geoAzimuthalEqualArea().rotate([-P.c[0], -P.c[1]]).scale(P.s).translate(P.t).clipAngle(90).precision(0.1);
+
+// Boxes for faraway islands, drawn in the empty sea of a continent's Landmarks map, the way Alaska and Hawaii are on
+// the US map: box is [left, top, width, height], and the rest is the box's own (much closer) projection.
+// The same numbers are in GUESS_PROJ_BOXES in src/27-closest-guess.js, which needs them to measure real distances.
+export const INSETS = {
+  samerica: [
+    {id:'galapagos', from:'Ecuador', near:[-93, -2, -88.5, 1], box:[14, 715, 210, 170], c:[-90.5, -0.45], s:3900, t:[119, 800]},
+    {id:'easter',    from:'Chile',   near:[-110, -28, -109, -26.5], box:[14, 1040, 150, 120], c:[-109.337, -27.13], s:20000, t:[89, 1100]},
+  ],
+};

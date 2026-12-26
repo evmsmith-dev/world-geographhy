@@ -96,6 +96,11 @@ const ringsOf = g => g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.m
 // a closed ring is simplified as two halves, so its ends (the same point) don't collapse it
 const simplifyRing = (r, tol) => { const h = r.length >> 1; return [...rdp(r.slice(0, h + 1), tol).slice(0, -1), ...rdp(r.slice(h), tol)]; };
 
+// On UNESCO's World Heritage List (whc.unesco.org/en/statesparties/us, checked December 2026)
+const WORLD_HERITAGE = new Set(['Carlsbad Caverns', 'Everglades', 'Glacier', 'Glacier Bay', 'Grand Canyon', 'Great Smoky Mountains', 'Hawaiʻi Volcanoes', 'Mammoth Cave',
+  'Mesa Verde', 'Olympic', 'Redwood', 'Wrangell–St. Elias', 'Yellowstone', 'Yosemite'].map(n => n + ' National Park'));
+for(const n of WORLD_HERITAGE) if(!PARKS.some(p => p[0] === n)) throw new Error('not a park: ' + n);
+
 const items = PARKS.map(([n, from, where]) => {
   let d, c, b;
   if(Array.isArray(from)){ // a point: a small round mark, with the tap circle on it
@@ -111,7 +116,7 @@ const items = PARKS.map(([n, from, where]) => {
   }
   const xs = [...d.matchAll(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g)].map(m => [+m[1], +m[2]]);
   b = b || [Math.min(...xs.map(p => p[0])), Math.min(...xs.map(p => p[1])), Math.max(...xs.map(p => p[0])), Math.max(...xs.map(p => p[1]))].map(r1);
-  return {n, kind: 'park', sub: 'park', layer: 'over', where, d, b, c, dot: c};
+  return {n, kind: 'park', sub: 'park', layer: 'over', where, d, b, c, dot: c, ...(WORLD_HERITAGE.has(n) ? {wh: 1} : {})};
 });
 fs.writeFileSync(path.join(out, 'usparks.json'), JSON.stringify({base: 'us', items}));
 console.log(items.length, 'parks,', fs.statSync(path.join(out, 'usparks.json')).size, 'bytes');

@@ -2,8 +2,8 @@
 // Serves the saved copy right away, then refreshes it from the website in the background.
 // Only touches caches that start with "wgq-", so other apps on the same site are left alone.
 // On GitHub, publishing renames the cache for each version (wgq-<time of the change>, see .github/workflows/tests.yml),
-// so every update arrives as one complete set of files and devices drop the old ones. 'wgq-v28' is only for testing here.
-const CACHE = 'wgq-v28';
+// so every update arrives as one complete set of files and devices drop the old ones. 'wgq-v29' is only for testing here.
+const CACHE = 'wgq-v29';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'src/app.css',
   'src/01-helpers.js', 'src/02-topics.js', 'src/03-storage.js', 'src/04-screens.js', 'src/05-sound.js', 'src/06-players.js', 'src/07-home.js', 'src/08-map.js', 'src/09-game.js', 'src/10-find-it.js', 'src/11-easy-answers.js', 'src/12-flashcards.js', 'src/13-scores.js', 'src/14-explore.js', 'src/15-daily.js', 'src/16-world-tour.js', 'src/17-games.js', 'src/18-passport.js', 'src/19-settings.js', 'src/20-race.js', 'src/race-online.js', 'src/21-coop.js', 'src/22-hop.js', 'src/23-badge-pictures.js', 'src/24-icons.js', 'src/25-play-feel.js', 'src/26-motion.js', 'src/27-closest-guess.js', 'src/99-start.js', 'src/globe.js', 'src/splash.js', 'src/vendor/globe-geo.js',
@@ -31,6 +31,13 @@ const FILES = [
   'assets/landmarks/sydney-opera-house.svg', 'assets/landmarks/table-mountain.svg', 'assets/landmarks/taj-mahal.svg',
   'assets/landmarks/teotihuacan.svg', 'assets/landmarks/terracotta-army.svg', 'assets/landmarks/twelve-apostles.svg', 'assets/landmarks/uluru.svg',
   'assets/landmarks/victoria-falls.svg', 'assets/landmarks/waitomo-glowworm-caves.svg', 'assets/landmarks/white-house.svg',
+  'assets/landmarks/alhambra.svg', 'assets/landmarks/cappadocia.svg', 'assets/landmarks/easter-island.svg', 'assets/landmarks/galapagos-islands.svg',
+  'assets/landmarks/geirangerfjord.svg', 'assets/landmarks/giant-s-causeway.svg', 'assets/landmarks/great-blue-hole.svg', 'assets/landmarks/ha-long-bay.svg',
+  'assets/landmarks/hagia-sophia.svg', 'assets/landmarks/kakadu.svg', 'assets/landmarks/komodo-island.svg', 'assets/landmarks/l-anse-aux-meadows.svg',
+  'assets/landmarks/lake-louise.svg', 'assets/landmarks/mont-saint-michel.svg', 'assets/landmarks/mount-tongariro.svg', 'assets/landmarks/nan-madol.svg',
+  'assets/landmarks/okavango-delta.svg', 'assets/landmarks/old-havana.svg', 'assets/landmarks/philippine-rice-terraces.svg', 'assets/landmarks/plitvice-lakes.svg',
+  'assets/landmarks/pompeii.svg', 'assets/landmarks/serengeti.svg', 'assets/landmarks/sigiriya.svg', 'assets/landmarks/tikal.svg',
+  'assets/landmarks/timbuktu.svg', 'assets/landmarks/tsingy-de-bemaraha.svg', 'assets/landmarks/venice.svg', 'assets/landmarks/walled-city-of-cartagena.svg',
   'assets/landmarks/alamo.svg', 'assets/landmarks/cape-hatteras-lighthouse.svg', 'assets/landmarks/devils-tower.svg', 'assets/landmarks/empire-state-building.svg', 'assets/landmarks/gateway-arch.svg', 'assets/landmarks/hoover-dam.svg', 'assets/landmarks/kennedy-space-center.svg', 'assets/landmarks/liberty-bell.svg', 'assets/landmarks/monument-valley.svg', 'assets/landmarks/pearl-harbor.svg', 'assets/landmarks/space-needle.svg', 'assets/landmarks/willis-tower.svg',
   'assets/parks/acadia.svg', 'assets/parks/arches.svg', 'assets/parks/badlands.svg', 'assets/parks/big-bend.svg',
   'assets/parks/biscayne.svg', 'assets/parks/black-canyon-of-the-gunnison.svg', 'assets/parks/bryce-canyon.svg', 'assets/parks/canyonlands.svg',

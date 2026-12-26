@@ -1,4 +1,5 @@
 import {cloud, sun, arches, repeat} from './common.mjs';
+import {DAY} from './pieces.mjs';
 // a lotus-bud tower (Angkor Wat)
 const bud = (x, top, base, w, fill) => `<path d="M${x-w},${base} L${x-w*.9},${top+(base-top)*.45} Q${x-w*.85},${top+10} ${x},${top} Q${x+w*.85},${top+10} ${x+w*.9},${top+(base-top)*.45} L${x+w},${base} Z" fill="${fill}"/>
   <g stroke="#6d665a" stroke-width=".9">${repeat(4, i => { const y = top + 14 + i*(base-top-14)/4; return `<path d="M${x-w*.9},${y.toFixed(1)} H${x+w*.9}"/>`; })}</g>`;
@@ -137,4 +138,52 @@ export default {
   <path d="M86,74 Q86,56 100,52 Q114,56 114,74 Z" fill="#a39a8e"/><rect x="98" y="38" width="4" height="15" fill="#a39a8e"/>
   <rect x="96" y="116" width="8" height="28" fill="#6e675d"/>
   <rect y="144" width="200" height="16" fill="#5f9a52"/>`],
+
+'Ha Long Bay': [['#9fd3d8', '#f6efd6'], `
+  ${sun(158, 30, 11)}
+  <g fill="#8fb5ae"><path d="M10,96 Q12,62 24,58 Q38,62 40,96 Z M54,96 Q56,70 68,66 Q80,72 82,96 Z M116,96 Q118,58 130,54 Q144,60 146,96 Z"/></g>
+  <rect y="94" width="200" height="66" fill="#3f9d95"/>
+  <g><path d="M-10,112 Q-6,48 18,42 Q42,50 44,112 Z" fill="#5a8a5e"/><path d="M24,46 Q42,54 44,112 H26 Q32,76 24,46 Z" fill="#a9a48f"/><path d="M148,116 Q150,40 174,30 Q200,38 206,116 Z" fill="#4f7f55"/><path d="M160,48 Q148,66 148,116 H162 Q156,80 160,48 Z" fill="#a9a48f"/></g>
+  <path d="M58,122 H138 L128,138 H68 Z" fill="#7a4a2c"/><path d="M96,122 V54" stroke="#5a3a24" stroke-width="3"/>
+  <g fill="#c9652f"><path d="M94,56 Q62,76 60,116 H94 Z"/><path d="M99,62 Q128,76 132,116 H99 Z"/></g><g stroke="#8f4219" stroke-width="1.5" fill="none"><path d="M84,64 L64,98 M94,76 L62,108 M99,78 L128,100 M99,96 L131,110"/></g>
+  <path d="M10,128 h30 M150,132 h34 M24,150 h40 M118,152 h40" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>`],
+
+'Cappadocia': [['#f7b48a', '#fdebc8'], `
+  <g>${[[44, 40, 15, '#d8453a', '#f6c94c'], [112, 26, 18, '#2f7fb0', '#fff'], [168, 46, 13, '#7b4fa0', '#f3a36b']].map(([x, y, r, a, b]) => `<path d="M${x - r * .35},${y + r * 1.2} L${x - r},${y + 2} A${r},${r} 0 1 1 ${x + r},${y + 2} L${x + r * .35},${y + r * 1.2} Z" fill="${a}"/><path d="M${x - r * .15},${y + r * 1.2} Q${x - r * .6},${y} ${x},${y - r} Q${x + r * .6},${y} ${x + r * .15},${y + r * 1.2} Z" fill="${b}"/><rect x="${x - r * .28}" y="${y + r * 1.45}" width="${r * .56}" height="${r * .4}" fill="#7a5a3c"/>`).join('')}</g>
+  <path d="M0,116 Q50,104 100,114 T200,110 V160 H0 Z" fill="#dcb98a"/>
+  ${[[28, 78, 22, 146], [76, 88, 18, 142], [124, 74, 24, 150], [174, 84, 21, 146]].map(([x, y, w, b]) => `<path d="M${x - w},${b} Q${x - w * .5},${y + 30} ${x - w * .3},${y + 6} H${x + w * .3} Q${x + w * .5},${y + 30} ${x + w},${b} Z" fill="#e9d2ac"/><path d="M${x + w * .1},${y + 6} H${x + w * .3} Q${x + w * .5},${y + 30} ${x + w},${b} H${x + w * .4} Z" fill="rgba(0,0,0,.09)"/><path d="M${x - w * .5},${y + 8} L${x},${y - 14} L${x + w * .5},${y + 8} Z" fill="#8d6f58"/><path d="M${x - 4},${b} v-12 a4,4 0 0 1 8,0 v12 Z M${x - 3},${b - 26} v-5 a3,3 0 0 1 6,0 v5 Z" fill="#6a4a36"/>`).join('')}
+  <path d="M0,146 Q100,138 200,148 V160 H0 Z" fill="#c99f6c"/>`],
+
+'Hagia Sophia': [['#8fc4e8', '#f5f0e0'], `
+  ${cloud(100, 18, .8)}
+  <g fill="#f1e9da" stroke="#c9bda4" stroke-width=".8">${[14, 40, 160, 186].map(x => `<path d="M${x - 4},128 V44 H${x + 4} V128 Z"/><rect x="${x - 6}" y="66" width="12" height="4"/>`).join('')}</g><g fill="#6e7c86">${[14, 40, 160, 186].map(x => `<path d="M${x - 5},44 L${x},14 L${x + 5},44 Z"/>`).join('')}</g>
+  <rect x="50" y="86" width="100" height="42" fill="#d98a6a"/><path d="M58,86 A42,34 0 0 1 142,86 Z" fill="#d98a6a"/>
+  <path d="M50,96 A17,17 0 0 1 84,96 Z M116,96 A17,17 0 0 1 150,96 Z" fill="#8795a0"/>
+  <rect x="68" y="58" width="64" height="9" fill="#e7a486"/>${arches(71, 8, 7.5, 4, 59, 66, '#6b3b2c')}
+  <path d="M68,58 A32,27 0 0 1 132,58 Z" fill="#8795a0"/><path d="M100,31 V22" stroke="#e6b93f" stroke-width="2.5"/><circle cx="100" cy="21" r="2.5" fill="#e6b93f"/>
+  ${arches(72, 5, 12, 8, 72, 84, '#6b3b2c')}${arches(56, 8, 11.5, 7, 100, 114, '#6b3b2c')}<path d="M93,128 V116 a7,7 0 0 1 14,0 V128 Z" fill="#4a2a20"/>
+  <rect y="127" width="200" height="33" fill="#7fae6a"/><path d="M84,160 L94,128 H106 L118,160 Z" fill="#e2d6bd"/><g fill="#4f8f4a"><circle cx="34" cy="134" r="8"/><circle cx="62" cy="138" r="7"/><circle cx="140" cy="138" r="7"/><circle cx="170" cy="134" r="8"/></g>`],
+
+'Sigiriya': [DAY, `
+  ${cloud(34, 32)}${cloud(172, 28, .7)}
+  <path d="M0,112 Q100,98 200,112 V160 H0 Z" fill="#4f8f4a"/>
+  <path d="M46,118 Q42,84 50,52 Q54,38 74,36 H134 Q152,38 154,56 Q160,88 152,118 Z" fill="#c58a5c"/><path d="M120,36 H134 Q152,38 154,56 Q160,88 152,118 H124 Q132,76 120,36 Z" fill="rgba(0,0,0,.13)"/><path d="M62,54 Q58,84 64,112 M84,46 Q80,80 86,110 M106,44 Q104,78 108,112" stroke="#9c6a42" stroke-width="2.5" fill="none"/>
+  <path d="M54,40 Q74,28 100,32 Q130,26 148,42 Q130,38 100,40 Q74,36 54,40 Z" fill="#6aa35a"/><g fill="#b5653f"><rect x="78" y="25" width="20" height="8"/><rect x="104" y="22" width="16" height="10"/></g>
+  <g fill="#e0b98a" stroke="#a87a4e"><path d="M62,140 V120 Q64,112 74,114 Q84,112 86,120 V140 Z"/><path d="M114,140 V120 Q116,112 126,114 Q136,112 138,120 V140 Z"/></g><g stroke="#a87a4e" stroke-width="1.8"><path d="M68,140 v-8 M74,140 v-9 M80,140 v-8 M120,140 v-8 M126,140 v-9 M132,140 v-8"/></g>
+  <path d="M88,140 L94,108 H106 L112,140 Z" fill="#efe3c9"/><g stroke="#b9a47c" stroke-width="1.2"><path d="M93,114 H107 M92,120 H108 M91,126 H109 M89,133 H111"/></g>
+  <path d="M0,140 H200 V160 H0 Z" fill="#6aa35a"/><path d="M84,160 L88,140 H112 L116,160 Z" fill="#d9c08e"/><g fill="#5aa8c0"><rect x="18" y="146" width="46" height="8" rx="2"/><rect x="136" y="146" width="46" height="8" rx="2"/></g>`],
+
+'Komodo Island': [DAY, `
+  ${cloud(150, 26, .9)}
+  <path d="M0,86 L30,52 L58,76 L92,44 L128,80 L160,56 L200,88 V104 H0 Z" fill="#8fae5e"/><path d="M92,44 L128,80 L110,100 L96,72 Z M30,52 L58,76 L44,98 Z" fill="rgba(0,0,0,.1)"/>
+  <rect y="96" width="200" height="22" fill="#2fa7c0"/><path d="M0,114 Q100,106 200,114 V160 H0 Z" fill="#f0c3b0"/>
+  <path d="M8,150 Q20,132 48,134 Q60,116 92,116 Q118,114 132,120 Q146,106 168,110 Q188,112 188,122 Q180,130 162,129 Q148,136 138,138 L146,152 H132 L122,140 Q96,146 78,142 L72,154 H58 L62,140 Q34,142 8,150 Z" fill="#6f7257"/>
+  <path d="M60,122 Q92,112 128,122" stroke="#54573f" stroke-width="3" stroke-dasharray="3 4" fill="none"/><circle cx="168" cy="116" r="2.2" fill="#1f1f1a"/><path d="M186,122 Q172,125 162,123" stroke="#3d402c" stroke-width="1.5" fill="none"/>
+  <path d="M187,121 h8 l4,-3 M195,121 l4,3" stroke="#d8453a" stroke-width="2" fill="none" stroke-linecap="round"/>`],
+
+'Philippine Rice Terraces': [['#b8d6e2', '#f2f5e4'], `
+  <path d="M0,52 Q40,18 84,44 Q130,8 200,46 V90 H0 Z" fill="#6f9a7c"/>${cloud(60, 36, 1.2)}${cloud(156, 30, .9)}
+  ${repeat(9, i => { const y = 56 + i * 11.5, w = i % 2 ? 7 : -7; return `<path d="M0,${y + 6} Q50,${y - 8 + w} 100,${y + 4} T200,${y - 2 - w} V160 H0 Z" fill="${['#8fc05a', '#a9d06a', '#7bb04e'][i % 3]}"/><path d="M0,${y + 6} Q50,${y - 8 + w} 100,${y + 4} T200,${y - 2 - w}" stroke="#5a6f34" stroke-width="2.4" fill="none"/>`; })}
+  <path d="M10,96 Q36,88 62,96 Q36,102 10,96 Z M120,121 Q150,113 184,118 Q150,127 120,121 Z M40,143 Q66,136 96,144 Q66,151 40,143 Z" fill="#bfe3ee"/>
+  <g transform="translate(148,98)"><rect x="-9" y="-10" width="18" height="11" fill="#9a6a3e"/><path d="M-15,-9 L0,-28 L15,-9 Z" fill="#6b4a2f"/><rect x="-2.5" y="-6" width="5" height="7" fill="#46301f"/></g><g transform="translate(170,101) scale(.8)"><rect x="-9" y="-10" width="18" height="11" fill="#9a6a3e"/><path d="M-15,-9 L0,-28 L15,-9 Z" fill="#6b4a2f"/></g>`],
 };

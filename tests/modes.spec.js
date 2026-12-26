@@ -268,9 +268,9 @@ test('Landmarks: each continent has a tab, Explore says the country, and questio
   await newPlayer(page);
   await openTopic(page, 'Europe', 'eu-landmarks');
   await expect(page.locator('#regionTabs [aria-selected="true"]')).toHaveText('Landmarks');
-  await expect(page.locator('#regionBody .sub').first()).toHaveText('Find 10 famous landmarks in Europe.');
+  await expect(page.locator('#regionBody .sub').first()).toHaveText('Find 17 famous landmarks in Europe.');
   await page.click('#exploreBtn');
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 10);
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 17);
   await mapSettled(page);
   await tapPlace(page, 'Eiffel Tower');
   await expect(page.locator('#exInfo')).toContainText('A landmark in France');
@@ -291,7 +291,7 @@ test('Landmarks have pictures: in Explore, Find it, Practice and on flashcards, 
   // Explore: the picture beside the name
   await openTopic(page, 'Europe', 'eu-landmarks');
   await page.click('#exploreBtn');
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 10);
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 17);
   await mapSettled(page);
   await tapPlace(page, 'Eiffel Tower');
   await expect(page.locator('#exInfo img.lmpic')).toHaveAttribute('src', 'assets/landmarks/eiffel-tower.svg');
@@ -353,17 +353,17 @@ test('the passport: a stamp for each landmark learned, kept after a miss, with a
   await expect(page.locator('#regionBody [data-passport]')).toBeVisible();
   await startMode(page, 'find');
   await mapSettled(page);
-  for(let i = 0; i < 6; i++){ const before = await page.textContent('#findQ'); await tapPlace(page, await findTarget(page, 'oc-landmarks')); if(i < 5) await expect(page.locator('#findQ')).not.toHaveText(before); }
+  for(let i = 0; i < 9; i++){ const before = await page.textContent('#findQ'); await tapPlace(page, await findTarget(page, 'oc-landmarks')); if(i < 8) await expect(page.locator('#findQ')).not.toHaveText(before); }
   await expect(page.locator('#results')).toBeVisible();
   await progress();
-  await expect(page.locator('#passBtn')).toContainText('6 of 64 stamps');
+  await expect(page.locator('#passBtn')).toContainText('9 of 92 stamps');
   await expect(page.locator('#passBtn .stamp')).toHaveCount(3); // the newest few
   // the passport: Oceania's page is full, the rest wait
   await page.click('#passBtn');
-  await expect(page.locator('.passport')).toContainText('6 of 64 stamps');
-  await expect(page.locator('.ppage', {hasText: 'Oceania'}).locator('h3')).toContainText('6 of 6');
-  await expect(page.locator('.passport .stamp.on')).toHaveCount(6);
-  await expect(page.locator('.passport .stamp.off')).toHaveCount(58);
+  await expect(page.locator('.passport')).toContainText('9 of 92 stamps');
+  await expect(page.locator('.ppage', {hasText: 'Oceania'}).locator('h3')).toContainText('9 of 9');
+  await expect(page.locator('.passport .stamp.on')).toHaveCount(9);
+  await expect(page.locator('.passport .stamp.off')).toHaveCount(83);
   await page.click('[data-stamp="Uluru"]');
   await expect(page.locator('.stampbig')).toContainText('A landmark in Australia');
   await expect(page.locator('.stampbig')).toContainText('Stamped');
@@ -376,14 +376,42 @@ test('the passport: a stamp for each landmark learned, kept after a miss, with a
   await page.evaluate(async () => { await recordItem(player.id, 'eu-landmarks', 'Eiffel Tower', true); await checkBadges(); });
   await expect(page.locator('.toast')).toContainText('New passport stamp: Eiffel Tower!');
   await page.click('.toast button:has-text("See passport")');
-  await expect(page.locator('.ppage', {hasText: 'Europe'}).locator('h3')).toContainText('1 of 10');
+  await expect(page.locator('.ppage', {hasText: 'Europe'}).locator('h3')).toContainText('1 of 17');
   // a miss later doesn't take a stamp away
   await page.evaluate(async () => { await recordItem(player.id, 'oc-landmarks', 'Uluru', false); });
   await progress();
-  await expect(page.locator('#passBtn')).toContainText('7 of 64 stamps');
+  await expect(page.locator('#passBtn')).toContainText('10 of 92 stamps');
   // the family's stamps on the Everyone tab
   await page.click('#tabAll');
-  await expect(page.locator('.famcard.me .fstats')).toContainText('7stamps');
+  await expect(page.locator('.famcard.me .fstats')).toContainText('10stamps');
+});
+
+test('World Heritage sites have a medal in Explore, on flashcards and on their stamps, and faraway islands have their own boxes', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'South America', 'sa-landmarks');
+  await page.click('#exploreBtn');
+  await mapSettled(page);
+  await expect(page.locator('#map .inset'), 'the Galápagos and Easter Island').toHaveCount(2);
+  await tapPlace(page, 'Easter Island');
+  await expect(page.locator('#exInfo')).toContainText('A landmark in Chile');
+  await expect(page.locator('#exInfo')).toContainText('its own box on the map');
+  await expect(page.locator('#exInfo .whline')).toContainText('World Heritage site');
+  await tapPlace(page, 'Salar de Uyuni');
+  await expect(page.locator('#exInfo')).toContainText('A landmark in Bolivia');
+  await expect(page.locator('#exInfo .whline')).toHaveCount(0);
+  // the backs of the cards say so too
+  expect(await page.evaluate(() => ['Machu Picchu', 'Salar de Uyuni'].map(n => /World Heritage site/.test(T.back(n).sub)))).toEqual([true, false]);
+  // the stamp books: a medal on the stamp, and how many of them so far
+  await page.evaluate(async () => { for(const n of ['Machu Picchu', 'Salar de Uyuni']) await recordItem(player.id, 'sa-landmarks', n, true); await recordItem(player.id, 'us-parks', 'Yellowstone National Park', true); await itemsSaved(); await openPassport(); });
+  await expect(page.locator('.passport .whline')).toContainText('World Heritage sites: 1 of 68');
+  await expect(page.locator('[data-stamp="Machu Picchu"] .heritage')).toBeVisible();
+  await expect(page.locator('[data-stamp="Salar de Uyuni"] .heritage')).toHaveCount(0);
+  await page.click('[data-stamp="Machu Picchu"]');
+  await expect(page.locator('.stampbig .whline')).toContainText('World Heritage site');
+  await page.click('.stampbig [data-close]');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => openPassport('ranger'));
+  await expect(page.locator('.passport.ranger .whline')).toContainText('World Heritage sites: 1 of 14');
 });
 
 test('typing an answer: the list of names waits for typing over a landmark picture, and opens right away elsewhere', async ({page}) => {
@@ -464,7 +492,7 @@ test('the Park Ranger book: a stamp for each national park learned, apart from t
   await goHome(page);
   await page.click('#homeScores');
   await expect(page.locator('#rangerBtn')).toContainText('1 of 62 stamps');
-  await expect(page.locator('#passBtn')).toContainText('0 of 64 stamps');
+  await expect(page.locator('#passBtn')).toContainText('0 of 92 stamps');
   await expect(page.locator('.psum')).toContainText('1stamp');
   await page.click('#rangerBtn');
   await expect(page.locator('.passport.ranger')).toBeVisible();

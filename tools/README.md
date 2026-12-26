@@ -49,7 +49,15 @@ longitude/latitude written in the script, with the country it's in; the script c
 `build-geo.mjs` in `projections.mjs`. To add a landmark, add a line to `LANDMARKS`, then its fun fact to `data/facts.json` (under
 `geo`), and change the count on its continent's `landmarkTopic` line in `src/02-topics.js`. Then draw it (below).
 
-In a folder with `d3-geo` installed: `node tools/build-landmarks.mjs data/maps`
+Two kinds of place need something extra:
+
+- **World Heritage sites** (UNESCO's list, https://whc.unesco.org/en/list) are named in `WORLD_HERITAGE`, there and in
+  `build-parks.mjs`. They get a medal in Explore, on flashcards and in the stamp books. The medal is our own drawing: UNESCO's emblem
+  can't be used without permission. New sites join the list each summer.
+- **Faraway islands** (the Galápagos and Easter Island) don't fit on South America's map, so each has a box in the sea, set in `INSETS`
+  in `projections.mjs`. The same numbers are in `src/27-closest-guess.js` (`GUESS_PROJ_BOXES`), which measures real distances.
+
+In a folder with `d3-geo` installed: `node tools/build-landmarks.mjs <folder with Natural Earth's ne_10m_admin_0_countries.geojson> data/maps`
 
 ## borders.mjs: borders as the UN draws them
 
@@ -79,7 +87,7 @@ rebuilding a country or state map. A data test checks every place has both field
 
 Builds `assets/landmarks/`: one small SVG drawing for each landmark (200 by 160, with rounded corners and its own sky, so it
 looks the same in light and dark mode). Each drawing is written by hand as shapes in `tools/pictures/` (one file per
-continent, plus `usa.mjs` for US Landmarks, with shared pieces like clouds and arches in `common.mjs`). The file name comes from the landmark's name
+continent, plus `usa.mjs` for US Landmarks, with shared pieces like clouds and arches in `common.mjs`, and mountains, water, plants and animals in `pieces.mjs`). The file name comes from the landmark's name
 (`Chichén Itzá` → `chichen-itza.svg`).
 
 1. Edit a drawing in `tools/pictures/<continent>.mjs` (or add one, named exactly like the landmark).

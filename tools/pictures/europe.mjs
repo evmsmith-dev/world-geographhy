@@ -1,4 +1,5 @@
 import {cloud, sun, arches, repeat, star} from './common.mjs';
+import {DAY, DUSK, COLD, land, water, peak, falls, pine, volcano, smoke} from './pieces.mjs';
 export default {
 'Eiffel Tower': [['#bfe0f4', '#e8f4fb'], `
   ${cloud(38, 34)}${cloud(160, 46, .8)}
@@ -155,4 +156,72 @@ export default {
     <rect x="99" y="22" width="2" height="22"/><circle cx="100" cy="21" r="4" fill="none" stroke="#4e6b5a" stroke-width="1.6"/>
     <path d="M96,44 Q100,28 104,44 Z"/>
   </g>`],
+
+'Venice': [['#9fd0ee', '#fdeccb'], `
+  ${cloud(150, 24, .8)}
+  <g stroke="rgba(0,0,0,.12)" stroke-width="1"><rect x="0" y="44" width="42" height="72" fill="#d9825b"/><rect x="42" y="34" width="30" height="82" fill="#f0c987"/><rect x="128" y="38" width="32" height="78" fill="#e8a27c"/><rect x="160" y="48" width="40" height="68" fill="#f3d9a0"/></g>
+  ${arches(6, 3, 12, 7, 54, 70, '#5d7f8a')}${arches(6, 3, 12, 7, 82, 98, '#5d7f8a')}${arches(47, 2, 12, 7, 46, 62, '#5d7f8a')}${arches(47, 2, 12, 7, 74, 90, '#5d7f8a')}${arches(133, 2, 13, 8, 50, 66, '#5d7f8a')}${arches(166, 3, 11, 7, 60, 76, '#5d7f8a')}
+  <rect y="114" width="200" height="46" fill="#3f9aa8"/>
+  <path d="M52,118 V104 Q100,62 148,104 V118 H132 Q100,84 68,118 Z" fill="#f6efe0" stroke="#cdbf9f"/>
+  <path d="M56,101 Q100,60 144,101" stroke="#cdbf9f" stroke-width="3" fill="none"/>
+  <path d="M10,126 h28 M150,124 h34 M20,150 h24 M156,150 h30" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  <path d="M44,134 Q50,132 54,140 H146 Q156,138 158,126 Q166,130 160,142 Q150,150 130,150 H72 Q52,150 44,134 Z" fill="#23262e"/>
+  <rect x="84" y="131" width="26" height="9" rx="3" fill="#b3332e"/>
+  <path d="M134,140 V122" stroke="#2c4a78" stroke-width="5" stroke-linecap="round"/><path d="M131,124 h7 M131,129 h7" stroke="#fff" stroke-width="2"/><circle cx="134.5" cy="115" r="4.5" fill="#e2b48c"/><path d="M128,112 h13" stroke="#e6c66a" stroke-width="3" stroke-linecap="round"/><path d="M137,124 L122,156" stroke="#7a5a3c" stroke-width="2.5"/>`],
+
+'Pompeii': [DUSK, `
+  ${smoke(112, 28, 1, '#8d8288')}
+  ${volcano(106, 38, 92, 108, '#7b6f86', 15)}
+  ${land(108, '#c9a873', 4)}
+  <path d="M84,160 L96,108 H106 L132,160 Z" fill="#a99a86"/><g stroke="#857762" stroke-width="1.5" fill="none"><path d="M92,124 H112 M88,142 H122 M100,108 V124 M104,124 V142 M98,142 V160"/></g>
+  <g fill="#efe3c9" stroke="#c4b18b"><rect x="14" y="66" width="9" height="66"/><rect x="38" y="66" width="9" height="66"/><rect x="62" y="66" width="9" height="66"/><rect x="8" y="58" width="69" height="9"/><rect x="8" y="131" width="69" height="6"/></g>
+  <g fill="#efe3c9" stroke="#c4b18b"><rect x="142" y="82" width="9" height="50"/><rect x="164" y="64" width="9" height="68"/><path d="M184,132 V92 l5,-6 l4,8 V132 Z"/><rect x="136" y="131" width="64" height="6"/></g>
+  <rect x="22" y="96" width="16" height="35" fill="#b04a35"/><rect x="47" y="96" width="15" height="35" fill="#b04a35"/>`],
+
+'Mont-Saint-Michel': [['#a9d2ec', '#f3f1e2'], `
+  ${cloud(34, 30)}${cloud(168, 44, .7)}
+  <rect y="124" width="200" height="36" fill="#7fb0bd"/><path d="M0,140 Q60,134 110,142 T200,138 V160 H0 Z" fill="#d9c79b"/>
+  <path d="M36,128 Q42,104 62,98 L84,76 H118 L142,100 Q160,106 166,128 Z" fill="#6f8f5a"/>
+  <g fill="#cdbb98" stroke="#a3916c" stroke-width=".8"><rect x="70" y="62" width="62" height="28"/><rect x="82" y="46" width="38" height="20"/><path d="M94,46 V32 H108 V46 Z"/></g>
+  <path d="M94,32 L101,5 L108,32 Z" fill="#5a6673"/><path d="M80,46 H122 L116,38 H86 Z" fill="#5a6673"/>
+  ${arches(74, 7, 8, 5, 68, 82, '#7a6b4f')}${arches(86, 5, 7, 4, 50, 60, '#7a6b4f')}
+  <g fill="#e6d8b8" stroke="#a3916c" stroke-width=".7">${repeat(9, i => `<rect x="${44 + i * 13}" y="${100 + (i % 2) * 4}" width="12" height="14"/>`)}</g>
+  <g fill="#5a6673">${repeat(9, i => `<path d="M${42 + i * 13},${100 + (i % 2) * 4} l8,-9 l8,9 Z"/>`)}</g>
+  <path d="M32,130 V116 H170 V130 Z" fill="#b8a681"/><g fill="#b8a681"><rect x="28" y="108" width="12" height="22"/><rect x="96" y="108" width="12" height="22"/><rect x="162" y="108" width="12" height="22"/></g>`],
+
+'Alhambra': [DUSK, `
+  ${peak(40, 40, 60, 100, '#8fa3bd', 22)}${peak(110, 30, 80, 100, '#9db0c8', 28)}${peak(170, 44, 60, 100, '#8fa3bd', 20)}
+  <path d="M0,112 Q100,92 200,112 V160 H0 Z" fill="#4f7d4a"/>
+  <g fill="#c8744c"><rect x="20" y="80" width="164" height="38"/><rect x="28" y="58" width="30" height="60"/><rect x="88" y="46" width="38" height="72"/><rect x="152" y="62" width="26" height="56"/></g>
+  <g fill="#c8744c">${repeat(4, i => `<rect x="${28 + i * 8}" y="53" width="5" height="6"/>`)}${repeat(5, i => `<rect x="${88 + i * 8.2}" y="41" width="5" height="6"/>`)}${repeat(4, i => `<rect x="${152 + i * 7}" y="57" width="4.5" height="6"/>`)}</g>
+  <path d="M126,46 V118 H112 V46 Z M58,58 V118 H48 V58 Z M178,62 V118 H168 V62 Z" fill="rgba(0,0,0,.12)"/>
+  ${arches(93, 3, 10, 7, 60, 76, '#5b2f22')}${arches(34, 2, 11, 6, 68, 80, '#5b2f22')}${arches(157, 2, 9, 5, 72, 84, '#5b2f22')}${arches(62, 2, 12, 6, 92, 104, '#5b2f22')}${arches(131, 2, 10, 5, 92, 104, '#5b2f22')}
+  <g fill="#2f5d3a">${[12, 30, 50, 72, 128, 146, 166, 188].map((x, i) => `<path d="M${x - 6},134 Q${x - 6},${112 - i % 3 * 6} ${x},${98 - i % 3 * 6} Q${x + 6},${112 - i % 3 * 6} ${x + 6},134 Z"/>`).join('')}</g>
+  <path d="M0,134 Q100,122 200,134 V160 H0 Z" fill="#6b9a58"/>`],
+
+'Plitvice Lakes': [DAY, `
+  <rect y="14" width="200" height="70" fill="#5d9150"/>${pine(20, 52, 1, '#3c7347')}${pine(50, 48, .9, '#3c7347')}${pine(152, 50, 1, '#3c7347')}${pine(182, 54, .9, '#3c7347')}
+  <rect x="0" y="0" width="200" height="16" fill="#bfe0f2"/>
+  <path d="M0,52 Q100,44 200,52 V84 H0 Z" fill="#2fa7a8"/>
+  <path d="M0,78 H200 V104 H0 Z" fill="#8a7a55"/>${falls(18, 78, 14, 24)}${falls(56, 78, 20, 24)}${falls(104, 78, 14, 24)}${falls(146, 78, 22, 24)}
+  <path d="M0,102 H200 V126 H0 Z" fill="#38b3b0"/>
+  <path d="M0,122 H200 V146 H0 Z" fill="#7b6c49"/>${falls(34, 122, 20, 22)}${falls(84, 122, 14, 22)}${falls(124, 122, 24, 22)}${falls(174, 122, 12, 22)}
+  <rect y="143" width="200" height="17" fill="#2fa7a8"/>
+  <g fill="#6aa35a"><ellipse cx="46" cy="80" rx="8" ry="4"/><ellipse cx="92" cy="80" rx="9" ry="4"/><ellipse cx="134" cy="80" rx="9" ry="4"/><ellipse cx="184" cy="80" rx="12" ry="5"/><ellipse cx="70" cy="124" rx="10" ry="4"/><ellipse cx="112" cy="124" rx="9" ry="4"/><ellipse cx="162" cy="124" rx="9" ry="4"/><ellipse cx="14" cy="124" rx="14" ry="5"/></g>`],
+
+"Giant's Causeway": [COLD, `
+  ${cloud(40, 28)}${cloud(150, 38, .8)}
+  <path d="M0,40 Q40,44 64,84 L70,100 H0 Z" fill="#6f9a5a"/><path d="M0,62 Q34,64 58,92 L66,104 H0 Z" fill="#8b7a5e"/>
+  ${water(96, '#3f7fa3')}
+  ${[[14, 104], [34, 98], [54, 104], [74, 96], [94, 106], [114, 100], [134, 112], [24, 116], [44, 112], [64, 118], [84, 112], [104, 120], [124, 122], [144, 126], [14, 132], [34, 128], [54, 134], [74, 128], [94, 136], [114, 138], [134, 140], [156, 142]]
+    .map(([x, y], i) => `<path d="M${x - 11},${y} V160 H${x + 11} V${y} Z" fill="${['#5d5852', '#6a645c', '#524e49'][i % 3]}"/><path d="M${x - 11},${y} l5.5,-5 h11 l5.5,5 l-5.5,5 h-11 Z" fill="${['#968d7f', '#a59b8b', '#8a8275'][i % 3]}" stroke="#4a4641" stroke-width=".8"/>`).join('')}`],
+
+'Geirangerfjord': [DAY, `
+  ${peak(100, 34, 60, 96, '#8fa6bd', 20)}
+  <path d="M0,16 Q30,14 48,40 Q66,70 84,104 H0 Z" fill="#5f7f5c"/><path d="M0,16 Q30,14 48,40 L38,46 L26,36 L12,42 L0,34 Z" fill="#fff"/>
+  <path d="M200,10 Q172,14 154,40 Q134,72 116,104 H200 Z" fill="#527250"/><path d="M200,10 Q172,14 154,40 L166,46 L178,36 L190,42 L200,34 Z" fill="#fff"/>
+  <g stroke="#eef8fd" stroke-width="3" stroke-linecap="round" fill="none"><path d="M160,50 L157,102 M168,48 L166,102 M176,46 L175,102 M184,48 L184,102"/><path d="M34,52 Q40,76 36,102" stroke-width="4"/></g>
+  <rect y="100" width="200" height="60" fill="#2f6f92"/><path d="M12,112 h26 M150,114 h34 M20,148 h36 M140,150 h40" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+  <path d="M52,126 H150 L142,142 H62 Z" fill="#fff"/><path d="M58,138 H145 L142,142 H62 Z" fill="#c8452f"/><rect x="70" y="116" width="60" height="10" fill="#f3f3f0"/><rect x="82" y="108" width="36" height="8" fill="#e6e6e0"/><rect x="96" y="99" width="9" height="9" fill="#c8452f"/>
+  <g fill="#2f5b77">${repeat(9, i => `<rect x="${74 + i * 6}" y="119" width="3.5" height="3.5"/>`)}${repeat(12, i => `<circle cx="${66 + i * 6.5}" cy="131" r="1.5"/>`)}</g>`],
 };

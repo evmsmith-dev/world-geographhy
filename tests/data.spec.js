@@ -183,8 +183,10 @@ test('every landmark is placed inside its country (or in the sea off it), and th
   for(const m of ['europe', 'africa', 'asia', 'oceania', 'namerica', 'samerica']){
     const countries = Object.fromEntries(JSON.parse(read(`data/maps/${m}.json`)).items.map(i => [i.n, i.d]));
     const items = JSON.parse(read(`data/maps/${m}-landmarks.json`)).items; all += items.length;
-    const wrong = items.filter(i => !i.sea && !i.country.some(c => countries[c] && inside(countries[c], i.dot[0], i.dot[1]))).map(i => `${i.n} (${i.country.join(', ')})`);
+    const wrong = items.filter(i => !i.sea && !i.inset && !i.country.some(c => countries[c] && inside(countries[c], i.dot[0], i.dot[1]))).map(i => `${i.n} (${i.country.join(', ')})`);
     expect(wrong, `${m}: landmarks outside their country`).toEqual([]);
+    const boxes = JSON.parse(read(`data/maps/${m}-landmarks.json`)).insets || []; // the Galápagos and Easter Island, each on its own island in its own box
+    expect(items.filter(i => i.inset && !boxes.some(b => inside(b.d, i.dot[0], i.dot[1]))).map(i => i.n), `${m}: landmarks off their island`).toEqual([]);
   }
   expect(D.tours.find(t => t.id === 'world-landmarks').count, 'landmarks in the World Tour').toBe(all);
 });

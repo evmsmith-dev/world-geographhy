@@ -704,6 +704,12 @@ svg.shape path.rline.hi{stroke:var(--sel);stroke-width:5}
 .map .st.landmark.mixup{fill:color-mix(in srgb,var(--bad) 35%,var(--sheet))} .map .st.landmark.wrongflash{fill:var(--bad)}
 svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));stroke:none}
 
+/* World Heritage sites: a medal and a line about it, in Explore and the stamp books */
+.icon.heritage{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
+.whline{display:flex;align-items:flex-start;gap:8px;margin:6px 0 0;font-size:.95rem;line-height:1.35;text-align:left}
+/* boxes around faraway islands on a Landmarks map (insets in src/08-map.js) */
+.inset{fill:none;stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
+
 /* passport (src/18-passport.js): a stamp for each landmark learned, and the Park Ranger book: one for each national park */
 .passbtn{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;text-align:left;padding:12px 16px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);margin:12px 0 4px}
 .passbtn .pi{grid-row:1/3;font-size:1.9rem;line-height:1}
@@ -727,6 +733,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .stamp img.lmpic{width:100%;border-radius:4px;box-shadow:none}
 .stamp.off{background:transparent;color:var(--muted)}
 .stamp.off img.lmpic{filter:grayscale(1) blur(4px);opacity:.3}
+.stamp>.icon.heritage{position:absolute;left:-5px;top:-5px;width:24px;height:24px}
 .stamp .sn{font-weight:700;font-size:.85rem;line-height:1.15}
 .stamp.off .sn{font-weight:500}
 .stamp .pmark{position:absolute;right:-8px;top:-8px;width:54px;height:54px;border:2.5px solid var(--ink);border-radius:50%;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;transform:rotate(-14deg);background:color-mix(in srgb,#fffdf7 55%,transparent);opacity:.88;padding:4px;text-align:center}

@@ -24,7 +24,7 @@ test('Progress fits in about a screen and a half on a phone, with a summary, the
   expect(await height(page), 'the Me tab, with 8 topics played').toBeLessThan(screen * 1.6);
   await expect(page.locator('.psum div')).toHaveCount(4);
   await expect(page.locator('.psum')).toContainText('stamps');
-  await expect(page.locator('.pcards #passBtn')).toContainText('of 92 stamps');
+  await expect(page.locator('.pcards #passBtn')).toContainText('of 95 stamps');
   await expect(page.locator('.pcards #badgesBtn')).toContainText(/\d+ of \d+/);
   // needs practice: the top 3, the rest folded away, each with its button
   await expect(page.locator('.psec > .prow')).toHaveCount(3);

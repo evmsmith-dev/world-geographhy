@@ -44,10 +44,10 @@ test('Closest Guess: a pin that can be moved, points for how close it is, and a 
   const score = (await page.textContent('#dailyDoneH')).match(/\d+/)[0];
   await page.click('#dailyHome');
   await expect(page.locator('.closestbtn')).toContainText(`Your best: ${score}.`);
-  await expect(page.locator('.stats'), 'a bullseye counts as learned, a miss counts for nothing').toContainText('1 of 17 learned');
+  await expect(page.locator('.stats'), 'a bullseye counts as learned, a miss counts for nothing').toContainText('1 of 20 learned');
   // the next game on the map is an ordinary one again
   await page.click('.modebig[data-mode="find"]');
-  await expect(page.locator('#map .st.dot:visible')).toHaveCount(17);
+  await expect(page.locator('#map .st.dot:visible')).toHaveCount(20);
 });
 
 test('Closest Guess: when zoomed in, the map moves to show the place; the arrow keys move the pin', async ({page}) => {

@@ -5,10 +5,12 @@ import { test as base, expect } from '@playwright/test';
 export const test = base.extend({
   page: async ({page}, use) => {
     const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
-    // (the browser's own notes when it can't reach the website, like checking for a new offline helper while offline, don't count)
-    // (nor does the iPad's browser saying it dropped one of the game's own map files, which happens when a test opens the page again while maps are still loading)
-    page.on('console', m => { if(m.type() === 'error' && !/localhost:\d+\/data\/\S+ due to access control checks|Failed to load resource|error occurred when fetching the script|Failed to update a ServiceWorker/.test(m.text())) errors.push(m.text()); });
+    // The browser's own notes don't count: that it can't reach the website (like checking for a new offline helper while
+    // offline), and in the iPad's browser that it dropped one of the game's own map files, which happens when a test
+    // opens the page again while maps are still loading (it reports that one as an error on the page, too).
+    const DROPPED = /localhost:\d+\/data\/\S+ due to access control checks/, OFFLINE = /Failed to load resource|error occurred when fetching the script|Failed to update a ServiceWorker/;
+    page.on('pageerror', e => { if(!DROPPED.test(e.message)) errors.push(e.message); });
+    page.on('console', m => { if(m.type() === 'error' && !DROPPED.test(m.text()) && !OFFLINE.test(m.text())) errors.push(m.text()); });
     await use(page);
     expect(errors, 'errors on the page').toEqual([]);
   },

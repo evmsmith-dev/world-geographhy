@@ -6,13 +6,17 @@
 
 /* Pressed buttons. A quick tap of a finger is over before a phone shows the button as pressed, and by then the next screen is
    coming. So a button gets .pressed (its look is in app.css) as the finger lands, and what it does waits until that has shown
-   for PRESS_SHOWN. A slower tap has nothing to wait for. A mouse shows it by itself. */
+   for PRESS_SHOWN, and has really been drawn (a slow phone may not have got to it yet). A slower tap has nothing to wait for. A mouse shows it by itself. */
 const PRESS_WAIT = 40, PRESS_SHOWN = 90; // in milliseconds. The short wait first is so that nothing sinks when a finger only scrolls
 let pressPassing = false; // while a tap that waited is passed on
-let press = null; // {el, at: when it went down, wait, up} for the last finger that landed on a button
-function pressDown(p){ clearTimeout(p.wait); if(!p.at){ p.at = performance.now(); p.el.classList.add('pressed'); } }
+let press = null; // {el, at: when it went down, shown: a promise for when it has been seen, seen, and the timers wait and up} for the last finger that landed on a button
+function pressDown(p){
+  clearTimeout(p.wait); if(p.at) return;
+  p.at = performance.now(); p.el.classList.add('pressed');
+  const drawn = new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 400); });
+  p.shown = Promise.all([drawn, new Promise(done => setTimeout(done, PRESS_SHOWN))]).then(() => { p.seen = true; });
+}
 function pressUp(p){ clearTimeout(p.wait); clearTimeout(p.up); p.el.classList.remove('pressed'); if(press === p) press = null; }
-const pressLeft = p => Math.max(0, p.at + PRESS_SHOWN - performance.now());
 addEventListener('pointerdown', e => {
   if(e.pointerType === 'mouse') return; // some browsers send this too, right after a finger's tap
   if(press) pressUp(press);
@@ -21,14 +25,14 @@ addEventListener('pointerdown', e => {
   const p = press = {el, at:0}; p.wait = setTimeout(() => pressDown(p), PRESS_WAIT);
 }, true);
 addEventListener('pointercancel', () => { if(press) pressUp(press); }, true); // the finger is scrolling
-addEventListener('pointerup', () => { const p = press; if(p){ pressDown(p); p.up = setTimeout(() => pressUp(p), pressLeft(p) + 60); } }, true); // the tap itself comes right after this
+addEventListener('pointerup', () => { const p = press; if(p){ pressDown(p); p.shown.then(() => { p.up = setTimeout(() => pressUp(p), 60); }); } }, true); // the tap itself comes right after this
 addEventListener('click', e => {
   const p = press;
-  if(pressPassing || !p || !p.at || !p.el.contains(e.target) || pressLeft(p) < 8) return;
+  if(pressPassing || !p || !p.at || !p.el.contains(e.target) || p.seen) return;
   e.stopImmediatePropagation(); e.preventDefault();
-  setTimeout(() => { // the same tap again, unless the button has gone or another screen has come in the meantime
+  p.shown.then(() => { // the same tap again, unless the button has gone or another screen has come in the meantime
     if(p.el.isConnected && !p.el.disabled && p.el.getClientRects().length && !oldScreen){ pressPassing = true; try{ p.el.click(); }finally{ pressPassing = false; } }
-  }, pressLeft(p));
+  });
 }, true);
 
 const GENTLE = 'cubic-bezier(.33,.6,.4,1)'; // an even glide that slows down at the end, with no jump at the start

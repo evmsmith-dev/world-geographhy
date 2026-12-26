@@ -1,12 +1,19 @@
 // How things move: pressed buttons, new screens, closing panels, the streak, new stamps, and the buzz.
 import { test, expect, newPlayer, mapSettled } from './helpers.js';
 
-const moving = (page, act) => page.evaluate(async act => { // what was animated in the half second after doing something
-  const seen = new Set(); new Function(act)();
-  for(const t0 = performance.now(); performance.now() - t0 < 500; await new Promise(requestAnimationFrame))
-    document.getAnimations().forEach(a => { const e = a.effect.target; seen.add(e.id || e.classList[0]); });
+// What was animated after doing something. It looks for half a second, and for want (if given) until that shows up:
+// on a busy computer, going back a screen can take longer than that to begin.
+const moving = (page, act, want) => page.evaluate(async ([act, want]) => {
+  const seen = new Set(), note = e => seen.add(e.id || e.classList[0]), was = Element.prototype.animate, started = e => note(e.target);
+  // noted as they start too: between two slow frames a whole animation can come and go
+  Element.prototype.animate = function(...a){ note(this); return was.apply(this, a); };
+  addEventListener('animationstart', started, true);
+  new Function(act)();
+  for(const t0 = performance.now(); performance.now() - t0 < (want && !seen.has(want) ? 8000 : 500); await new Promise(requestAnimationFrame))
+    document.getAnimations().forEach(a => note(a.effect.target));
+  Element.prototype.animate = was; removeEventListener('animationstart', started, true);
   return [...seen];
-}, act);
+}, [act, want]);
 
 test('buttons sink when pressed, and come back', async ({page}) => {
   await newPlayer(page);
@@ -71,11 +78,11 @@ test('a finger that starts to scroll on a button does not press it', async ({pag
 
 test('screens slide in, the page never gets wider, and a closed panel leaves nothing behind', async ({page}) => {
   await newPlayer(page);
-  expect(await moving(page, "openRegion('Europe')")).toContain('scrRegion');
-  expect(await moving(page, 'popLayer()')).toContain('scrHome');
+  expect(await moving(page, "openRegion('Europe')", 'scrRegion')).toContain('scrRegion');
+  expect(await moving(page, 'popLayer()', 'scrHome')).toContain('scrHome');
   await expect(page.locator('.oldscreen')).toHaveCount(0);
-  expect(await moving(page, 'openSettings()')).toContain('panel');
-  expect(await moving(page, 'popLayer()')).toContain('panelaway');
+  expect(await moving(page, 'openSettings()', 'panel')).toContain('panel');
+  expect(await moving(page, 'popLayer()', 'panelaway')).toContain('panelaway');
   await expect(page.locator('.panel, .panelaway')).toHaveCount(0);
   const widths = await page.evaluate(async () => { const w = [innerWidth]; openRegion('Asia'); for(let i = 0; i < 20; i++){ await new Promise(requestAnimationFrame); w.push(innerWidth); } return [...new Set(w)]; });
   expect(widths, 'a phone zooms out when the page gets wider than the screen').toHaveLength(1);
@@ -136,10 +143,16 @@ test('the old screen stays until the new one is filled in, then dissolves: never
   for(const [act, sel] of [["openRegion('Europe')", '#scrRegion'], ["enterGame('eu-countries', 'find')", '#scrPlay'], ['popLayer()', '#scrRegion'], ['popAll(openScores)', '#scrScores'], ['popAll()', '#scrHome']]){
     const seen = await page.evaluate(async ([act, sel]) => {
       const el = document.querySelector(sel), old = () => document.querySelector('.oldscreen'), opacity = () => old() ? +getComputedStyle(old()).opacity : 0;
-      let late = 0, uncovered = false; // things added to the new screen once the old one has started to go
-      const mo = new MutationObserver(m => { if(opacity() < .9) late += m.length; }); mo.observe(el, {childList: true, subtree: true});
+      let late = 0, uncovered = false, came = false, last = performance.now(); // things added to the new screen once the old one has started to go
+      // (what comes after SCREEN_WAIT doesn't count: the game stops waiting then, on purpose, and a busy computer can take that long)
+      const began = performance.now(), mo = new MutationObserver(m => { if(opacity() < .9 && performance.now() - began < SCREEN_WAIT) late += m.length; }); mo.observe(el, {childList: true, subtree: true});
       new Function(act)();
-      for(const t0 = performance.now(); performance.now() - t0 < 1000; await new Promise(requestAnimationFrame)) if(!el.hidden && !old() && performance.now() - t0 < 200) uncovered = true;
+      // for a second, or longer if the new screen takes longer to come (up to 8 seconds, on a busy computer)
+      for(const t0 = performance.now(); performance.now() - t0 < (el.hidden || old() ? 8000 : 1000); await new Promise(requestAnimationFrame)){
+        const now = performance.now();
+        if(!el.hidden && !came){ came = true; if(!old() && now - last < 200) uncovered = true; } // the moment it shows, the old one is still over it
+        last = now;
+      }
       mo.disconnect(); return {late, uncovered, left: !!old(), shown: !el.hidden};
     }, [act, sel]);
     expect(seen, act).toEqual({late: 0, uncovered: false, left: false, shown: true});

@@ -1,4 +1,5 @@
-// Builds the landmark drawings in assets/landmarks/ (one SVG file for each landmark) from tools/pictures/*.mjs.
+// Builds the landmark drawings in assets/landmarks/ (one SVG file for each landmark) from tools/pictures/*.mjs,
+// and the national park drawings for the Park Ranger book in assets/parks/ from tools/pictures/parks.mjs.
 // Usage: node tools/build-pictures.mjs   (no packages needed)
 import fs from 'fs';
 import path from 'path';
@@ -17,3 +18,7 @@ for(const p of parts){
   }
 }
 console.log(`${n} drawings written to assets/landmarks/`);
+const parksOut = path.join(here, '..', 'assets', 'parks'), parks = Object.entries((await import('./pictures/parks.mjs')).default);
+fs.mkdirSync(parksOut, {recursive: true});
+for(const [name, [sky, body]] of parks) fs.writeFileSync(path.join(parksOut, slug(name) + '.svg'), frame(name + ' National Park', sky, body));
+console.log(`${parks.length} drawings written to assets/parks/`);

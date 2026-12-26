@@ -21,7 +21,7 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `15-daily.js` | The Daily 10, streaks and badges |
 | `16-world-tour.js` | The World Tour: every country, or every Land & Water place, in one game on the continent maps |
 | `17-games.js` | Mystery Country and Beat the Clock |
-| `18-passport.js` | The passport: a stamp for each landmark learned |
+| `18-passport.js` | The passport, with a stamp for each landmark learned, and the Park Ranger book, with a stamp for each national park |
 | `19-settings.js` | Settings, How to play, backups, and the offer to install the game (the home screen card and the Settings button) |
 | `20-race.js` | Race a friend: the race itself, its lobby (with Cancel), the end screen, and its Firebase settings (`RACE_FIREBASE`) |
 | `21-coop.js` | Fill a map together: two players on different devices find every place on one map before the time runs out. It uses Race a friend's connection, codes and screen |

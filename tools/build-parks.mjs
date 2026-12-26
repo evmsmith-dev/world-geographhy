@@ -1,5 +1,6 @@
-// Builds the National Parks map (data/maps/usparks.json): 45 well-known parks on the US map.
-// Outlines come from Natural Earth's parks (public domain); the four parks Natural Earth doesn't have are a point,
+// Builds the National Parks map (data/maps/usparks.json): 62 national parks on the US map.
+// Two of the 64 aren't on it: American Samoa and the Virgin Islands are too far away for the US map.
+// Outlines come from Natural Earth's parks (public domain); the parks Natural Earth doesn't have are a point,
 // from the National Park Service (public domain). Every park gets a tap circle, since most are small on the map.
 // Run: node tools/build-parks.mjs <folder with ne_10m_parks_and_protected_lands_area.geojson> data/maps
 import fs from 'node:fs';
@@ -59,6 +60,24 @@ const PARKS = [
   ['Glacier Bay National Park', 'Glacier Bay NP & PRES', 'Alaska'],
   ['Wrangell–St. Elias National Park', 'Wrangell-St. Elias NP & PRES', 'Alaska'],
   ['Haleakalā National Park', [-156.17, 20.72], 'Hawaii'],
+  // the rest, so every national park on the US map is here. Chiricahua became one in October 2026
+  ['Kings Canyon National Park', 'Kings Canyon NP', 'California'],
+  ['Lassen Volcanic National Park', 'Lassen Volcanic NP', 'California'],
+  ['Channel Islands National Park', 'Channel Islands NP', 'California'],
+  ['Pinnacles National Park', [-121.18, 36.49], 'California'],
+  ['Great Basin National Park', [-114.26, 38.98], 'Nevada'],
+  ['Capitol Reef National Park', 'Capitol Reef NP', 'Utah'],
+  ['Black Canyon of the Gunnison National Park', [-107.72, 38.57], 'Colorado'],
+  ['Guadalupe Mountains National Park', [-104.87, 31.92], 'Texas'],
+  ['Chiricahua National Park', [-109.34, 32.01], 'Arizona'],
+  ['Wind Cave National Park', [-103.44, 43.58], 'South Dakota'],
+  ['Biscayne National Park', [-80.21, 25.48], 'Florida'],
+  ['Dry Tortugas National Park', [-82.87, 24.63], 'Florida'],
+  ['Gates of the Arctic National Park', 'Gates of the Arctic NP & PRES', 'Alaska'],
+  ['Katmai National Park', 'Katmai NP & PRES', 'Alaska'],
+  ['Kenai Fjords National Park', 'Kenai Fjords NP', 'Alaska'],
+  ['Kobuk Valley National Park', 'Kobuk Valley NP', 'Alaska'],
+  ['Lake Clark National Park', 'Lake Clark NP & PRES', 'Alaska'],
 ];
 
 const r1 = x => Math.round(x * 10) / 10;

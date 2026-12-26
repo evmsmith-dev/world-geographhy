@@ -188,9 +188,9 @@ test('each Land & Water place screen says how many of each kind of place there a
 test('National Parks: Explore says which state each park is in, and flashcards show it', async ({page}) => {
   await newPlayer(page);
   await openTopic(page, 'United States', 'us-parks');
-  await expect(page.locator('#regionBody .stats')).toContainText('0 of 45 learned');
+  await expect(page.locator('#regionBody .stats')).toContainText('0 of 62 learned');
   await page.click('#exploreBtn');
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 45);
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 62);
   await expect(page.locator('#chipText')).toContainText('Explore national parks');
   await mapSettled(page);
   await tapPlace(page, 'Yellowstone National Park');
@@ -243,20 +243,20 @@ test('National Parks have part chips, and a part plays just its parks and has it
   await openTopic(page, 'United States', 'us-parks');
   await expect(page.locator('.partrow button')).toHaveText(['All', 'Pacific', 'Rockies', 'Southwest', 'Midwest', 'East', 'Alaska & Hawaii']);
   await page.click('.partrow [data-part="Rockies"]');
-  await expect(page.locator('#regionBody .stats')).toContainText('0 of 6 learned in the Rocky Mountain states');
-  // a perfect Test of the part: its 6 parks, then the part badge
+  await expect(page.locator('#regionBody .stats')).toContainText('0 of 7 learned in the Rocky Mountain states');
+  // a perfect Test of the part: its 7 parks, then the part badge
   await page.click('.modebig[data-mode="test"]');
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 45);
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st:not(.off)').length === 6); // once the others are hidden
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 62);
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st:not(.off)').length === 7); // once the others are hidden
   const names = await page.evaluate(() => [...document.querySelectorAll('#map path.st')].filter(p => !p.classList.contains('off')).map(p => p.dataset.n));
-  expect(names.length).toBe(6);
+  expect(names.length).toBe(7);
   for(const n of names) await answer(page, n);
   await page.click('#reviewBtn');
   if(await page.isVisible('#dlgYes')) await page.click('#dlgYes');
-  await expect(page.locator('#score')).toContainText('6 out of 6');
+  await expect(page.locator('#score')).toContainText('7 out of 7');
   await expect(page.locator('.toast')).toContainText('badge'); // (a secret badge for a perfect part may be shown first)
   await page.click('#backHome');
-  await expect(page.locator('#regionBody .stats')).toContainText('6 of 6 learned in the Rocky Mountain states', {timeout: 15_000}); // after the answers are saved, which takes longer on a busy machine
+  await expect(page.locator('#regionBody .stats')).toContainText('7 of 7 learned in the Rocky Mountain states', {timeout: 15_000}); // after the answers are saved, which takes longer on a busy machine
   await expect(page.locator('#regionBody .stats')).toContainText('Badge earned: Rocky Mountain National Parks');
   // other US tabs have no part chips
   await goHome(page);
@@ -438,6 +438,50 @@ test('"Which country is this landmark in?" in the Daily 10: the picture and name
   await expect(page.locator('#findQ')).toContainText('Which country is the Statue of Liberty in?');
   await page.click('#choices button[data-dv="United States"]');
   await expect(page.locator('#feedback')).toContainText('Yes! The Statue of Liberty is in the United States.');
+});
+
+test('the Park Ranger book: a stamp for each national park learned, apart from the passport', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'United States', 'us-parks');
+  await expect(page.locator('#regionBody [data-passport="ranger"]')).toBeVisible();
+  await page.evaluate(async () => { await itemsSaved(); await checkBadges(); hideToast(); });
+  // a new park stamp gets its own note, and opens its own book
+  await page.evaluate(async () => { await recordItem(player.id, 'us-parks', 'Chiricahua National Park', true); await checkBadges(); });
+  await expect(page.locator('.toast')).toContainText('New park stamp: Chiricahua!');
+  await page.click('.toast button:has-text("See ranger book")');
+  await expect(page.locator('.passport.ranger')).toContainText('1 of 62 stamps');
+  await expect(page.locator('.ppage', {hasText: 'The Southwest'}).locator('h3')).toContainText('1 of 14');
+  await expect(page.locator('.ppage')).toHaveCount(6);
+  await expect(page.locator('.passport .stamp.off')).toHaveCount(61);
+  await page.click('[data-stamp="Chiricahua National Park"]');
+  await expect(page.locator('.stampbig')).toContainText('A national park in Arizona');
+  await expect(page.locator('.stampbig .fact')).toContainText('2026');
+  await expect.poll(() => page.locator('.stampbig img').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  await page.click('.stampbig [data-close]');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.passport')).toHaveCount(0);
+  // the Progress screen has a card for each book, and counts the stamps in both
+  await goHome(page);
+  await page.click('#homeScores');
+  await expect(page.locator('#rangerBtn')).toContainText('1 of 62 stamps');
+  await expect(page.locator('#passBtn')).toContainText('0 of 64 stamps');
+  await expect(page.locator('.psum')).toContainText('1stamp');
+  await page.click('#rangerBtn');
+  await expect(page.locator('.passport.ranger')).toBeVisible();
+});
+
+test('a Find it game saved before a map got new places asks about them too', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'Oceania', 'oc-geo');
+  await startMode(page, 'find');
+  await mapSettled(page);
+  // as an older version would have saved it: nine places left to find, with no rivers
+  await page.evaluate(() => { G.queue = G.queue.filter(n => !/ River$/.test(n)); G.active = true; saveNow(); });
+  await goHome(page);
+  await openTopic(page, 'Oceania', 'oc-geo');
+  await startMode(page, 'find');
+  await mapSettled(page);
+  expect(await page.evaluate(() => [G.queue.length, G.queue.slice(-2).sort()])).toEqual([11, ['Darling River', 'Murray River']]);
 });
 
 test('US Landmarks: "Which state is it in?" in the Daily 10, and its own page in the passport', async ({page}) => {

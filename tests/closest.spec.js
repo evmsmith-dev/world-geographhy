@@ -106,3 +106,23 @@ test('Closest Guess: the distances are the real ones, on every map', async ({pag
   });
   expect(bad).toEqual([]);
 });
+
+test('Closest Guess: 100 points on a national park stamps it in the Park Ranger book', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'United States', 'us-parks');
+  await playWith(page, ['Everglades National Park', 'Dry Tortugas National Park', 'Zion National Park']);
+  await page.click('.closestbtn');
+  for(const [n, dx] of [['Everglades', 0], ['Dry Tortugas', 0], ['Zion', 150]]){ // a park with an outline, a park that's a point, and a miss
+    await expect(page.locator('#findQ')).toContainText(`Find ${n}`);
+    await guessNear(page, `${n} National Park`, dx);
+    await page.click('#lockGuess');
+    if(!dx) await expect(page.locator('#feedback')).toContainText('+100 points');
+    await page.click('#lockGuess');
+  }
+  await expect(page.locator('#dailyDoneH')).toContainText('You scored');
+  await expect(page.locator('.toast')).toContainText('park stamp');
+  await page.click('#dailyHome');
+  await page.click('[data-passport="ranger"]');
+  await expect(page.locator('.passport .stamp.on')).toHaveCount(2);
+  await expect(page.locator('[data-stamp="Everglades National Park"], [data-stamp="Dry Tortugas National Park"]')).toHaveCount(2);
+});

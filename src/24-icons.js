@@ -25,6 +25,7 @@ const ICON = {
   puzzle: lineIcon('<path d="M4 8h4.5a2.2 2.2 0 1 1 4 0H17v4.5a2.2 2.2 0 1 1 0 4V21H4z"/>'),
   world: lineIcon('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5.5 5-5.5 12 0 17 5.5-5 5.5-12 0-17z"/>'),
   passport: lineIcon('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10.5" r="3.5"/><path d="M9 17.5h6"/>'),
+  pine: lineIcon('<path d="M12 3 7.5 9.5H10L5.5 16h13L14 9.5h2.5zM12 16v5"/>'),
   phone: lineIcon('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7m-2.8-2.8L12 14l2.8-2.8M10.5 18h3"/>'),
   speaker: lineIcon('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9c1.7 1.7 1.7 4.3 0 6M18.3 6.3c3.2 3.2 3.2 8.2 0 11.4"/>'),
   music: lineIcon('<path d="M9 18V5.5L19 3.5V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),

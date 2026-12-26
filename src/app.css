@@ -704,7 +704,7 @@ svg.shape path.rline.hi{stroke:var(--sel);stroke-width:5}
 .map .st.landmark.mixup{fill:color-mix(in srgb,var(--bad) 35%,var(--sheet))} .map .st.landmark.wrongflash{fill:var(--bad)}
 svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));stroke:none}
 
-/* passport (src/17-passport.js): a stamp for each landmark learned */
+/* passport (src/18-passport.js): a stamp for each landmark learned, and the Park Ranger book: one for each national park */
 .passbtn{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;text-align:left;padding:12px 16px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);margin:12px 0 4px}
 .passbtn .pi{grid-row:1/3;font-size:1.9rem;line-height:1}
 .passbtn .pt{font-family:var(--display);font-weight:800;font-size:1.2rem;letter-spacing:.03em}
@@ -771,6 +771,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:16px}
 .pcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);min-width:0}
 .pcard.passcard{--edge:#062c3c;background:var(--btn);color:#fff;border-color:transparent;--muted:#d5eaf1;position:relative;min-height:92px;justify-content:center;padding-right:190px}
+.pcard.passcard.ranger{--edge:#173d22;background:#2f6a45;--muted:#dcefdf}
 .pcard.passcard .pi{position:absolute;right:14px;top:50%;transform:translateY(-50%);gap:0}
 .pcard.passcard .stamp.small{width:66px;margin-left:-12px}
 .pcard.passcard .pi .muted{width:165px;text-align:right}
@@ -779,6 +780,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .pcard .pi{display:flex;gap:4px;min-height:30px;align-items:center;flex-wrap:wrap}
 .pcard .pi .muted{font-size:.82rem;line-height:1.2}
 .pcard .bicons{gap:12px}
+#badgesBtn{grid-column:1/-1} /* the two books side by side on an iPad, and the badges under them */
 .pcard .bicons svg{width:46px;height:46px}
 .psec{margin-bottom:16px}
 .psec h2{font-size:1.2rem;margin-bottom:8px}

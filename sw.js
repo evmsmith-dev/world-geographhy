@@ -2,8 +2,8 @@
 // Serves the saved copy right away, then refreshes it from the website in the background.
 // Only touches caches that start with "wgq-", so other apps on the same site are left alone.
 // On GitHub, publishing renames the cache for each version (wgq-<time of the change>, see .github/workflows/tests.yml),
-// so every update arrives as one complete set of files and devices drop the old ones. 'wgq-v27' is only for testing here.
-const CACHE = 'wgq-v27';
+// so every update arrives as one complete set of files and devices drop the old ones. 'wgq-v28' is only for testing here.
+const CACHE = 'wgq-v28';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'src/app.css',
   'src/01-helpers.js', 'src/02-topics.js', 'src/03-storage.js', 'src/04-screens.js', 'src/05-sound.js', 'src/06-players.js', 'src/07-home.js', 'src/08-map.js', 'src/09-game.js', 'src/10-find-it.js', 'src/11-easy-answers.js', 'src/12-flashcards.js', 'src/13-scores.js', 'src/14-explore.js', 'src/15-daily.js', 'src/16-world-tour.js', 'src/17-games.js', 'src/18-passport.js', 'src/19-settings.js', 'src/20-race.js', 'src/race-online.js', 'src/21-coop.js', 'src/22-hop.js', 'src/23-badge-pictures.js', 'src/24-icons.js', 'src/25-play-feel.js', 'src/26-motion.js', 'src/27-closest-guess.js', 'src/99-start.js', 'src/globe.js', 'src/splash.js', 'src/vendor/globe-geo.js',
@@ -32,6 +32,22 @@ const FILES = [
   'assets/landmarks/teotihuacan.svg', 'assets/landmarks/terracotta-army.svg', 'assets/landmarks/twelve-apostles.svg', 'assets/landmarks/uluru.svg',
   'assets/landmarks/victoria-falls.svg', 'assets/landmarks/waitomo-glowworm-caves.svg', 'assets/landmarks/white-house.svg',
   'assets/landmarks/alamo.svg', 'assets/landmarks/cape-hatteras-lighthouse.svg', 'assets/landmarks/devils-tower.svg', 'assets/landmarks/empire-state-building.svg', 'assets/landmarks/gateway-arch.svg', 'assets/landmarks/hoover-dam.svg', 'assets/landmarks/kennedy-space-center.svg', 'assets/landmarks/liberty-bell.svg', 'assets/landmarks/monument-valley.svg', 'assets/landmarks/pearl-harbor.svg', 'assets/landmarks/space-needle.svg', 'assets/landmarks/willis-tower.svg',
+  'assets/parks/acadia.svg', 'assets/parks/arches.svg', 'assets/parks/badlands.svg', 'assets/parks/big-bend.svg',
+  'assets/parks/biscayne.svg', 'assets/parks/black-canyon-of-the-gunnison.svg', 'assets/parks/bryce-canyon.svg', 'assets/parks/canyonlands.svg',
+  'assets/parks/capitol-reef.svg', 'assets/parks/carlsbad-caverns.svg', 'assets/parks/channel-islands.svg', 'assets/parks/chiricahua.svg',
+  'assets/parks/congaree.svg', 'assets/parks/crater-lake.svg', 'assets/parks/cuyahoga-valley.svg', 'assets/parks/death-valley.svg',
+  'assets/parks/denali.svg', 'assets/parks/dry-tortugas.svg', 'assets/parks/everglades.svg', 'assets/parks/gates-of-the-arctic.svg',
+  'assets/parks/gateway-arch.svg', 'assets/parks/glacier-bay.svg', 'assets/parks/glacier.svg', 'assets/parks/grand-canyon.svg',
+  'assets/parks/grand-teton.svg', 'assets/parks/great-basin.svg', 'assets/parks/great-sand-dunes.svg', 'assets/parks/great-smoky-mountains.svg',
+  'assets/parks/guadalupe-mountains.svg', 'assets/parks/haleakala.svg', 'assets/parks/hawai-i-volcanoes.svg', 'assets/parks/hot-springs.svg',
+  'assets/parks/indiana-dunes.svg', 'assets/parks/isle-royale.svg', 'assets/parks/joshua-tree.svg', 'assets/parks/katmai.svg',
+  'assets/parks/kenai-fjords.svg', 'assets/parks/kings-canyon.svg', 'assets/parks/kobuk-valley.svg', 'assets/parks/lake-clark.svg',
+  'assets/parks/lassen-volcanic.svg', 'assets/parks/mammoth-cave.svg', 'assets/parks/mesa-verde.svg', 'assets/parks/mount-rainier.svg',
+  'assets/parks/new-river-gorge.svg', 'assets/parks/north-cascades.svg', 'assets/parks/olympic.svg', 'assets/parks/petrified-forest.svg',
+  'assets/parks/pinnacles.svg', 'assets/parks/redwood.svg', 'assets/parks/rocky-mountain.svg', 'assets/parks/saguaro.svg',
+  'assets/parks/sequoia.svg', 'assets/parks/shenandoah.svg', 'assets/parks/theodore-roosevelt.svg', 'assets/parks/voyageurs.svg',
+  'assets/parks/white-sands.svg', 'assets/parks/wind-cave.svg', 'assets/parks/wrangell-st-elias.svg', 'assets/parks/yellowstone.svg',
+  'assets/parks/yosemite.svg', 'assets/parks/zion.svg',
   'assets/fonts/alegreya-sans-latin-400-normal.woff2', 'assets/fonts/alegreya-sans-latin-500-normal.woff2', 'assets/fonts/alegreya-sans-latin-700-normal.woff2',
   'assets/fonts/alegreya-sans-sc-latin-500-normal.woff2', 'assets/fonts/alegreya-sans-sc-latin-800-normal.woff2'
 ];

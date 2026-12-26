@@ -60,11 +60,11 @@ test('Progress fits on one phone screen, with a summary, the passport, badges an
 test('the Everyone tab: tables only for topics someone has played, the rest on one line', async ({page}) => {
   await busyPlayer(page);
   await page.click('#tabAll');
-  await page.click('[data-place="United States"]');
+  await page.click('#scoresBody [data-place="United States"]');
   await expect(page.locator('.famsec .tcard h3')).toHaveText(['States', 'Capitals']);
   await expect(page.locator('.notyet')).toContainText('Not started yet: Flags · Regions');
   expect(await height(page)).toBeLessThan(page.viewportSize().height * 1.4);
-  await page.click('[data-place="Oceania"]');
+  await page.click('#scoresBody [data-place="Oceania"]');
   await expect(page.locator('.famsec .tcard')).toHaveCount(0);
   await expect(page.locator('.notyet')).toContainText('Nobody has started these yet');
 });

@@ -968,11 +968,13 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .duellist td:not(:first-child){white-space:normal}
 
 /* ---------- a place: a map that colors in, then what to learn, then how to play ----------
-   Everything fits on one phone screen: the map takes whatever room the rest leaves. */
-#scrRegion{display:flex;flex-direction:column;gap:9px;min-height:calc(100dvh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-#scrRegion .hero{position:relative;flex:1 1 auto;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;max-height:min(500px,56vh);background:var(--sea);--ink:var(--deepink);color:var(--ink)}
+   Everything fits on one phone screen. The map is the same height on every tab of a place, so nothing under it moves:
+   it's what the fullest tab leaves (--rest: the tabs, the parts, the ways to play and a line of notes). */
+#scrRegion{--room:calc(100dvh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--rest:322px;display:flex;flex-direction:column;gap:9px;min-height:var(--room)}
+#scrRegion .hero[data-place="United States"]{--rest:350px} #scrRegion .hero[data-place="World"]{--rest:364px}
+#scrRegion .hero{position:relative;flex:none;height:clamp(206px,calc(var(--room) - var(--rest)),min(500px,56vh));display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--sea);--ink:var(--deepink);color:var(--ink)}
 .hero .icon-btn{position:absolute;left:10px;top:10px;z-index:1}
-#regionMap{position:relative;flex:1 1 auto;min-height:146px}
+#regionMap{position:relative;flex:1 1 auto;min-height:0}
 #regionMap svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 #regionMap .rthumb path{fill:var(--sheet);stroke:var(--deepink);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #regionMap .rthumb path.o{display:none}
@@ -983,6 +985,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 /* the map's places: cream until they're learned, then the place's color */
 .hp{--fill:var(--sheet)}
 .hp path,.hp circle{fill:var(--fill);stroke:color-mix(in srgb,var(--border) 75%,var(--deepink));stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hp,.hp path,.hp circle{transition:fill .4s ease-out,stroke .4s ease-out,opacity .4s ease-out}
 .hp.got{--fill:var(--place)} .hp.got :is(path,circle){stroke:var(--deepink)}
 .hp.some{--fill:color-mix(in srgb,var(--place) var(--some),var(--sheet))}
 .hp.ocean{--fill:color-mix(in srgb,var(--sea) 80%,#fff)} .hp.ocean.got{--fill:color-mix(in srgb,#2f7fc8 60%,var(--sea))}
@@ -1001,20 +1004,23 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 #scrRegion .tabs[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))} #scrRegion .tabs[data-count="8"] button{grid-column:auto}
 #scrRegion .tabs button[aria-selected="true"]{background:var(--go);border-color:var(--go);--edge:var(--goedge);color:var(--ink)}
 .regionbody{gap:9px}
-.regionbody .sub{font-size:.95rem;line-height:1.25}
+.regionbody .sub{font-size:.9rem;line-height:1.2}
 .placenotes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .regionbody .passlink{margin:0;min-height:42px}
 .regionbody .partrow .fieldlabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.regionbody .partrow .chips{flex:1;gap:7px 4px}
-.regionbody .partrow .chips.pick button{flex:1 1 auto;min-height:42px;padding:4px 6px;font-size:.92rem}
+.placeslot{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:54px}
+.regionbody .partrow{width:100%}
+.regionbody .partrow .chips{flex:1;position:relative;gap:7px 4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:3px 4px 5px}
+.regionbody .partrow .chips::-webkit-scrollbar{display:none}
+.regionbody .partrow .chips.pick button{flex:1 0 auto;min-height:42px;padding:4px 7px;font-size:.92rem}
 .regionbody .tourparts{margin:0;gap:2px 12px}
 .regionbody .extras{line-height:1.3}
-/* how to play: small buttons in a row, or two rows of three when there are six */
+/* how to play: small buttons in a row, always in the same spot, with Closest Guess across the row under them */
 .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px}
-.tiles[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tiles[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))} .tiles[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 .modebig.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:74px;padding:7px 1px;border-radius:15px;text-align:center;margin:0}
 .tile .mi .icon{width:27px;height:27px}
+.modebig.tile.closestbtn{grid-column:1/-1;flex-direction:row;gap:9px;min-height:46px;padding:5px 12px}
 .modebig.tile .mn{font-size:.9rem;line-height:1.05;letter-spacing:0}
 .tile .mnote{font-size:.78rem;line-height:1.05;font-weight:700;color:#8f3f00} .tile.now .mnote{color:var(--ink)}
 .tile .mdone{position:absolute;right:-4px;top:-5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--ok);color:#fff}

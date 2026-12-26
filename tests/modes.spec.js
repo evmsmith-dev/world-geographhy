@@ -188,9 +188,9 @@ test('each Land & Water place screen says how many of each kind of place there a
 test('National Parks: Explore says which state each park is in, and flashcards show it', async ({page}) => {
   await newPlayer(page);
   await openTopic(page, 'United States', 'us-parks');
-  await expect(page.locator('#regionBody .stats')).toContainText('0 of 45 learned');
+  await expect(page.locator('#regionBody .stats')).toContainText('0 of 62 learned');
   await page.click('#exploreBtn');
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 45);
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 62);
   await expect(page.locator('#chipText')).toContainText('Explore national parks');
   await mapSettled(page);
   await tapPlace(page, 'Yellowstone National Park');
@@ -246,7 +246,7 @@ test('National Parks have part chips, and a part plays just its parks and has it
   await expect(page.locator('#regionBody .stats')).toContainText('0 of 6 learned in the Rocky Mountain states');
   // a perfect Test of the part: its 6 parks, then the part badge
   await page.click('.modebig[data-mode="test"]');
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 45);
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 62);
   await page.waitForFunction(() => document.querySelectorAll('#map path.st:not(.off)').length === 6); // once the others are hidden
   const names = await page.evaluate(() => [...document.querySelectorAll('#map path.st')].filter(p => !p.classList.contains('off')).map(p => p.dataset.n));
   expect(names.length).toBe(6);

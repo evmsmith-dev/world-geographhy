@@ -154,8 +154,11 @@ test('every national park, city and US landmark is placed inside its own state, 
   const us = Object.fromEntries(JSON.parse(read('data/maps/us.json')).items.map(i => [i.n, i.d]));
   const inside = (d, x, y) => { let r = false; for(const ring of d.split('Z').filter(Boolean)){ const p = ring.slice(1).split('L').map(q => q.split(',').map(Number));
     for(let i = 0, j = p.length - 1; i < p.length; j = i++) if((p[i][1] > y) !== (p[j][1] > y) && x < p[i][0] + (y - p[i][1]) * (p[j][0] - p[i][0]) / (p[j][1] - p[i][1])) r = !r; } return r; };
+  // two parks are islands and reefs just off the coast, so they only have to be close to their state (a map unit is about 3 miles)
+  const AT_SEA = {'Channel Islands National Park': 20, 'Biscayne National Park': 4};
+  const near = (d, x, y, room) => [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].some(m => Math.hypot(m[1] - x, m[2] - y) < room);
   for(const f of ['usparks', 'uscities', 'us-landmarks']){
-    const wrong = JSON.parse(read(`data/maps/${f}.json`)).items.filter(i => !/District of Columbia/.test(i.where))
+    const wrong = JSON.parse(read(`data/maps/${f}.json`)).items.filter(i => !/District of Columbia/.test(i.where) && !(AT_SEA[i.n] && near(us[i.where], i.dot[0], i.dot[1], AT_SEA[i.n])))
       .filter(i => !i.where.split(/, | and /).some(s => us[s] && inside(us[s], i.dot[0], i.dot[1]))).map(i => `${i.n} (${i.where})`);
     expect(wrong, `${f}: places outside the state they say`).toEqual([]);
   }

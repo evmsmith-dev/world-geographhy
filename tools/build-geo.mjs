@@ -1,7 +1,7 @@
 // Builds the "Land & Water" map files (data/maps/europe-geo.json, africa-geo.json, ...).
-// Each file holds only mountain ranges, seas and lakes; the game draws the continent's countries underneath as a gray background.
+// Each file holds only mountain ranges, deserts, seas, lakes and rivers; the game draws the continent's countries underneath as a gray background.
 // Data: Natural Earth (public domain), https://www.naturalearthdata.com
-//   ne_10m_geography_marine_polys, ne_50m_lakes, ne_10m_geography_regions_polys (from github.com/nvkelso/natural-earth-vector)
+//   ne_10m_geography_marine_polys, ne_50m_lakes, ne_10m_geography_regions_polys, ne_50m_rivers_lake_centerlines (from github.com/nvkelso/natural-earth-vector)
 // Usage: node tools/build-geo.mjs <folder with the Natural Earth .geojson files> <output folder>
 // Needs: npm i d3-geo polygon-clipping
 import fs from 'fs';
@@ -34,26 +34,41 @@ const FEATURES = {
     ['Gulf of Mexico','gulf','sea',['Gulf of Mexico','Bahía de Campeche']], ['Hudson Bay','bay','sea',['Hudson Bay','James Bay']], ['Caribbean Sea','sea','sea',['Caribbean Sea','Gulf of Honduras']], ['Bering Sea','sea','sea',['Bering Sea']],
     ['Lake Superior','lake','lake',['Lake Superior']], ['Lake Michigan','lake','lake',['Lake Michigan']], ['Lake Huron','lake','lake',['Lake Huron']], ['Lake Erie','lake','lake',['Lake Erie']], ['Lake Ontario','lake','lake',['Lake Ontario']],
     ['Sierra Nevada','range','mtn',['SIERRA NEVADA']], ['Great Salt Lake','lake','lake',['Great Salt Lake']],
-    ['Sonoran Desert','desert','mtn',['SONORAN DESERT']], ['Chihuahuan Desert','desert','mtn',['CHIHUAHUAN DESERT']], ['Mojave Desert','desert','hand',['Mojave Desert']]],
+    ['Sonoran Desert','desert','mtn',['SONORAN DESERT']], ['Chihuahuan Desert','desert','mtn',['CHIHUAHUAN DESERT']], ['Mojave Desert','desert','hand',['Mojave Desert']],
+    // rivers, as on the US map (the Colorado and the Rio Grande go on into Mexico here)
+    ['Mississippi River','river','river',['Mississippi'],{box:[-96, 28, -88, 48]}], ['Missouri River','river','river',['Missouri'],{box:[-114, 38, -90, 49]}], ['Colorado River','river','river',['Colorado'],{box:[-116, 31, -105, 41]}],
+    ['Rio Grande','river','river',['Rio Grande'],{box:[-108, 25, -96, 38]}], ['Yukon River','river','river',['Yukon'],{box:[-166, 60, -134, 67]}], ['Mackenzie River','river','river',['Mackenzie'],{box:[-136, 60, -113, 70]}],
+    ['St. Lawrence River','river','hand-river',[],{box:[-77, 44, -66, 50]}]],
   // big land regions come first, so they draw under the mountain ranges they touch (Patagonia under the Andes)
   samerica: [['Patagonia','region','mtn',['PATAGONIA']], ['Brazilian Highlands','highlands','mtn',['BRAZILIAN HIGHLANDS']], ['Guiana Highlands','highlands','mtn',['GUIANA HIGHLANDS']],
-    ['Andes','range','mtn',['ANDES']], ['Lake Titicaca','lake','lake',['Lago Titicaca']], ['Río de la Plata','estuary','sea',['Río de la Plata']], ['Atacama Desert','desert','mtn',['DESIERTO DE ATACAMA'],{top:true}]],
+    ['Andes','range','mtn',['ANDES']], ['Lake Titicaca','lake','lake',['Lago Titicaca']], ['Río de la Plata','estuary','sea',['Río de la Plata']], ['Atacama Desert','desert','mtn',['DESIERTO DE ATACAMA'],{top:true}],
+    // the data calls the Paraguay River the Paraná too, so that line is left out (not)
+    ['Amazon River','river','river',['Amazonas'],{box:[-74, -5, -48, 1]}], ['Orinoco River','river','river',['Orinoco'],{box:[-69, 1, -60, 10]}], ['Paraná River','river','river',['Paraná'],{box:[-62, -35, -47, -14], not:[-60, -19, -54, -14]}], ['São Francisco River','river','river',['São  Francisco'],{box:[-47, -21, -36, -8]}]],
   europe: [['Alps','range','mtn',['ALPS']], ['Pyrenees','range','mtn',['PYRENEES']], ['Ural Mountains','range','mtn',['URAL MOUNTAINS']], ['Caucasus Mountains','range','mtn',['CAUCASUS MTS.','Lesser Caucasus']],
     ['Scandinavian Mountains','range','mtn',['KJØLEN MOUNTAINS']],
     ['Mediterranean Sea','sea','sea',['Mediterranean Sea','Alboran Sea','Balearic Sea','Golfe du Lion','Gulf of Gabès','Gulf of Sidra','Ionian Sea','Ligurian Sea','Tyrrhenian Sea']], ['Adriatic Sea','sea','sea',['Adriatic Sea']], ['Aegean Sea','sea','sea',['Aegean Sea','Sea of Crete']], ['Black Sea','sea','sea',['Black Sea']], ['Baltic Sea','sea','sea',['Baltic Sea','Gulf of Bothnia','Gulf of Finland','Gulf of Riga','Mecklenburger Bucht']], ['North Sea','sea','sea',['North Sea','Skagerrak']],
-    ['Carpathian Mountains','range','mtn',['CARPATHIAN MOUNTAINS']], ['Bay of Biscay','bay','sea',['Bay of Biscay']], ['English Channel','channel','sea',['English Channel']]],
+    ['Carpathian Mountains','range','mtn',['CARPATHIAN MOUNTAINS']], ['Bay of Biscay','bay','sea',['Bay of Biscay']], ['English Channel','channel','sea',['English Channel']],
+    // a river has a different name in each language, so its parts are joined back in too (the Donau and the Danube)
+    ['Danube River','river','river',['Donau','Danube'],{box:[8, 43, 30, 50]}], ['Rhine River','river','river',['Rhein','Rhin','Rhine','Waal'],{box:[3, 46, 10, 53]}], ['Volga River','river','river',['Volga'],{box:[32, 45, 51, 59]}],
+    ['Dnieper River','river','river',['Dnipro'],{box:[30, 46, 36, 56]}], ['Seine River','river','river',['Seine'],{box:[0, 47, 5, 50]}], ['Thames River','river','river',['Thames'],{box:[-3, 51, 1, 52]}]],
   africa: [['Atlas Mountains','range','mtn',['ATLAS MOUNTAINS','HAUT ATLAS','ATLAS SAHARIEN','Anti Atlas','Moyen Atlas','Atlas Tellien']], ['Ethiopian Highlands','highlands','mtn',['ETHIOPIAN HIGHLANDS']],
     ['Red Sea','sea','sea',['Red Sea']], ['Lake Victoria','lake','lake',['Lake Victoria']], ['Lake Tanganyika','lake','lake',['Lake Tanganyika']], ['Lake Malawi','lake','lake',['Lake Malawi']],
     ['Drakensberg','range','mtn',['DRAKENSBERG']], ['Gulf of Guinea','gulf','sea',['Gulf of Guinea','Bight of Benin','Bight of Biafra']], ['Gulf of Aden','gulf','sea',['Gulf of Aden']], ['Lake Chad','lake','lake',['Lake Chad']],
-    ['Sahara','desert','mtn',['SAHARA']], ['Kalahari Desert','desert','mtn',['KALAHARI DESERT']], ['Namib Desert','desert','mtn',['NAMIB DESERT']]],
+    ['Sahara','desert','mtn',['SAHARA']], ['Kalahari Desert','desert','mtn',['KALAHARI DESERT']], ['Namib Desert','desert','mtn',['NAMIB DESERT']],
+    // the Nile is the White Nile from Lake Victoria and the Blue Nile from Ethiopia, which meet in Sudan
+    ['Nile River','river','river',['Nile','El Bahr el Abyad','Bahr el Jebel','Albert Nile','Victoria Nile','El Bahr el Azraq','Abay'],{box:[29, -1, 39, 32]}],
+    ['Congo River','river','river',['Congo','Lualaba'],{box:[12, -9, 28, 3]}], ['Niger River','river','river',['Niger'],{box:[-11, 4, 7, 18]}], ['Zambezi River','river','river',['Zambezi'],{box:[22, -19, 37, -11]}], ['Orange River','river','river',['Orange'],{box:[16, -31, 30, -27]}]],
   asia: [['Himalayas','range','mtn',['HIMALAYAS']], ['Hindu Kush','range','mtn',['HINDU KUSH']], ['Tian Shan','range','mtn',['TIAN SHAN']],
     ['Caspian Sea','lake','sea',['Caspian Sea']], ['Arabian Sea','sea','sea',['Arabian Sea']], ['Persian Gulf','gulf','sea',['Persian Gulf']], ['Bay of Bengal','bay','sea',['Bay of Bengal']],
     ['South China Sea','sea','sea',['South China Sea','Gulf of Tonkin']], ['Sea of Japan','sea','sea',['Sea of Japan']], ['Lake Baikal','lake','lake',['Lake Baikal']],
     ['Zagros Mountains','range','mtn',['ZAGROS MOUNTAINS']], ['Yellow Sea','sea','sea',['Yellow Sea','Bo Hai']], ['East China Sea','sea','sea',['East China Sea']], ['Aral Sea','lake','lake',['South Aral Sea','North Aral Sea']], ['Dead Sea','lake','lake',['Dead Sea']],
-    ['Arabian Desert','desert','mtn',['RUB’ AL KHALI','An Nafud Desert']], ['Gobi Desert','desert','mtn',['GOBI DESERT']], ['Taklamakan Desert','desert','mtn',['TAKLIMAKAN DESERT']], ['Thar Desert','desert','mtn',['THAR DESERT']]],
+    ['Arabian Desert','desert','mtn',['RUB’ AL KHALI','An Nafud Desert']], ['Gobi Desert','desert','mtn',['GOBI DESERT']], ['Taklamakan Desert','desert','mtn',['TAKLIMAKAN DESERT']], ['Thar Desert','desert','mtn',['THAR DESERT']],
+    ['Yangtze River','river','river',['Jinsha','Chang Jiang','Yangtze'],{box:[98, 25, 122, 33]}], ['Yellow River','river','river',['Huang'],{box:[96, 33, 120, 42]}], ['Ganges River','river','river',['Ganges'],{box:[77, 21, 91, 32]}],
+    ['Indus River','river','river',['Indus'],{box:[67, 23, 81, 36]}], ['Mekong River','river','river',['Lancang','Mekong'],{box:[94, 9, 107, 34]}], ['Tigris River','river','river',['Dicle','Tigris'],{box:[39, 30, 48, 39]}], ['Euphrates River','river','river',['Firat','Euphrates'],{box:[37, 30, 48, 41]}]],
   oceania: [['Great Dividing Range','range','mtn',['GREAT DIVIDING RANGE']], ['Coral Sea','sea','sea',['Coral Sea']], ['Tasman Sea','sea','sea',['Tasman Sea']],
     ['Southern Alps','range','mtn',['SOUTHERN ALPS']], ['Gulf of Carpentaria','gulf','sea',['Gulf of Carpentaria']], ['Great Australian Bight','bay','sea',['Great Australian Bight']],
-    ['Great Victoria Desert','desert','mtn',['GREAT VICTORIA DESERT']], ['Great Sandy Desert','desert','mtn',['GREAT SANDY DESERT']], ['Simpson Desert','desert','mtn',['Simpson Desert']]],
+    ['Great Victoria Desert','desert','mtn',['GREAT VICTORIA DESERT']], ['Great Sandy Desert','desert','mtn',['GREAT SANDY DESERT']], ['Simpson Desert','desert','mtn',['Simpson Desert']],
+    ['Murray River','river','river',['Murray'],{box:[139, -37, 149, -33]}], ['Darling River','river','river',['Darling'],{box:[141, -35, 148, -29]}]],
 };
 // Natural Earth has no Mojave Desert, so its outline is drawn here by hand (longitude, latitude), going clockwise:
 // from the Antelope Valley north past Death Valley, east to Las Vegas and the Colorado River, then back west along the edge of the Sonoran Desert
@@ -61,6 +76,17 @@ const HAND = [{type:'Feature', properties:{name:'Mojave Desert'}, geometry:{type
   [-118.45,34.75], [-118.2,35.25], [-117.95,35.75], [-117.55,36.2], [-117.2,36.75], [-116.8,37.1], [-116.3,36.95], [-115.7,36.65], [-115.1,36.45],
   [-114.55,36.2], [-114.05,35.75], [-114.2,35.2], [-114.45,34.75], [-114.9,34.35], [-115.5,34.05], [-116.2,33.95], [-116.75,34.15], [-117.3,34.35],
   [-117.85,34.5], [-118.45,34.75]]]}}];
+// Stretches of rivers Natural Earth leaves out, drawn here by hand (longitude, latitude), each starting where its line stops:
+// the Nile's two branches to the Mediterranean, the Danube's and the Amazon's last miles, and the Euphrates across Syria
+const RIVER_JOINS = {
+  'Nile River': [[[31.24,30.12], [30.95,30.55], [30.75,31.0], [30.4,31.45]], [[31.24,30.12], [31.2,30.5], [31.4,31.05], [31.82,31.5]]],
+  'Danube River': [[[28.76,45.23], [29.2,45.15], [29.65,45.15]]],
+  'Amazon River': [[[-52.66,-1.55], [-52.0,-1.2], [-51.4,-0.5], [-50.7,0.1], [-50.1,0.6]]],
+  'Euphrates River': [[[38.03,36.84], [38.2,36.2], [39.0,35.95], [40.15,35.33], [40.99,34.43]]],
+  // Natural Earth has only a short piece of the St. Lawrence, so the whole river is here, from Lake Ontario to the sea
+  'St. Lawrence River': [[[-76.45,44.2], [-75.79,44.5], [-74.71,45.0], [-73.95,45.35], [-73.5,45.6], [-73.1,46.05], [-72.5,46.35], [-71.75,46.65], [-71.2,46.82],
+    [-70.6,47.05], [-70.0,47.55], [-69.4,48.0], [-68.6,48.5], [-67.6,48.9], [-66.6,49.2]]],
+};
 const SRC = {sea: load('ne_10m_geography_marine_polys'), lake: load('ne_50m_lakes'), mtn: load('ne_10m_geography_regions_polys'), hand: HAND, river: load('ne_50m_rivers_lake_centerlines')};
 const nameOf = f => f.properties.name || f.properties.NAME;
 
@@ -85,10 +111,11 @@ const centroid = ring => { let a = 0, x = 0, y = 0; for(let i = 0, j = ring.leng
 
 // A river: its lines inside opt.box (longitude/latitude), projected, cut at the map's edges and simplified
 function riverItem(n, feats, proj, P, opt){
-  const [w, s, e, nn] = opt.box, lines = [];
-  for(const f of feats){
+  const [w, s, e, nn] = opt.box, lines = [], touches = ([a, b, c, d2], line) => line.some(([x, y]) => x > a && x < c && y > b && y < d2);
+  for(const f of [...feats, ...(RIVER_JOINS[n] ? [{geometry: {type: 'MultiLineString', coordinates: RIVER_JOINS[n]}}] : [])]){
     const parts = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
     for(const line of parts){
+      if(opt.not && touches(opt.not, line)) continue;
       let cur = [];
       for(const [lon, lat] of line){
         const p = lon >= w && lon <= e && lat >= s && lat <= nn ? proj([lon, lat]) : null;
@@ -114,9 +141,9 @@ for(const [region, list] of Object.entries(FEATURES)){
     .flatMap(i => i.d.split('Z').filter(Boolean).map(r => [[...r.slice(1).split('L').map(p => p.split(',').map(Number)), r.slice(1).split('L')[0].split(',').map(Number)]]))) : null;
   const items = [];
   for(const [n, sub, src, dataNames, opt = {}] of list){
-    const feats = SRC[src].filter(f => dataNames.includes(nameOf(f)));
-    if(!feats.length) throw new Error('not found: ' + n);
-    if(src === 'river'){ items.push(riverItem(n, feats, proj, P, opt)); continue; }
+    const feats = (SRC[src] || []).filter(f => dataNames.includes(nameOf(f)));
+    if(!feats.length && !RIVER_JOINS[n]) throw new Error('not found: ' + n);
+    if(sub === 'river'){ items.push(riverItem(n, feats, proj, P, opt)); continue; }
     // project each feature to flat map coordinates (d3 handles the globe; we read the projected rings back)
     const parts = [];
     for(const f of feats){

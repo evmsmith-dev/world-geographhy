@@ -7,17 +7,18 @@ These scripts build the game's map files (and the Firebase and globe files). The
 Builds `europe-geo.json`, `africa-geo.json`, `asia-geo.json`, `oceania-geo.json`, `namerica-geo.json` and `samerica-geo.json` in `data/maps/`.
 
 1. Download these files from https://github.com/nvkelso/natural-earth-vector/tree/master/geojson into one folder:
-   `ne_10m_geography_marine_polys.geojson`, `ne_50m_lakes.geojson`, `ne_10m_geography_regions_polys.geojson`
+   `ne_10m_geography_marine_polys.geojson`, `ne_50m_lakes.geojson`, `ne_10m_geography_regions_polys.geojson`, `ne_50m_rivers_lake_centerlines.geojson`
 2. `npm i d3-geo polygon-clipping`
 3. `node tools/build-geo.mjs <that folder> data/maps`
 
 The list of features and each continent map's projection are at the top of the script. The projections were recovered from the existing country maps, to within 0.03 pixels, so the features line up with the countries.
 
 Natural Earth has no Mojave Desert, so the script draws its outline by hand from a list of longitude/latitude points (`HAND` in the script). Edit those points to reshape it.
+It also leaves out some stretches of rivers (the Nile's branches to the sea, most of the St. Lawrence), which are drawn the same way (`RIVER_JOINS`).
 
 ## build-parks.mjs: the National Parks map
 
-Builds `data/maps/usparks.json`: 45 national parks on the US map, drawn over the states. Outlines come from Natural Earth's
+Builds `data/maps/usparks.json`: 62 national parks on the US map, drawn over the states. Outlines come from Natural Earth's
 `ne_10m_parks_and_protected_lands_area.geojson`; Natural Earth doesn't have Arches, Acadia, Mammoth Cave or Carlsbad Caverns,
 so those (and some others) are a point at the park, written in the script. To add a park, add a line to `PARKS` in the script,
 then add its fun fact to `data/facts.json` (under `geo`) and its short name to `PARK_ALIAS` in `src/02-topics.js`, and change

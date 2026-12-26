@@ -56,7 +56,7 @@ const FEATURES = {
     ['Drakensberg','range','mtn',['DRAKENSBERG']], ['Gulf of Guinea','gulf','sea',['Gulf of Guinea','Bight of Benin','Bight of Biafra']], ['Gulf of Aden','gulf','sea',['Gulf of Aden']], ['Lake Chad','lake','lake',['Lake Chad']],
     ['Sahara','desert','mtn',['SAHARA']], ['Kalahari Desert','desert','mtn',['KALAHARI DESERT']], ['Namib Desert','desert','mtn',['NAMIB DESERT']],
     // the Nile is the White Nile from Lake Victoria and the Blue Nile from Ethiopia, which meet in Sudan
-    ['Nile River','river','river',['Nile','El Bahr el Abyad','Bahr el Jebel','Albert Nile','Victoria Nile','El Bahr el Azraq','Abay'],{box:[29, -1, 39, 32]}],
+    ['Nile River','river','river',['Nile','El Bahr el Abyad','Bahr el Jebel','Albert Nile','Victoria Nile','El Bahr el Azraq','Abay'],{box:[29, 0.4, 39, 32]}],
     ['Congo River','river','river',['Congo','Lualaba'],{box:[12, -9, 28, 3]}], ['Niger River','river','river',['Niger'],{box:[-11, 4, 7, 18]}], ['Zambezi River','river','river',['Zambezi'],{box:[22, -19, 37, -11]}], ['Orange River','river','river',['Orange'],{box:[16, -31, 30, -27]}]],
   asia: [['Himalayas','range','mtn',['HIMALAYAS']], ['Hindu Kush','range','mtn',['HINDU KUSH']], ['Tian Shan','range','mtn',['TIAN SHAN']],
     ['Caspian Sea','lake','sea',['Caspian Sea']], ['Arabian Sea','sea','sea',['Arabian Sea']], ['Persian Gulf','gulf','sea',['Persian Gulf']], ['Bay of Bengal','bay','sea',['Bay of Bengal']],
@@ -83,8 +83,8 @@ const RIVER_JOINS = {
   'Danube River': [[[28.76,45.23], [29.2,45.15], [29.65,45.15]]],
   'Amazon River': [[[-52.66,-1.55], [-52.0,-1.2], [-51.4,-0.5], [-50.7,0.1], [-50.1,0.6]]],
   'Euphrates River': [[[38.03,36.84], [38.2,36.2], [39.0,35.95], [40.15,35.33], [40.99,34.43]]],
-  // Natural Earth has only a short piece of the St. Lawrence, so the whole river is here, from Lake Ontario to the sea
-  'St. Lawrence River': [[[-76.45,44.2], [-75.79,44.5], [-74.71,45.0], [-73.95,45.35], [-73.5,45.6], [-73.1,46.05], [-72.5,46.35], [-71.75,46.65], [-71.2,46.82],
+  // Natural Earth has only a short piece of the St. Lawrence, so the whole river is here, from just below Lake Ontario to the sea
+  'St. Lawrence River': [[[-75.79,44.5], [-74.71,45.0], [-73.95,45.35], [-73.5,45.6], [-73.1,46.05], [-72.5,46.35], [-71.75,46.65], [-71.2,46.82],
     [-70.6,47.05], [-70.0,47.55], [-69.4,48.0], [-68.6,48.5], [-67.6,48.9], [-66.6,49.2]]],
 };
 const SRC = {sea: load('ne_10m_geography_marine_polys'), lake: load('ne_50m_lakes'), mtn: load('ne_10m_geography_regions_polys'), hand: HAND, river: load('ne_50m_rivers_lake_centerlines')};

@@ -21,6 +21,7 @@ async function gameData(page){
     return {
       topics: W.TOPICS.map(t => ({id: t.id, group: t.group, map: t.map, count: t.count, tab: t.tab, name: t.name, flags: !!t.flags, geo: !!t.geo, parts: t.parts || null})),
       maps, mapW, flags, facts: await W.facts(), lookalikes: W.LOOKALIKES, say: W.SAY, geoAlias: W.GEO_ALIAS, worldFact: W.WORLD_FACT, tours: W.TOURS.map(t => ({id: t.id, count: t.count, from: t.from})), cap: W.CAP, capNote: W.CAP_NOTE,
+      parkPics: Object.fromEntries(maps.usparks.map(i => [i.n, W.picSrc(i.n)])),
       pics: Object.fromEntries(W.TOPICS.filter(t => t.landmarks).flatMap(t => maps[t.map].map(i => [i.n, W.picSrc(i.n)]))),
     };
   });
@@ -205,6 +206,26 @@ test('every landmark has its drawing, and every drawing is up to date and saved 
       expect(read(D.pics[n]) === frame(n, sky, body), `${D.pics[n]} matches tools/pictures/${part}.mjs (run node tools/build-pictures.mjs)`).toBe(true);
     }
   }
+});
+
+test('every national park has its drawing for the Park Ranger book, up to date and saved for offline use', async () => {
+  const files = fs.readdirSync(path.join(ROOT, 'assets/parks')).map(f => `assets/parks/${f}`).sort(), sw = read('sw.js');
+  expect(Object.values(D.parkPics).sort(), 'one drawing for each park, and no others').toEqual(files);
+  expect(files.filter(f => !sw.includes(`'${f}'`)), 'drawings missing from the offline list in sw.js').toEqual([]);
+  const {frame} = await import(path.join(ROOT, 'tools/pictures/common.mjs')), drawings = (await import(path.join(ROOT, 'tools/pictures/parks.mjs'))).default;
+  for(const [n, [sky, body]] of Object.entries(drawings))
+    expect(read(D.parkPics[`${n} National Park`]) === frame(`${n} National Park`, sky, body), `${n} matches tools/pictures/parks.mjs (run node tools/build-pictures.mjs)`).toBe(true);
+});
+
+test('the world\'s big rivers are on the continents\' maps, all the way to the sea', () => {
+  const at = (map, n) => JSON.parse(read(`data/maps/${map}-geo.json`)).items.find(i => i.n === n);
+  for(const [map, n] of [['africa', 'Nile River'], ['samerica', 'Amazon River'], ['asia', 'Yangtze River'], ['europe', 'Danube River'], ['oceania', 'Murray River'], ['namerica', 'St. Lawrence River']])
+    expect(at(map, n), `${n} on the ${map} map`).toMatchObject({kind: 'river', sub: 'river'});
+  const long = i => Math.hypot(i.b[2] - i.b[0], i.b[3] - i.b[1]);
+  expect(long(at('africa', 'Nile River')), 'the Nile, from Lake Victoria to the Mediterranean').toBeGreaterThan(380);
+  // Natural Earth calls the Paraguay River the Paraná too; the Paraná doesn't go up there
+  const parana = at('samerica', 'Paraná River'), amazon = at('samerica', 'Amazon River');
+  expect(parana.b[1] - amazon.b[3], 'the Paraná stays well south of the Amazon').toBeGreaterThan(250);
 });
 
 test('publishing gives the offline copy a new name for each version, so an update never mixes old and new files', () => {

@@ -86,6 +86,9 @@ continent, plus `usa.mjs` for US Landmarks, with shared pieces like clouds and a
 2. `node tools/build-pictures.mjs` (no packages needed).
 3. For a new landmark, also add its file to the list in `sw.js`, so it works offline.
 
+The Park Ranger book's drawings are made the same way: `tools/pictures/parks.mjs` has one for each national park, named without
+"National Park", and they're built into `assets/parks/`. A new park needs a drawing there, and its file in `sw.js`.
+
 A data test checks that every landmark has a drawing, that each file matches `tools/pictures/`, and that `sw.js` lists them all.
 
 

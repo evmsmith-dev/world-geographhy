@@ -107,7 +107,7 @@ async function renderRegion(){
   if(draw !== regionDraw) return; // another tab was tapped meanwhile
   $('regionBody').innerHTML = `
     <p class="sub">${esc(blurb)}</p>
-    ${t.landmarks ? `<button class="passlink" data-passport>${ICON.passport} See the stamps in your passport</button>` : ''}
+    ${t.landmarks ? `<button class="passlink" data-passport>${ICON.passport} See the stamps in your passport</button>` : t.id === 'us-parks' ? `<button class="passlink" data-passport="ranger">${ICON.pine} See the stamps in your Park Ranger book</button>` : ''}
     ${partChips(r, part, done)}
     <div class="meter" role="img" aria-label="${st.learned} of ${n} learned"><i style="width:${Math.round(100*st.learned/n)}%"></i></div>
     <p class="stats"><span><b>${st.learned}</b> of ${n} learned${pp ? ` in ${esc(partPhrase(r.name, pp))}` : ''}</span>${done[part] ? `<span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</b></span>` : ''}${st.best!=null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : ''}</p>

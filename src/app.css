@@ -67,11 +67,13 @@ button,.ptile{--rise:3px;--edge:color-mix(in srgb,var(--line) 72%,#4a3208);box-s
 .card{transition:scale .18s ease-out}
 button.primary{--edge:var(--goedge);background:var(--go);border-color:var(--go);font-weight:700}
 button.primary:hover{border-color:var(--goedge)}
-.rtile{--edge:color-mix(in srgb,var(--place) 62%,var(--deepink))}
 /* these lie flat: they get a darker spot instead */
 button:is(.ghost,.switch,.say,.clear,.edit,.x,.aboutlink,.stamp),.navbar button,.tabs button,button:disabled{--rise:0px}
 .choices button:disabled{--rise:3px}
 button:is(:active,.pressed):not(:disabled,.switch),.ptile:is(:active,.pressed):not(:has(.edit:is(:active,.pressed))){translate:0 var(--rise);box-shadow:0 0 0 var(--edge);filter:brightness(.9);transition-duration:.04s}
+/* the places on the home screen are big, so they stand higher, and sink deeper and darker, or nobody would notice */
+.rtile{--rise:7px;--edge:color-mix(in srgb,var(--place) 48%,var(--deepink))}
+.rtile:is(:active,.pressed):not(:disabled){scale:.96;filter:brightness(.8)}
 button:is(.ghost,.say,.clear,.edit,.x,.aboutlink,.stamp):is(:active,.pressed):not(:disabled),.card:is(:active,.pressed){scale:.94;transition-duration:.04s}
 button:is(.ghost,.say,.clear,.edit,.x):is(:active,.pressed):not(:disabled){background:rgb(13 47 63 / .16)}
 .tabs button:is(:active,.pressed):not(:disabled){box-shadow:inset 0 4px 7px rgb(6 32 44 / .4);filter:brightness(.88)}
@@ -224,7 +226,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .resumebtn .rt{font-family:var(--display);font-weight:800;font-size:1.1rem;letter-spacing:.02em}
 .resumebtn .rm{grid-row:2;color:var(--muted);font-size:.92rem}
 .resumebtn .go{grid-row:1/3;grid-column:2;align-self:center;color:var(--sel);font-size:1.1rem}
-.regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:18px 12px}
 .rtile{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:var(--place);border-color:transparent;border-radius:18px;padding:12px;min-width:0;--muted:#17394a}
 .rtile .rthumb{display:block;width:100%;height:84px;margin-bottom:2px}
 .rtile .rthumb path{fill:var(--sheet);stroke:var(--deepink);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}

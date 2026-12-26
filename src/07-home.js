@@ -114,7 +114,7 @@ async function renderRegion(){
     <div class="modelist steps4">${modeButtons(t, saved, null, pp, stepNow(st, n))}</div>
     <h2 class="more">More ways to play</h2>
     <div class="modelist">
-      <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mi">${ICON.clock}</span><span class="mn">Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${raceModeButton(t)}${coopModeButton(t)}${hopModeButton(t)}</div>`;
+      <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mi">${ICON.clock}</span><span class="mn">Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${guessModeButton(t, pp)}${raceModeButton(t)}${coopModeButton(t)}${hopModeButton(t)}</div>`;
   growBars($('regionBody'), `${player.id} ${t.id} ${pp}`); screenReady('scrRegion');
 }
 // which of the four steps (Learn, Find it, Practice, Test) to do now; 4 means all of them are done

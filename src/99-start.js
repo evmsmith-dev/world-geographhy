@@ -38,6 +38,7 @@ async function applyUpdate(){
 // so players never see it. Keep these names working when the code moves around.
 if(/[?&]test\b/.test(location.search)) window.WGQ_TEST = {TOPICS, TOPIC, TOURS, TOUR, LOOKALIKES, SAY, GEO_ALIAS, WORLD_FACT, CAP, CAP_NOTE, POSTAL, loadMap, picSrc, MYSTERY_PLACES, mysteryTopic,
   mysteryClues: async (tid, n) => { T = TOPIC[tid]; M = await loadMap(T.map); ITEM = Object.fromEntries(M.items.map(i => [i.n, i])); return (await mysteryClues(n)).map(c => typeof c === 'string' ? c : 'FLAG'); },
+  guessMiles, guessPoints, guessFrame, guessSpot, GUESS_TOPIC_RE,
   facts: async () => { await loadFacts(); return FACTS; }, zoomTo: n => zoomToItems([n]), flags: async map => { await loadFlags(map); return FLAGURL; }};
 // the opening splash (index.html) stays for a moment, even when the game is ready at once, so it doesn't just flicker.
 // When its globe is turning (src/splash.js), it also stays until the turn is done, but never more than 3 seconds longer

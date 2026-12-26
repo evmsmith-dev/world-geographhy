@@ -17,6 +17,7 @@ const ICON = {
   clock: lineIcon('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.8h5"/>'),
   book: lineIcon('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zm0 0v13"/>'),
   pin: lineIcon('<path d="M12 21C7.5 15 5.5 12.5 5.5 9.3a6.5 6.5 0 0 1 13 0C18.5 12.5 16.5 15 12 21z"/><circle cx="12" cy="9.5" r="2.2"/>'),
+  target: lineIcon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
   pencil: lineIcon('<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/>'),
   test: lineIcon('<path d="M6 4.5h12v16H6zM9.5 3h5v3h-5zM9 13l2.2 2.2L15.5 11"/>'),
   flag: lineIcon('<path d="M5 21V4c5-2.5 8 2.5 14 0v10c-6 2.5-9-2.5-14 0"/>'),

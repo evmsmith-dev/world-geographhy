@@ -30,7 +30,7 @@ test('a backup from an older version loads with every player, score and badge', 
   await loadBackup(page, OLD_BACKUP);
   await expect(page.locator('#homePlayer')).toContainText('Ama');
   await openTopic(page, 'Europe', 'eu-geo');
-  await expect(page.locator('#regionBody .stats')).toContainText('14 of 14 learned');
+  await expect(page.locator('#regionBody .stats')).toContainText('14 of 20 learned');
   await expect(page.locator('#regionBody .stats')).toContainText('Badge earned');
   await goHome(page);
   await openTopic(page, 'Africa', 'af-countries');

@@ -1,4 +1,5 @@
 // Kids' progress is never lost: it survives a reload, backups save and load, and backups made by older versions still work.
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test, expect, newPlayer, openGame, goHome, openTopic, startMode, tapPlace, findTarget, savedAnswers } from './helpers.js';
 
@@ -46,6 +47,8 @@ test('a backup from an older version loads with every player, score and badge', 
 });
 
 test('a backup saved now loads back on another device', async ({page, browser}, info) => {
+  // Phones and tablets share the file instead; that has its own test.
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', {value: undefined}); });
   await newPlayer(page, 'Lena');
   await openTopic(page, 'World', 'world');
   await startMode(page, 'find');
@@ -54,7 +57,8 @@ test('a backup saved now loads back on another device', async ({page, browser}, 
   await goHome(page);
   await page.click('#homeSettings');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#doExport')]);
-  const file = info.outputPath('backup.json');
+  expect(download.suggestedFilename()).toMatch(/^geography-quiz-backup-\d{4}-\d\d-\d\d\.txt$/);
+  const file = info.outputPath('backup.txt');
   await download.saveAs(file);
   // "another device": a new browser with nothing saved
   const other = await browser.newContext({...info.project.use, baseURL: info.project.use.baseURL});
@@ -65,6 +69,58 @@ test('a backup saved now loads back on another device', async ({page, browser}, 
   await openTopic(page2, 'World', 'world');
   await expect(page2.locator('#regionStats')).toContainText('4 of 12 learned');
   await other.close();
+});
+
+test('on a phone or tablet, Save a backup opens the share sheet, and what was shared loads back', async ({page}, info) => {
+  await page.addInitScript(() => {
+    // like Android: .json files can't be shared
+    Object.defineProperty(navigator, 'canShare', {value: ({files}) => files.every(f => f.name.endsWith('.txt') && f.type === 'text/plain')});
+    Object.defineProperty(navigator, 'share', {value: async ({files}) => {
+      window.__shares = (window.__shares || 0) + 1;
+      if(window.__shareError) throw new DOMException('test', window.__shareError);
+      window.__shared = {name: files[0].name, text: await files[0].text()};
+    }});
+  });
+  await newPlayer(page, 'Lena');
+  await page.click('#homeSettings');
+  // closing the share sheet doesn't claim a backup was made
+  await page.evaluate(() => { window.__shareError = 'AbortError'; });
+  await page.click('#doExport');
+  await expect.poll(() => page.evaluate(() => window.__shares)).toBe(1);
+  await expect(page.locator('.toast').filter({hasText: 'Backup'})).toHaveCount(0);
+  // if the share sheet can't open, the backup is downloaded, so it's never lost
+  await page.evaluate(() => { window.__shareError = 'NotAllowedError'; });
+  const [fallback] = await Promise.all([page.waitForEvent('download'), page.click('#doExport')]);
+  expect(fallback.suggestedFilename()).toMatch(/\.txt$/);
+  await page.evaluate(() => { window.__shareError = null; });
+  await page.click('#doExport');
+  await expect(page.locator('.toast').filter({hasText: 'Backup shared'})).toBeVisible();
+  const shared = await page.evaluate(() => window.__shared);
+  expect(shared.name).toMatch(/^geography-quiz-backup-\d{4}-\d\d-\d\d\.txt$/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#doDownload')]);
+  expect(download.suggestedFilename()).toBe(shared.name);
+  const file = info.outputPath(shared.name);
+  await writeFile(file, shared.text);
+  await page.setInputFiles('#importFile', file);
+  await page.click('#dlgYes');
+  await expect(page.locator('.toast').filter({hasText: 'Backup loaded'})).toBeVisible();
+  await expect(page.locator('#homePlayer')).toContainText('Lena');
+});
+
+test.describe('on a computer', () => {
+  test.use({hasTouch: false, isMobile: false, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'});
+  test('Save a backup downloads it, with no share sheet', async ({page}) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'maxTouchPoints', {value: 0});
+      Object.defineProperty(navigator, 'canShare', {value: () => true});
+      Object.defineProperty(navigator, 'share', {value: async () => { throw new DOMException('should not share', 'AbortError'); }});
+      const mm = window.matchMedia.bind(window); window.matchMedia = q => q === '(any-pointer: coarse)' ? {matches: false} : mm(q);
+    });
+    await newPlayer(page);
+    await page.click('#homeSettings');
+    await expect(page.locator('#doDownload')).toHaveCount(0);
+    await Promise.all([page.waitForEvent('download'), page.click('#doExport')]);
+  });
 });
 
 test('progress saved under the old Central America map moves to North America', async ({page}) => {

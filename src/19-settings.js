@@ -13,8 +13,8 @@ function openSettings(){
     ${CAN_BUZZ ? `<div class="toggle"><div class="txt">Buzz<small>A small buzz for right and wrong answers.</small></div><button class="switch" role="switch" id="swBuzz" aria-checked="${p.buzz !== false}" aria-label="Buzz"></button></div>` : ''}
     <p class="muted" style="margin-top:8px;font-size:.9rem">These settings are just for ${esc(player.name)}.</p>
     <p class="sect">Backup</p>
-    <p class="muted" style="font-size:.95rem;margin-bottom:10px">Progress is saved only on this device. Save a backup file to keep it safe, or to move it to a new device.</p>
-    <div class="rowbtns" style="justify-content:flex-start"><button id="doExport">Save a backup</button><button id="doImport">Load a backup</button></div>
+    <p class="muted" style="font-size:.95rem;margin-bottom:10px">Progress is saved only on this device. Save a backup file to keep it safe${canShareFiles() ? ', in Google Drive, OneDrive or Files,' : ','} or to move it to a new device.</p>
+    <div class="rowbtns" style="justify-content:flex-start"><button id="doExport">Save a backup</button><button id="doImport">Load a backup</button>${canShareFiles() ? '<button id="doDownload">Download to this device</button>' : ''}</div>
     ${canInstall() ? `<p class="sect">App</p><p class="muted" style="font-size:.95rem;margin-bottom:10px">Put the game on your home screen. It opens like an app and works with no internet.</p><div class="rowbtns" style="justify-content:flex-start"><button id="doInstall">${ICON.phone} Install the game</button></div>` : ''}
     <p class="sect">About</p><div class="rowbtns" style="justify-content:flex-start"><button id="doAbout">About and privacy</button></div>
     <p class="muted" style="margin-top:18px;font-size:.85rem">World Geography Quiz · version ${esc(BUILD.slice(0,16).replace('T',' '))}</p>`});
@@ -26,16 +26,40 @@ function openSettings(){
   if(CAN_BUZZ) panel.querySelector('#swBuzz').onclick = async e => { player.prefs.buzz = player.prefs.buzz === false; e.currentTarget.setAttribute('aria-checked', String(player.prefs.buzz)); buzz('right'); await DB.put('players', player); };
   panel.querySelector('#doAbout').onclick = openAbout;
   panel.querySelector('#doExport').onclick = exportData;
+  const down = panel.querySelector('#doDownload'); if(down) down.onclick = () => downloadBackup();
   panel.querySelector('#doImport').onclick = () => $('importFile').click();
   const inst = panel.querySelector('#doInstall'); if(inst) inst.onclick = installGame;
 }
-async function exportData(){
+async function backupFile(){
   const data = {app:'world-geography-quiz', version:1, saved:new Date().toISOString()};
   for(const st of ['players','games','attempts','items']) data[st] = await DB.all(st);
-  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `geography-quiz-backup-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  // .txt: Android only shares some kinds of file, and not .json. (Load a backup still takes older .json backups.)
+  return new File([JSON.stringify(data)], `geography-quiz-backup-${today()}.txt`, {type:'text/plain'});
+}
+// Phones and tablets open the share sheet, where the player can pick Google Drive, OneDrive, Files and so on.
+// Computers download the file, which is simpler there.
+function canShareFiles(){
+  try{
+    const touch = isIos() || navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches;
+    return touch && !!navigator.share && navigator.canShare({files:[new File(['test'], 'test.txt', {type:'text/plain'})]});
+  }catch(e){ return false; }
+}
+async function exportData(){
+  if(!canShareFiles()) return downloadBackup();
+  const file = await backupFile();
+  try{ await navigator.share({files:[file]}); }
+  catch(e){
+    // AbortError: closed the share sheet. InvalidStateError: it's already open (a double tap).
+    if(!e || (e.name !== 'AbortError' && e.name !== 'InvalidStateError')) await downloadBackup(file);
+    return;
+  }
+  toast("Backup shared. Check that it's where you want it.");
+}
+async function downloadBackup(file){
+  file = file || await backupFile();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   toast('Backup saved to your downloads.');
 }
 $('importFile').addEventListener('change', async e => {

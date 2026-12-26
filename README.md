@@ -29,7 +29,7 @@ After it's published, GitHub can take a few more minutes before every device see
 ## Scores and backups
 
 Scores are saved only on the device, in the browser's storage for this site. Nothing is sent anywhere, except during Race a friend, Fill a map together, Border Hop and Closest Guess with a friend (the game says this too, under **About and privacy**, so keep both true): then the game (the places, each player's avatar number, times, and which places each one found or where they put their pins, no names) goes through Firebase, and is deleted a day later.
-Removing the app or clearing the browser's site data erases them, so use **⚙ Settings → Save a backup** before switching devices or reinstalling, and **Load a backup** afterward.
+Removing the app or clearing the browser's site data erases them, so use **⚙ Settings → Save a backup** before switching devices or reinstalling, and **Load a backup** afterward. The backup is a `.txt` file: phones and tablets open the share sheet, to save it to Google Drive, OneDrive, Files and so on (or tap **Download to this device**); computers download it. Older `.json` backups still load.
 
 ## Files
 

@@ -35,6 +35,9 @@ const LANDMARKS = {
     ['Plitvice Lakes', [15.6150, 44.8800], ['Croatia'], 'Croatia'],
     ["Giant's Causeway", [-6.5110, 55.2210], ['United Kingdom'], 'the United Kingdom'],
     ['Geirangerfjord', [7.1000, 62.1100], ['Norway'], 'Norway', {noThe: 1}],
+    ['Thingvellir', [-21.1300, 64.2560], ['Iceland'], 'Iceland', {noThe: 1}],
+    ['Surtsey', [-20.6050, 63.3030], ['Iceland'], 'Iceland', {noThe: 1, sea: 1}], // an island off the south coast
+    ['Vatnajökull', [-16.8000, 64.4000], ['Iceland'], 'Iceland', {noThe: 1}],
   ],
   africa: [
     ['Pyramids of Giza', [31.1342, 29.9792], ['Egypt'], 'Egypt'],
@@ -130,6 +133,7 @@ const LANDMARKS = {
 // Big Ben is part of the Palace of Westminster, Christ the Redeemer of Rio's landscapes, the Alamo of the San Antonio Missions.
 const WORLD_HERITAGE = new Set(['Eiffel Tower', 'Colosseum', 'Big Ben', 'Leaning Tower of Pisa', 'Acropolis', 'Sagrada Família', 'Stonehenge',
   'Neuschwanstein Castle', 'Kremlin', 'Venice', 'Pompeii', 'Mont-Saint-Michel', 'Alhambra', 'Plitvice Lakes', "Giant's Causeway", 'Geirangerfjord',
+  'Thingvellir', 'Surtsey', 'Vatnajökull',
   'Pyramids of Giza', 'Abu Simbel', 'Mount Kilimanjaro', 'Victoria Falls', 'Table Mountain', 'Great Mosque of Djenné', 'Great Zimbabwe',
   'Rock Churches of Lalibela', 'Serengeti', 'Timbuktu', 'Okavango Delta', 'Tsingy de Bemaraha',
   'Great Wall of China', 'Taj Mahal', 'Mount Everest', 'Angkor Wat', 'Petra', 'Mount Fuji', 'Terracotta Army', 'Borobudur', 'Ha Long Bay',

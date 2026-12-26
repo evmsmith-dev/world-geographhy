@@ -224,4 +224,35 @@ export default {
   <rect y="100" width="200" height="60" fill="#2f6f92"/><path d="M12,112 h26 M150,114 h34 M20,148 h36 M140,150 h40" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>
   <path d="M52,126 H150 L142,142 H62 Z" fill="#fff"/><path d="M58,138 H145 L142,142 H62 Z" fill="#c8452f"/><rect x="70" y="116" width="60" height="10" fill="#f3f3f0"/><rect x="82" y="108" width="36" height="8" fill="#e6e6e0"/><rect x="96" y="99" width="9" height="9" fill="#c8452f"/>
   <g fill="#2f5b77">${repeat(9, i => `<rect x="${74 + i * 6}" y="119" width="3.5" height="3.5"/>`)}${repeat(12, i => `<circle cx="${66 + i * 6.5}" cy="131" r="1.5"/>`)}</g>`],
+
+'Thingvellir': [COLD, `
+  ${cloud(44, 24)}${cloud(150, 30, .8)}
+  ${peak(40, 50, 60, 92, '#8296ad', 14)}${peak(118, 44, 74, 92, '#7488a0', 18)}
+  <rect y="84" width="200" height="20" fill="#4f93b8"/><path d="M110,92 h26 M150,97 h30" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  <path d="M0,98 Q60,92 110,100 T200,100 V160 H0 Z" fill="#8fae5e"/>
+  <path d="M0,62 L16,56 L30,66 L44,62 L56,78 L70,82 L78,104 L84,160 H0 Z" fill="#4f4a4c"/><path d="M0,62 L16,56 L30,66 L44,62 L56,78 L70,82 L74,92 L52,90 L38,76 L18,72 L0,76 Z" fill="#7da356"/>
+  <path d="M14,78 V160 M34,82 V160 M52,96 L56,160 M68,100 L72,160" stroke="#332f31" stroke-width="2.4" fill="none"/>
+  <path d="M200,84 L184,80 L170,92 L156,94 L146,112 L134,160 H200 Z" fill="#5a5457"/><path d="M200,84 L184,80 L170,92 L156,94 L149,106 L166,104 L180,94 L200,98 Z" fill="#7da356"/>
+  <path d="M182,102 V160 M164,110 L160,160 M150,116 L144,160" stroke="#3b3639" stroke-width="2.4" fill="none"/>
+  <path d="M84,160 Q92,130 102,104 H112 Q118,132 134,160 Z" fill="#d9c79b"/>
+  <g><circle cx="106" cy="124" r="3.6" fill="#e2b48c"/><path d="M101,138 V131 Q106,125 111,131 V138 Z" fill="#c8452f"/><path d="M104,138 V146 M108,138 V146" stroke="#2c4a78" stroke-width="2.6" stroke-linecap="round"/></g>`],
+
+'Surtsey': [['#6f8fae', '#f3d9b8'], `
+  <g fill="#6a6670"><circle cx="100" cy="44" r="17"/><circle cx="82" cy="30" r="17"/><circle cx="118" cy="28" r="19"/><circle cx="98" cy="12" r="22"/><circle cx="136" cy="10" r="19"/><circle cx="64" cy="10" r="16"/></g><g fill="#8b8791"><circle cx="92" cy="36" r="10"/><circle cx="110" cy="18" r="13"/><circle cx="78" cy="14" r="10"/><circle cx="134" cy="6" r="11"/></g>
+  <g stroke="#ff8a3c" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M96,74 Q90,54 76,52 M100,72 V46 M104,74 Q110,54 126,54"/></g><g fill="#ffc24a"><circle cx="70" cy="58" r="2.6"/><circle cx="132" cy="60" r="2.6"/><circle cx="86" cy="46" r="2.2"/><circle cx="116" cy="46" r="2.2"/></g>
+  <path d="M34,118 Q66,108 88,74 Q100,80 112,74 Q134,108 168,118 Z" fill="#3d383c"/><path d="M112,74 Q134,108 168,118 H122 Q118,96 112,74 Z" fill="rgba(0,0,0,.2)"/>
+  <path d="M92,77 Q100,81 108,77 Q106,92 114,104 L110,118 H100 Q104,104 97,96 Q94,88 92,77 Z" fill="#f0602c"/><path d="M97,79 Q100,81 103,79 Q102,92 108,104 L106,118 Q108,104 101,94 Z" fill="#ffc24a"/>
+  ${water(114, '#2f6f92')}
+  <g fill="#fff" opacity=".85"><ellipse cx="104" cy="116" rx="16" ry="5"/><ellipse cx="92" cy="113" rx="8" ry="5"/><ellipse cx="118" cy="112" rx="9" ry="6"/></g>
+  <g stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M22,60 q6,-6 10,0 q4,-6 10,0 M158,74 q5,-5 9,0 q4,-5 9,0"/></g>`],
+
+'Vatnajökull': [['#8fb8dc', '#eef6fb'], `
+  ${cloud(50, 22)}${cloud(160, 28, .8)}
+  <path d="M0,60 Q50,36 100,42 T200,52 V110 H0 Z" fill="#f7fbfd"/><path d="M0,60 Q50,36 100,42 T200,52 V60 Q150,48 100,52 T0,72 Z" fill="#dcebf4"/>
+  <path d="M0,72 L20,64 L42,100 L52,118 H0 Z" fill="#5d6470"/><path d="M200,64 L176,60 L156,98 L148,118 H200 Z" fill="#525966"/>
+  <path d="M62,48 Q100,42 138,50 Q146,86 166,114 H34 Q58,84 62,48 Z" fill="#dff0f8"/>
+  <g stroke="#8fc3de" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M70,62 Q100,72 130,62 M64,78 Q100,90 137,78 M54,96 Q100,110 146,96 M86,52 Q82,84 68,112 M114,52 Q118,84 132,112"/></g>
+  ${water(112, '#3f8fb0')}
+  <g><path d="M22,130 L34,112 L46,116 L56,130 Z" fill="#c9ecf7"/><path d="M34,112 L46,116 L56,130 H40 Z" fill="#8fd0e8"/><path d="M84,142 L98,116 L112,122 L124,142 Z" fill="#dff5fb"/><path d="M98,116 L112,122 L124,142 H104 Z" fill="#9bd6ec"/><path d="M148,132 L158,118 L170,120 L180,132 Z" fill="#c9ecf7"/><path d="M158,118 L170,120 L180,132 H164 Z" fill="#8fd0e8"/></g>
+  <g transform="translate(46,150)"><path d="M-20,2 Q-14,-10 2,-9 Q14,-9 20,-16 Q28,-18 28,-10 Q26,0 12,3 Z" fill="#6f6a6c"/><path d="M-20,2 l-9,-6 l1,9 Z" fill="#6f6a6c"/><circle cx="23" cy="-12" r="1.5" fill="#1f1c1e"/></g>`],
 };

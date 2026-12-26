@@ -14,9 +14,9 @@ const stampDate = ms => new Date(ms).toLocaleDateString(undefined, {day:'numeric
 // seen: where a player's stamps are kept, so a game can tell which ones are new
 const STAMP_BOOKS = {
   passport: {title:'Passport', one:'passport stamp', open:'See passport', what:'A landmark in', seen:'stamps', list: passportOf, pages: () => LANDMARK_TOPICS.map(t => t.group),
-    empty:'Learn a landmark to get your first stamp!', how:'Get a landmark right to stamp it, in Find it, Practice, a Test, the Daily 10 or the World Tour.'},
+    empty:'Learn a landmark to get your first stamp!', how:'Get a landmark right to stamp it, in Find it, Practice, a Test, the Daily 10 or the World Tour, or with 100 points in Closest Guess.'},
   ranger: {title:'Park Ranger book', one:'park stamp', open:'See ranger book', what:'A national park in', seen:'parkStamps', list: parkStampsOf, pages: () => Object.keys(PARK_PARTS).map(parkPage),
-    empty:'Learn a park to get your first stamp!', how:'Get a national park right to stamp it, in Find it, Practice, a Test or the Daily 10.'},
+    empty:'Learn a park to get your first stamp!', how:'Get a national park right to stamp it, in Find it, Practice, a Test or the Daily 10, or with 100 points in Closest Guess.'},
 };
 const PARK_INK = ['#1f6f8b', '#2e7d4f', '#b5651d', '#7b4fa0', '#c0392b', '#2c5aa0'];
 const parkPage = part => ({Pacific:'Pacific Coast', Rockies:'Rocky Mountains', East:'The East', Midwest:'The Midwest', Southwest:'The Southwest'})[part] || part;

@@ -1000,3 +1000,20 @@ h2.more{font-size:1.2rem;margin-top:10px}
 .about ul{margin:0 0 10px;padding-left:1.2em;display:grid;gap:8px;line-height:1.4}
 .about p{line-height:1.45}
 .about a{color:var(--btn);font-weight:700}
+
+/* Closest Guess (src/27-closest-guess.js): the countries or states without the places, and the pins on top */
+.map.guessing{cursor:crosshair}
+.map.guessing .st{pointer-events:none}
+.map.guessing :is(.dot,.leader),.map.guessing .st:is(.park,.city,.landmark):not(.here){display:none}
+.map.guessing .st:is(.park,.city,.landmark).here{fill:color-mix(in srgb,var(--ok) 55%,#fff)}
+.guesses{pointer-events:none}
+.guesses .gpin path{fill:var(--sel);stroke:var(--deepink);stroke-width:1.6} .guesses .gpin circle{fill:#fff}
+.guesses .gtarget circle{fill:var(--ok);stroke:#fff;stroke-width:2} .guesses .gtarget path{fill:#fff}
+.guesses .gline{stroke:var(--deepink);stroke-width:2.5;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.findq .gask{font-size:clamp(1.3rem,5vw,1.8rem)}
+.findq .gof{color:var(--muted);font-family:var(--body);font-weight:500;letter-spacing:0}
+.findq #lockGuess{margin-top:8px;min-width:160px;font-family:var(--body);letter-spacing:0}
+.grows{display:block;max-width:420px;margin:14px auto;text-align:left}
+.grows > span{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.grows > span > :first-child{flex:1} .grows i{font-style:normal;color:var(--muted);white-space:nowrap} .grows > span > :last-child{min-width:2.2em;text-align:right}
+#scrPlay.compact .findq img.seen{display:none}

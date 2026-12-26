@@ -125,6 +125,7 @@ async function dailyShow(){
   $('tally').innerHTML = `<b>${DAILY.right}</b> right${runBar()}`;
   feedback('');
   if(q.style === 'mystery') return mysteryShow(q);
+  if(q.style === 'closest') return closestShow(q); // src/27-closest-guess.js
   const fq = $('findQ'), ch = $('choices');
   if(q.style === 'find'){
     $('sub').textContent = DAILY.clock ? 'Tap the right place on the map. Quick!' : 'Tap the right place on the map. You get 2 tries.';
@@ -217,7 +218,7 @@ async function dailyFinish(){
   checkBadges();
 }
 $('dailyHome').onclick = () => popLayer();
-// "Play again" on the end screen of Beat the Clock and Mystery Country
+// "Play again" on the end screen of Beat the Clock, Mystery Country and Closest Guess
 $('dailyDone').addEventListener('click', e => { if(!e.target.closest('#runAgain') || !DAILY || !DAILY.again) return; const again = DAILY.again; popLayer(() => again()); });
 
 // ---- badges ----

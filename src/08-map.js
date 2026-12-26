@@ -26,7 +26,7 @@ function drawMap(){
   NAMES = M.items.map(i => i.n).sort();
   ORDER = M.items.slice().sort((a,b) => a.c[0]-b.c[0]).map(i => i.n);
   const path = i => `<path class="st ${kindClass(i)}" d="${i.d}" data-n="${esc(i.n)}" tabindex="0" role="button"/>`;
-  $('scrPlay').dataset.place = T.group; $('scrPlay').toggleAttribute('data-geo', landWater()); svg.classList.remove('finding'); // the place's color, and Find it's colors (paint in 09-game.js)
+  $('scrPlay').dataset.place = T.group; $('scrPlay').toggleAttribute('data-geo', landWater()); svg.classList.remove('finding', 'guessing'); GUESS = null; // the place's color, and Find it's colors (paint in 09-game.js)
   // the shallow water along every coast, drawn as a wide pale line behind the land
   const shore = (M.other || '') + (M.bgland || '') + M.items.filter(i => kindClass(i).startsWith('land ') && !i.dot).map(i => i.d).join('');
   // bottom to top: sea, oceans and seas, shallow water, other land, the countries' gray background (Land & Water), then places on land
@@ -124,6 +124,7 @@ function setVB(v){
   for(const k in DOTS) DOTS[k].setAttribute('r', r.toFixed(2));
   if(EXPLORE) exploreScale();
   placeTag(); // the name on the map (src/25-play-feel.js)
+  if(GUESS) placeGuesses(); // Closest Guess's pins (src/27-closest-guess.js)
   const full = w >= VW-0.5;
   $('zOut').disabled = full; $('zFit').disabled = full; $('zIn').disabled = w <= MINW+0.5;
   svg.classList.toggle('zoomed', !full);
@@ -178,7 +179,8 @@ function endPointer(e){
   if(!pts.has(e.pointerId)) return;
   const tap = e.type==='pointerup' && pts.size===1 && !dragged;
   pts.delete(e.pointerId);
-  if(tap){ let n;
+  if(tap && closestOn()) closestTap(e.clientX, e.clientY); // Closest Guess: any spot on the map, not a place
+  else if(tap){ let n;
     if(e.pointerType === 'mouse'){ const el = document.elementFromPoint(e.clientX, e.clientY), p = el && el.closest && el.closest('.st'); n = p && p.dataset.n; } // a mouse is exact
     else { const under = placeUnder(e.clientX, e.clientY); n = dotNear(e.clientX, e.clientY, under) || riverNear(e.clientX, e.clientY, under) || under; }
     if(n) select(n); }

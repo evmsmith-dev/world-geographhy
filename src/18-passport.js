@@ -26,31 +26,34 @@ const datesOf = async (pid, topic) => Object.fromEntries((await DB.byPT('items',
 async function passportOf(pid){
   return (await Promise.all(LANDMARK_TOPICS.map(async (t, ti) => {
     const m = await loadMap(t.map), got = await datesOf(pid, t.id);
-    return m.items.map(i => ({n: i.n, label: i.n, where: i.where, mark: i.where.replace(/^the /, ''), group: t.group, ink: STAMP_INK[ti % STAMP_INK.length], at: got[i.n] || null}));
+    return m.items.map(i => ({n: i.n, label: i.n, where: i.where, mark: i.where.replace(/^the /, ''), group: t.group, ink: STAMP_INK[ti % STAMP_INK.length], wh: i.wh, at: got[i.n] || null}));
   }))).flat();
 }
 // every national park, part by part, the same way. Its postmark has its states' postal codes
 async function parkStampsOf(pid){
   const m = await loadMap('usparks'), got = await datesOf(pid, 'us-parks');
   return Object.entries(PARK_PARTS).flatMap(([part, parks], k) => parks.map(n => { const where = m.by[n].where;
-    return {n, label: n.replace(/ National Park$/, ''), where, mark: where.split(/, | and /).map(x => POSTAL[x]).join(' '), group: parkPage(part), ink: PARK_INK[k], at: got[n] || null}; }));
+    return {n, label: n.replace(/ National Park$/, ''), where, mark: where.split(/, | and /).map(x => POSTAL[x]).join(' '), group: parkPage(part), ink: PARK_INK[k], wh: m.by[n].wh, at: got[n] || null}; }));
 }
 // how many stamps a player has, in both books
 const stampCount = async pid => (await Promise.all(Object.values(STAMP_BOOKS).map(b => b.list(pid)))).flat().filter(s => s.at).length;
 
+// World Heritage: a medal on the places that are on UNESCO's World Heritage List (wh in the maps' data)
+const heritageLine = () => `<p class="whline">${ICON.heritage} <span><b>World Heritage site</b>: one of the world's special places, kept safe for everyone</span></p>`;
 // one stamp: the drawing with a postmark, or a blurred drawing to look forward to
 const stampHtml = (s, small) => small ? `<span class="stamp on small" style="--tilt:${((s.n.length * 7) % 9) - 4}deg">${picImg(s.n, '', '')}</span>` // inside the home card's button
   : s.at
-  ? `<button class="stamp on" data-stamp="${esc(s.n)}" aria-label="${esc(s.n)}, stamped ${esc(stampDate(s.at))}" style="--tilt:${((s.n.length * 7) % 9) - 4}deg;--ink:${s.ink}">
-      ${picImg(s.n, '', '')}<span class="pmark" aria-hidden="true"><b>${esc(s.mark)}</b>${esc(dateFmt(s.at))}</span><span class="sn">${esc(s.label)}</span></button>`
+  ? `<button class="stamp on" data-stamp="${esc(s.n)}" aria-label="${esc(s.n)}, ${s.wh ? 'a World Heritage site, ' : ''}stamped ${esc(stampDate(s.at))}" style="--tilt:${((s.n.length * 7) % 9) - 4}deg;--ink:${s.ink}">
+      ${picImg(s.n, '', '')}<span class="pmark" aria-hidden="true"><b>${esc(s.mark)}</b>${esc(dateFmt(s.at))}</span>${s.wh ? ICON.heritage : ''}<span class="sn">${esc(s.label)}</span></button>`
   : `<span class="stamp off" role="img" aria-label="A stamp not collected yet">${picImg(s.n, '', '')}<span class="sn">Not yet</span></span>`;
 
 let stampsToShow = []; // stamps earned since their book was last open: they thump down when it opens
 async function openPassport(which = 'passport'){
-  const book = STAMP_BOOKS[which], all = await book.list(player.id), got = all.filter(s => s.at).length;
+  const book = STAMP_BOOKS[which], all = await book.list(player.id), got = all.filter(s => s.at).length, heritage = all.filter(s => s.wh);
   const panel = openPanel({kind:'full', title:`${player.name}'s ${book.title}`, html:`<div class="passport ${which}">
     <p class="muted">${got} of ${all.length} stamps. ${book.how}</p>
     <div class="meter" role="img" aria-label="${got} of ${all.length} stamps"><i style="width:${Math.round(100 * got / all.length)}%"></i></div>
+    <p class="whline">${ICON.heritage} <span><b>World Heritage sites: ${heritage.filter(s => s.at).length} of ${heritage.length}</b>. Stamps with this medal are some of the world's special places, kept safe for everyone.</span></p>
     ${book.pages().map(g => ({g, list: all.filter(s => s.group === g)})).map(({g, list}) => `<section class="ppage"><h3>${esc(g)} <span class="muted">${list.filter(s => s.at).length} of ${list.length}</span></h3>
       <div class="stamps">${list.map(s => stampHtml(s)).join('')}</div></section>`).join('')}</div>`});
   const news = stampsToShow.map(n => panel.querySelector(`[data-stamp="${CSS.escape(n)}"]`)).filter(Boolean); stampsToShow = stampsToShow.filter(n => !all.some(s => s.n === n)); // the other book's wait for it
@@ -65,6 +68,7 @@ async function openStamp(s, book){
   const fact = FACTS && FACTS.geo && FACTS.geo[s.n];
   const panel = openPanel({kind:'center', label:s.n, html:`<div class="stampbig" style="--ink:${s.ink}">${picImg(s.n, 'big', `A drawing of ${s.n}`)}
     <h2>${esc(s.n)} ${sayBtn(s.n, [s.n])}</h2><p class="muted">${book.what} ${esc(s.where)} · Stamped ${esc(stampDate(s.at))}</p>
+    ${s.wh ? heritageLine() : ''}
     ${fact ? `<p class="fact"><span class="fk">${ICON.bulb} Did you know?</span>${esc(fact)}</p>` : ''}
     <button class="primary" data-close>OK</button></div>`});
   panel.querySelector('[data-close]').onclick = () => popLayer();

@@ -1,4 +1,5 @@
-import {cloud, sun, repeat} from './common.mjs';
+import {cloud, sun, arches, repeat} from './common.mjs';
+import {DAY, DUSK, water, volcano} from './pieces.mjs';
 // the hummingbird drawn on the Nazca desert: one half, mirrored for the other
 const birdHalf = `M100,40 Q108,44 106,58 L104,64 L150,48 L172,40 L160,54 L176,52 L162,64 L176,66 L158,74 L104,84 L106,108 L118,128 L110,130 L104,118 L102,134`;
 export default {
@@ -92,4 +93,27 @@ export default {
     <path d="${birdHalf}"/><path d="${birdHalf}" transform="translate(200 0) scale(-1 1)"/>
     <path d="M100,40 V6"/>
   </g>`],
+
+'Galápagos Islands': [DAY, `
+  ${cloud(40, 28)}${cloud(160, 36, .8)}
+  ${water(82, '#2f97b8')}${volcano(150, 48, 62, 92, '#6f8a6a', 11)}
+  <path d="M0,112 Q60,100 120,110 T200,106 V160 H0 Z" fill="#8a7f5c"/><path d="M0,132 Q80,122 200,130 V160 H0 Z" fill="#7da356"/>
+  <g transform="translate(92,136)"><path d="M-44,8 V-6 H-28 V8 Z M20,8 V-6 H36 V8 Z" fill="#6f6a55"/><path d="M-50,-4 Q-46,-52 -4,-54 Q38,-52 44,-4 Z" fill="#5f5236"/><path d="M-50,-4 H44 V-10 H-49 Z" fill="#463b26"/><path d="M-22,-46 L-12,-28 L12,-28 L20,-46 M-12,-28 L-20,-10 M12,-28 L20,-10 M-12,-28 L-38,-26 M12,-28 L36,-26" stroke="#8d7b52" stroke-width="2.5" fill="none"/><path d="M40,-10 Q54,-14 56,-32 Q56,-46 68,-46 Q82,-45 80,-35 Q78,-29 68,-29 Q66,-8 46,0 Z" fill="#7d7760"/><circle cx="71" cy="-39" r="2" fill="#1f1c14"/><path d="M80,-34 Q74,-31 69,-33" stroke="#4a4534" stroke-width="1.5" fill="none"/></g>
+  <g transform="translate(26,106)"><path d="M-8,10 Q-12,-10 0,-12 Q12,-10 8,10 Z" fill="#f4f0e6"/><path d="M-8,8 Q-12,-6 -4,-10 L-2,8 Z" fill="#6b5a48"/><circle cx="1" cy="-16" r="5" fill="#f4f0e6"/><path d="M5,-17 l9,2 l-9,2 Z" fill="#6f97b8"/><circle cx="2.5" cy="-17" r="1" fill="#222"/><path d="M-3,10 v5 h-5 M4,10 v5 h6" stroke="#2f9fd8" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`],
+
+'Easter Island': [DUSK, `
+  ${sun(38, 60, 15, '#fbe08a')}<rect y="78" width="200" height="30" fill="#4d8fb0"/><path d="M8,88 h26 M60,94 h30 M150,90 h34" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  <path d="M0,104 Q100,92 200,104 V160 H0 Z" fill="#8fae5e"/>
+  <path d="M8,132 H194 L198,144 H4 Z" fill="#7d7468"/><path d="M8,132 H194 M40,132 v12 M76,132 v12 M112,132 v12 M150,132 v12" stroke="#5f574c" stroke-width="1.5"/>
+  ${[[34, .82, 0], [78, 1, 1], [124, .92, 0], [168, .8, 0]].map(([x, s, hat]) => `<g transform="translate(${x},133) scale(${s})"><path d="M-19,0 V-30 Q-20,-38 -14,-40 L-16,-84 Q-14,-94 0,-94 Q14,-94 16,-84 L14,-40 Q20,-38 19,-30 V0 Z" fill="#857b6e"/><path d="M4,-94 Q14,-94 16,-84 L14,-40 Q20,-38 19,-30 V0 H8 Z" fill="rgba(0,0,0,.13)"/><path d="M-14,-78 H14 V-72 Q8,-68 4,-72 L6,-54 Q0,-49 -6,-54 L-4,-72 Q-8,-68 -14,-72 Z" fill="#5f574c"/><path d="M-3,-76 L-5,-55 H5 L3,-76 Z" fill="#9a8f80"/><path d="M-7,-46 H7" stroke="#5f574c" stroke-width="2.5" stroke-linecap="round"/><path d="M-16,-76 L-19,-54 L-15,-50 M16,-76 L19,-54 L15,-50" stroke="#6f665a" stroke-width="3" fill="none"/>${hat ? '<path d="M-15,-93 V-107 Q0,-113 15,-107 V-93 Z" fill="#a8503a"/>' : ''}</g>`).join('')}
+  <path d="M0,146 Q100,140 200,146 V160 H0 Z" fill="#76984c"/>`],
+
+'Walled City of Cartagena': [['#8fd0ec', '#fdeccb'], `
+  ${cloud(150, 26, .8)}
+  <g stroke="rgba(0,0,0,.12)"><rect x="14" y="62" width="34" height="50" fill="#f0a04b"/><rect x="48" y="52" width="32" height="60" fill="#f3d36b"/><rect x="122" y="56" width="34" height="56" fill="#e87f6f"/><rect x="156" y="64" width="34" height="48" fill="#7fb4d8"/></g><g fill="#b5533a"><path d="M10,62 L18,52 H44 L52,62 Z M46,52 L52,43 H76 L82,52 Z M120,56 L126,46 H152 L158,56 Z M154,64 L160,55 H186 L194,64 Z"/></g>
+  ${arches(20, 2, 14, 8, 70, 84, '#5b3a2c')}${arches(54, 2, 13, 8, 60, 76, '#5b3a2c')}${arches(128, 2, 14, 8, 64, 80, '#5b3a2c')}${arches(162, 2, 13, 8, 72, 86, '#5b3a2c')}
+  <rect x="84" y="46" width="34" height="68" fill="#f4c64f" stroke="#c99a2f"/><rect x="88" y="26" width="26" height="21" fill="#f7d676" stroke="#c99a2f"/><path d="M88,26 Q90,8 101,5 Q112,8 114,26 Z" fill="#d9653f"/><path d="M101,6 V-1" stroke="#5b3a2c" stroke-width="1.8"/><circle cx="101" cy="62" r="8.5" fill="#fffaf0" stroke="#8a6a2a" stroke-width="1.5"/><path d="M101,62 v-5 M101,62 l4,2" stroke="#333" stroke-width="1.4"/><path d="M95,44 v-9 a6,6 0 0 1 12,0 v9 Z" fill="#5b3a2c"/>
+  <path d="M0,96 H200 V134 H0 Z" fill="#c9b48c"/><g fill="#c9b48c">${repeat(13, i => `<rect x="${2 + i * 16}" y="89" width="10" height="9"/>`)}</g><path d="M0,108 H200 M0,121 H200 M24,96 v12 M60,108 v13 M34,121 v13 M140,108 v13 M168,96 v12 M176,121 v13" stroke="#a08a62" stroke-width="1.3"/>
+  ${arches(76, 3, 18, 13, 108, 134, '#5b4a34')}
+  <rect y="133" width="200" height="27" fill="#3fa0b8"/><path d="M12,142 h28 M72,146 h34 M148,142 h34 M36,153 h30 M120,154 h30" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>`],
 };

@@ -110,7 +110,7 @@ test('the All Landmarks tour has a "Which country?" way to play, and only that t
   await startTourMode(page, 'country');
   await expect(page.locator('#chipText')).toContainText('All Landmarks: Which country?');
   for(let i = 0; i < 3; i++){
-    await expect(page.locator('#chipText')).toContainText(`Question ${i + 1} of 52`);
+    await expect(page.locator('#chipText')).toContainText(`Question ${i + 1} of 80`);
     await expect(page.locator('#selLabel')).toHaveText('Pick the country');
     await answerRun(page);
   }

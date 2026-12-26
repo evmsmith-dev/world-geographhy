@@ -181,7 +181,7 @@ function endPointer(e){
   if(!pts.has(e.pointerId)) return;
   const tap = e.type==='pointerup' && pts.size===1 && !dragged;
   pts.delete(e.pointerId);
-  if(tap && closestOn()) closestTap(e.clientX, e.clientY); // Closest Guess: any spot on the map, not a place
+  if(tap && pinGame()) pinTap(e.clientX, e.clientY); // Closest Guess: any spot on the map, not a place
   else if(tap){ let n;
     if(e.pointerType === 'mouse'){ const el = document.elementFromPoint(e.clientX, e.clientY), p = el && el.closest && el.closest('.st'); n = p && p.dataset.n; } // a mouse is exact
     else { const under = placeUnder(e.clientX, e.clientY); n = dotNear(e.clientX, e.clientY, under) || riverNear(e.clientX, e.clientY, under) || under; }

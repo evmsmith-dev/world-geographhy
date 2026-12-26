@@ -103,6 +103,7 @@ function showGuesses(guesses, target){
   if(target) el.querySelector('text').textContent = target.name;
   svg.appendChild(el); GUESS = {el, guesses, target}; placeGuesses();
 }
+function clearGuesses(){ if(GUESS) GUESS.el.remove(); GUESS = null; }
 // pins, lines and the name keep their size on the screen; setVB (src/08-map.js) calls this as the map moves
 function placeGuesses(){
   const {el, guesses, target} = GUESS, u = mapUnit(), put = (e, [x, y]) => e.setAttribute('transform', `translate(${x} ${y}) scale(${u * 1.2})`);
@@ -127,6 +128,33 @@ function frameGuesses(){
   animateTo({x:(x0 + x1 - w) / 2, y:(y0 + y1 - w * VH / VW) / 2, w});
 }
 
+// the map with no places on it to tap: only the countries or states
+function guessingMap(){ svg.classList.add('guessing'); svg.querySelectorAll('path.st').forEach(p => ['tabindex', 'role'].forEach(a => p.removeAttribute(a))); }
+// what to look for: "Find the Eiffel Tower" with its drawing, or "Find Nairobi, the capital of Kenya"
+function guessQuestion(n){
+  const name = key(n);
+  return (T.landmarks ? picImg(n, 'big', `A drawing of ${the(n)}`) : '') +
+    `<span class="gask">${esc(T.showsItem ? `Find ${name}` : findAsk(n))} ${sayBtn(name, [name])}</span>${T.showsItem ? `<span class="gof">the capital of ${esc(n)}</span>` : ''}`;
+}
+// the player's pin, alone or online (src/28-closest-online.js). Both games keep it in the same way: at (where it is) and
+// shown (true when it can't be moved anymore)
+const closestOn = () => !!DAILY && !!DAILY.qs && !!DAILY.qs[DAILY.i] && DAILY.qs[DAILY.i].style === 'closest' && !!DAILY.frame;
+const pinGame = () => duelOn() ? DUEL : closestOn() ? DAILY : null;
+// a tap (or the arrow keys) puts the pin there; it can still be moved
+function dropPin(at){
+  const R = pinGame(); if(!R || R.shown) return;
+  R.at = [Math.max(0, Math.min(VW, at[0])), Math.max(0, Math.min(VH, at[1]))];
+  showGuesses([{at: R.at}]); $('lockGuess').disabled = false;
+}
+const pinTap = (cx, cy) => { if(!pinGame().shown) sound('tap'); dropPin(toSvg(cx, cy)); };
+document.addEventListener('keydown', e => {
+  const way = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key], R = way && pinGame();
+  if(!R || R.shown || overlays.length) return;
+  e.preventDefault();
+  const step = vb.w * (e.shiftKey ? .005 : .02), [x, y] = R.at || [vb.x + vb.w / 2, vb.y + vb.h / 2];
+  dropPin(R.at ? [x + way[0] * step, y + way[1] * step] : [x, y]);
+});
+
 // ---- the game for one player ----
 const guessKey = (t, part) => part ? `${t.id}@${part}` : t.id;
 const guessBest = (t, part) => (player.closest || {})[guessKey(t, part)] || 0;
@@ -142,34 +170,17 @@ async function startClosest(tid, part){
 function closestShow(q){
   const R = DAILY;
   R.at = null; R.shown = false; R.frame = guessFrame(T, M, R.part);
-  svg.classList.add('guessing'); svg.querySelectorAll('path.st').forEach(p => ['tabindex', 'role'].forEach(a => p.removeAttribute(a)));
+  guessingMap();
   $('chipText').innerHTML = `Closest Guess<small>Place ${R.i + 1} of ${R.qs.length} · ${esc(R.part ? `${partTitle(T.group, R.part)} ${T.tab}` : T.name)}</small>`;
   $('tally').innerHTML = `<b>${R.points}</b> points${runBar()}`;
   $('sub').textContent = 'Tap where you think it is.';
   $('selLabel').textContent = 'Where is it?';
   $('choices').hidden = true; $('choices').innerHTML = '';
-  const name = key(q.n), fq = $('findQ'); fq.hidden = false;
-  fq.innerHTML = (T.landmarks ? picImg(q.n, 'big', `A drawing of ${the(q.n)}`) : '') +
-    `<span class="gask">${esc(T.showsItem ? `Find ${name}` : findAsk(q.n))} ${sayBtn(name, [name])}</span>${T.showsItem ? `<span class="gof">the capital of ${esc(q.n)}</span>` : ''}
-    <button class="primary" id="lockGuess" disabled>Lock it in</button>`;
+  const fq = $('findQ'); fq.hidden = false;
+  fq.innerHTML = `${guessQuestion(q.n)}<button class="primary" id="lockGuess" disabled>Lock it in</button>`;
   $('lockGuess').onclick = () => { if(DAILY !== R) return; if(R.shown) closestNext(); else closestLock(); };
   dailyPaint(); setVB(R.frame); showWholeMap(true); moveQuestion();
 }
-// a tap (or the arrow keys) puts the pin there; it can still be moved
-function closestPin(at){
-  const R = DAILY; if(R.shown) return;
-  R.at = [Math.max(0, Math.min(VW, at[0])), Math.max(0, Math.min(VH, at[1]))];
-  showGuesses([{at: R.at}]); $('lockGuess').disabled = false;
-}
-const closestTap = (cx, cy) => { if(!DAILY.shown) sound('tap'); closestPin(toSvg(cx, cy)); };
-const closestOn = () => !!DAILY && !!DAILY.qs && !!DAILY.qs[DAILY.i] && DAILY.qs[DAILY.i].style === 'closest' && !!DAILY.frame;
-document.addEventListener('keydown', e => {
-  const way = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key];
-  if(!way || !closestOn() || DAILY.shown || overlays.length) return;
-  e.preventDefault();
-  const step = vb.w * (e.shiftKey ? .005 : .02), [x, y] = DAILY.at || [vb.x + vb.w / 2, vb.y + vb.h / 2];
-  closestPin(DAILY.at ? [x + way[0] * step, y + way[1] * step] : [x, y]);
-});
 function closestLock(){
   const R = DAILY, q = R.qs[R.i], it = ITEM[q.n]; if(!R.at || R.shown) return;
   const miles = guessMiles(T, it, R.at), got = guessPoints(T, it, miles, R.frame), good = got >= 50;

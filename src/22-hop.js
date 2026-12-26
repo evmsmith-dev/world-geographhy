@@ -318,7 +318,7 @@ const hopAvOf = s => raceAv(HOP.rec && HOP.rec.avatars && HOP.rec.avatars[s]);
   try{ history.replaceState(history.state, '', location.pathname + rest + location.hash); }catch(e){}
 })();
 function hopFromLink(){
-  if(!player || HOP || RACE || COOP || !raceOnline()) return;
+  if(!player || HOP || RACE || COOP || DUEL || !raceOnline()) return;
   let code = null; try{ code = sessionStorage.getItem('wgq-hop-link'); sessionStorage.removeItem('wgq-hop-link'); }catch(e){}
   if(code){ hopJoin(code); return; }
   // back after the game was closed partway: offer to go back to it
@@ -326,8 +326,8 @@ function hopFromLink(){
   if(hopFromLink.asked) return; hopFromLink.asked = true; // ask once
   if(saved.length === 2 && raceCleanCode(saved[0])) raceBackend().then(async b => {
     const r = await b.hop.read(saved[0]);
-    if(HOP || RACE || COOP || !r || raceSeat(r, b.uid) !== saved[1] || !(raceNotStarted(r) || r.status === 'playing')){ LS.set('hop', ''); return; }
-    toast("You're in a Border Hop game.", [{label: 'Back to it', run: () => { if(!HOP && !RACE && !COOP) hopOpen(saved[0], saved[1]); }}, {label: 'Not now', ghost: true, run: () => hopQuit(saved[0])}], 0);
+    if(HOP || RACE || COOP || DUEL || !r || raceSeat(r, b.uid) !== saved[1] || !(raceNotStarted(r) || r.status === 'playing')){ LS.set('hop', ''); return; }
+    toast("You're in a Border Hop game.", [{label: 'Back to it', run: () => { if(!HOP && !RACE && !COOP && !DUEL) hopOpen(saved[0], saved[1]); }}, {label: 'Not now', ghost: true, run: () => hopQuit(saved[0])}], 0);
   }).catch(() => {});
 }
 async function hopQuit(code){ // "Not now" on that question: the game ends, or is canceled if it hasn't started

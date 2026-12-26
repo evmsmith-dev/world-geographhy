@@ -1,6 +1,6 @@
-# Setting up Firebase for Race a friend, Fill a map together and Border Hop
+# Setting up Firebase for Race a friend, Fill a map together, Border Hop and Closest Guess
 
-**Already set up for Race a friend?** Fill a map together and Border Hop use the same project and the same database, so there's
+**Already set up for Race a friend?** The other online games use the same project and the same database, so there's
 nothing new to set up. Just paste the updated [`database.rules.json`](../database.rules.json) into **Realtime Database →
 Rules** and click **Publish** (step 3.4 below) whenever an update adds a game. Until you do, the games you already had keep
 working, and a new one says "Couldn't connect" with a note that the database refused it.
@@ -95,6 +95,9 @@ the *site key* and `RACE_APP_CHECK_PROVIDER = "v3"`.
   looking for right now, and who found each place. Again no names, no chat and no free text. Its rules only let the
   two players change it, let each place be marked found once, only by the player who found it and only while the
   clock is running, and let anyone delete it once it's past its time, like a race.
+- **Closest Guess with a friend** is kept under `guesses/` in the same database. A game holds the topic, its 5 places, each
+  player's avatar *number*, and where each player put their pin on the map and when. Its rules only let the two players
+  change it, and let each player save one pin for each place, which can't be changed afterward.
 - **Clean-up:** a race that hasn't started is over after 30 minutes; a started one is deleted a day later. Either
   player can cancel a race any time before it starts (**Cancel race**, or ← in the lobby). Each device remembers the
   races and co-op games it was in, and deletes them once they're past their time, the next time it plays online.

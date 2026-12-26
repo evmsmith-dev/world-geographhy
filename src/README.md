@@ -31,10 +31,11 @@ Plain JavaScript, no libraries and no build step: `index.html` loads these files
 | `25-play-feel.js` | What a game shows as you play: the pop and the name on the map, the progress bar, the stars at the end, and the sound button |
 | `26-motion.js` | How things move: the old screen dissolving into the new one, on to the next question, panels sliding away, progress bars filling up, the small buzz, and how long a tapped button shows as pressed (how it looks is in `app.css`) |
 | `27-closest-guess.js` | Closest Guess: tap where you think a place is, and score by how close it was. Its measuring and its pins know nothing about who is playing, so a game for two can use them |
+| `28-closest-online.js` | Closest Guess online: two players on different devices guess where the same place is, both pins show once both have guessed, and the closer one wins. It uses Race a friend's connection, codes and screen, and Closest Guess's map, pins and distances |
 | `globe.js` | The turning globe on the welcome and Who's playing screens. A module, loaded only when one of them shows, so it's not in `index.html` |
 | `splash.js` | Turns the globe on the opening splash around once. A module that starts as soon as it has loaded, without waiting for the other files |
-| `race-online.js` | The connection to Firebase for Race a friend (`races/`), Fill a map together (`coops/`) and Border Hop (`hops/`). A module, loaded only when someone plays online, so it's not in `index.html` |
-| `race-local.js` | A stand-in for Firebase that only the automatic tests use (two tabs race each other, fill a map together, or play Border Hop through it) |
+| `race-online.js` | The connection to Firebase for Race a friend (`races/`), Fill a map together (`coops/`), Border Hop (`hops/`) and Closest Guess online (`guesses/`). A module, loaded only when someone plays online, so it's not in `index.html` |
+| `race-local.js` | A stand-in for Firebase that only the automatic tests use (two tabs race each other, fill a map together, or play Border Hop or Closest Guess through it) |
 | `vendor/firebase.js` | The parts of Firebase that `race-online.js` uses, made by `tools/build-firebase.mjs`. Don't edit by hand |
 | `vendor/globe-geo.js` | The parts of d3-geo that `globe.js` and `splash.js` use, made by `tools/build-globe.mjs`. Don't edit by hand |
 | `99-start.js` | Updates and start-up. It runs last and starts the game (it's 99 so new files can go before it) |

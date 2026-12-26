@@ -99,7 +99,7 @@ const coopAvOf = s => raceAv(COOP.rec && COOP.rec.avatars && COOP.rec.avatars[s]
   try{ history.replaceState(history.state, '', location.pathname + rest + location.hash); }catch(e){}
 })();
 function coopFromLink(){
-  if(!player || COOP || RACE || HOP || !raceOnline()) return;
+  if(!player || COOP || RACE || HOP || DUEL || !raceOnline()) return;
   let code = null; try{ code = sessionStorage.getItem('wgq-coop-link'); sessionStorage.removeItem('wgq-coop-link'); }catch(e){}
   if(code){ coopJoin(code); return; }
   // back after the game was closed partway: offer to go back to it
@@ -107,8 +107,8 @@ function coopFromLink(){
   if(coopFromLink.asked) return; coopFromLink.asked = true; // ask once
   if(saved.length === 2 && raceCleanCode(saved[0])) raceBackend().then(async b => {
     const r = await b.coop.read(saved[0]);
-    if(COOP || RACE || HOP || !r || raceSeat(r, b.uid) !== saved[1] || r.left === saved[1] || !(raceNotStarted(r) || r.status === 'playing')){ LS.set('coop', ''); return; }
-    toast("You're filling a map with a friend.", [{label: 'Back to it', run: () => { if(!COOP && !RACE) coopOpen(saved[0], saved[1]); }}, {label: 'Not now', ghost: true, run: () => coopQuit(saved[0])}], 0);
+    if(COOP || RACE || HOP || DUEL || !r || raceSeat(r, b.uid) !== saved[1] || r.left === saved[1] || !(raceNotStarted(r) || r.status === 'playing')){ LS.set('coop', ''); return; }
+    toast("You're filling a map with a friend.", [{label: 'Back to it', run: () => { if(!COOP && !RACE && !HOP && !DUEL) coopOpen(saved[0], saved[1]); }}, {label: 'Not now', ghost: true, run: () => coopQuit(saved[0])}], 0);
   }).catch(() => {});
 }
 async function coopQuit(code){ // "Not now" on that question: the friend keeps going, or it's canceled if it hasn't started
@@ -529,8 +529,8 @@ function openCoopPanel(){
 }
 
 /* ---- Play with a friend: the Friends button in the bottom bar, for all the online games ----
-   One code box joins any kind of game (races, co-op and Border Hop games have their own codes, so it looks in all three),
-   then Race, Team up or Border Hop starts a new one. */
+   One code box joins any kind of game (each kind has its own codes, so it looks in all four),
+   then Race, Closest Guess, Team up or Border Hop starts a new one. */
 function openFriendPanel(){
   const panel = openPanel({title: 'Play with a friend', html: `
     <p class="sect">Got a code from a friend?</p>
@@ -538,6 +538,7 @@ function openFriendPanel(){
     <p class="racemsg" id="friendMsg" aria-live="polite"></p>
     <p class="sect">Or start a game</p>
     <button class="passbtn racebtn" id="raceBtn"><span class="pi" aria-hidden="true">${ICON.flag}</span><span class="pt">Race</span><span class="pd">Who can find it first?</span></button>
+    <button class="passbtn racebtn duelbtn" id="duelBtn"><span class="pi" aria-hidden="true">${ICON.target}</span><span class="pt">Closest Guess</span><span class="pd">Guess where the same place is. The closer pin wins!</span></button>
     <button class="passbtn racebtn coopbtn" id="coopBtn"><span class="pi" aria-hidden="true">${ICON.puzzle}</span><span class="pt">Team up</span><span class="pd">Fill in a whole map together before the time runs out.</span></button>
     <button class="passbtn racebtn hopbtn" id="hopBtn"><span class="pi" aria-hidden="true">${ICON.hop}</span><span class="pt">Border Hop</span><span class="pd">Race from one country to another, hopping across borders. Fewest hops wins!</span></button>`});
   const form = panel.querySelector('#friendJoinForm'), msg = panel.querySelector('#friendMsg');
@@ -547,17 +548,18 @@ function openFriendPanel(){
     if(!code){ msg.textContent = 'A game code has 6 letters and numbers, like K7QF2M.'; return; }
     const go = form.querySelector('button'); go.disabled = true; msg.textContent = '';
     try{
-      const b = await raceBackend(), [race, coop, hop] = await Promise.all([b.read(code), b.coop.read(code), b.hop.read(code)]), now = b.serverNow();
+      const b = await raceBackend(), [race, coop, hop, duel] = await Promise.all([b.read(code), b.coop.read(code), b.hop.read(code), b.guess.read(code).catch(() => null)]), now = b.serverNow();
       if(!panel.isConnected) return; // closed while looking
       // the kind of game that has that code (an open one first); with none, the race join, which also says when there's no game
-      const open = x => x && x.expires >= now, kind = open(race) ? 'race' : open(coop) ? 'coop' : open(hop) ? 'hop' : race ? 'race' : coop ? 'coop' : hop ? 'hop' : 'race';
-      popLayer(() => kind === 'coop' ? coopJoin(code) : kind === 'hop' ? hopJoin(code) : raceJoin(code));
+      const open = x => x && x.expires >= now, kind = open(race) ? 'race' : open(coop) ? 'coop' : open(hop) ? 'hop' : open(duel) ? 'duel' : race ? 'race' : coop ? 'coop' : hop ? 'hop' : duel ? 'duel' : 'race'; // (guesses/ is refused until its rules are published in Firebase; the other games still work)
+      popLayer(() => kind === 'coop' ? coopJoin(code) : kind === 'hop' ? hopJoin(code) : kind === 'duel' ? duelJoin(code) : raceJoin(code));
     }catch(err){
       if(!panel.isConnected) return;
       go.disabled = false; msg.textContent = "Couldn't connect. Check your internet connection, then try again.";
     }
   };
   panel.querySelector('#raceBtn').onclick = openRacePanel;
+  panel.querySelector('#duelBtn').onclick = openDuelPanel;
   panel.querySelector('#coopBtn').onclick = openCoopPanel;
   panel.querySelector('#hopBtn').onclick = openHopPanel;
 }

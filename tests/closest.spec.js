@@ -43,8 +43,8 @@ test('Closest Guess: a pin that can be moved, points for how close it is, and a 
   await expect(page.locator('.grows > span')).toHaveCount(2);
   const score = (await page.textContent('#dailyDoneH')).match(/\d+/)[0];
   await page.click('#dailyHome');
-  await expect(page.locator('.closestbtn')).toContainText(`Your best: ${score}.`);
-  await expect(page.locator('.stats'), 'a bullseye counts as learned, a miss counts for nothing').toContainText('1 of 20 learned');
+  await expect(page.locator('.closestbtn')).toContainText(`Best ${score}`);
+  await expect(page.locator('#regionStats'), 'a bullseye counts as learned, a miss counts for nothing').toContainText('1 of 20 learned');
   // the next game on the map is an ordinary one again
   await page.click('.modebig[data-mode="find"]');
   await expect(page.locator('#map .st.dot:visible')).toHaveCount(20);

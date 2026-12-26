@@ -66,7 +66,7 @@ test('a device with the old version updates to this one and keeps its progress',
     expect(await page.evaluate(() => document.fonts.check('16px "Alegreya Sans"')), 'the fonts load from their new folder').toBe(true);
     await page.click('.rtile[data-region="Oceania"]');
     await page.click('#regionTabs [data-tab="oc-countries"]');
-    await expect(page.locator('#regionBody .stats')).toContainText('2 of 14 learned');
+    await expect(page.locator('#regionStats')).toContainText('2 of 14 learned');
     await page.click('.modebig[data-mode="find"]');
     await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 14);
 

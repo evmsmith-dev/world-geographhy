@@ -22,7 +22,7 @@ test('progress is still there after closing and opening the game', async ({page}
   await goHome(page); // a fresh page load
   await expect(page.locator('#homePlayer')).toContainText('Ama');
   await openTopic(page, 'Oceania', 'oc-countries');
-  await expect(page.locator('#regionBody .stats')).toContainText('3 of 14 learned');
+  await expect(page.locator('#regionStats')).toContainText('3 of 14 learned');
 });
 
 test('a backup from an older version loads with every player, score and badge', async ({page}) => {
@@ -30,11 +30,11 @@ test('a backup from an older version loads with every player, score and badge', 
   await loadBackup(page, OLD_BACKUP);
   await expect(page.locator('#homePlayer')).toContainText('Ama');
   await openTopic(page, 'Europe', 'eu-geo');
-  await expect(page.locator('#regionBody .stats')).toContainText('14 of 20 learned');
-  await expect(page.locator('#regionBody .stats')).toContainText('Badge earned');
+  await expect(page.locator('#regionStats')).toContainText('14 of 20 learned');
+  await expect(page.locator('#regionBody .extras')).toContainText('Badge earned');
   await goHome(page);
   await openTopic(page, 'Africa', 'af-countries');
-  await expect(page.locator('#regionBody .stats')).toContainText('5 of 54 learned');
+  await expect(page.locator('#regionStats')).toContainText('5 of 54 learned');
   // the other player is there too, with their own progress
   await goHome(page);
   await page.click('#homePlayer');
@@ -42,7 +42,7 @@ test('a backup from an older version loads with every player, score and badge', 
   await expect(page.locator('#playerGrid')).not.toContainText('Someone');
   await page.locator('#playerGrid').getByText('Kofi').click();
   await openTopic(page, 'United States', 'us-states');
-  await expect(page.locator('#regionBody .stats')).toContainText('5 of 50 learned');
+  await expect(page.locator('#regionStats')).toContainText('5 of 50 learned');
 });
 
 test('a backup saved now loads back on another device', async ({page, browser}, info) => {
@@ -63,7 +63,7 @@ test('a backup saved now loads back on another device', async ({page, browser}, 
   await loadBackup(page2, file);
   await expect(page2.locator('#homePlayer')).toContainText('Lena');
   await openTopic(page2, 'World', 'world');
-  await expect(page2.locator('#regionBody .stats')).toContainText('4 of 12 learned');
+  await expect(page2.locator('#regionStats')).toContainText('4 of 12 learned');
   await other.close();
 });
 
@@ -81,5 +81,5 @@ test('progress saved under the old Central America map moves to North America', 
   });
   await goHome(page); // the move happens when the game starts
   await openTopic(page, 'North America', 'na-countries');
-  await expect(page.locator('#regionBody .stats')).toContainText('3 of 23 learned');
+  await expect(page.locator('#regionStats')).toContainText('3 of 23 learned');
 });

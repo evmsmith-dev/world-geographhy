@@ -45,7 +45,6 @@ test('Race a friend only shows up once online play is set up', async ({page}) =>
   await expect(page.locator('#homeGroups .mysterybtn')).toBeVisible();
   await expect(page.locator('#barFriends')).toBeHidden();
   await openTopic(page, 'Europe', 'eu-countries');
-  await expect(page.locator('.racemode')).toHaveCount(0);
 });
 
 test('two players race: same places, 3 tries, a head start, points, the end screen, and a next race on another topic with no new code', async ({page}) => {
@@ -149,7 +148,8 @@ test('a race that never starts can always be canceled: before anyone joins, by e
 
   // started from a place's screen, then the host leaves with the phone's back button: canceled for the guest too
   await openTopic(page, 'Europe', 'eu-flags');
-  await page.click('.racemode');
+  await page.click('#barFriends');
+  await page.click('#raceBtn');
   await expect(page.locator('#raceBox .racecode')).toBeVisible();
   code = (await page.locator('#raceBox .racecode').textContent()).trim();
   await joinWith(guest, code);

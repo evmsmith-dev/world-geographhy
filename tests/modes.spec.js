@@ -36,8 +36,8 @@ test('a perfect Test earns the Master badge', async ({page}) => {
   await expect(page.locator('#score')).toContainText(`${names.length} out of ${names.length}`);
   await expect(page.locator('.toast')).toContainText('Land & Water of Europe Master');
   await page.click('#backHome');
-  await expect(page.locator('#regionBody .stats')).toContainText(`${names.length} of ${names.length} learned`);
-  await expect(page.locator('#regionBody .stats')).toContainText('Badge earned');
+  await expect(page.locator('#regionStats')).toContainText(`${names.length} of ${names.length} learned`);
+  await expect(page.locator('#regionBody .extras')).toContainText('Badge earned');
 });
 
 test('Practice says right away if an answer is right or wrong, with a tip for look-alikes', async ({page}) => {
@@ -64,7 +64,7 @@ test('flashcards go through the whole deck and do not count as learned', async (
   }
   await expect(page.locator('#fDone')).toBeVisible();
   await page.click('#backHome');
-  await expect(page.locator('#regionBody .stats')).toContainText(`0 of ${count} learned`);
+  await expect(page.locator('#regionStats')).toContainText(`0 of ${count} learned`);
 });
 
 test('Explore shows a name, details and a fun fact for each kind of place', async ({page}) => {
@@ -134,9 +134,9 @@ test('after playing, home suggests what to do next and the Progress screen shows
   await expect(page.locator('#homeScores')).toHaveText(/Progress/);
   await page.click('#homeScores');
   await expect(page.locator('#scrScores')).toBeVisible();
-  await expect(page.locator('#scrScores h1')).toHaveText(/'s progress$/);
-  const group = page.locator('.pgroup', {hasText: 'South America'});
-  await expect(group).toHaveAttribute('open', ''); // the only place played starts open
+  await expect(page.locator('#scrScores h1')).toHaveText("Ama's Progress");
+  await page.click('[data-progress="South America"]');
+  const group = page.locator('.panel');
   await expect(group.locator('.trow summary')).toContainText('Countries');
   await expect(group.locator('.trow .tl')).toHaveText('3/12');
 });
@@ -188,7 +188,7 @@ test('each Land & Water place screen says how many of each kind of place there a
 test('National Parks: Explore says which state each park is in, and flashcards show it', async ({page}) => {
   await newPlayer(page);
   await openTopic(page, 'United States', 'us-parks');
-  await expect(page.locator('#regionBody .stats')).toContainText('0 of 62 learned');
+  await expect(page.locator('#regionStats')).toContainText('0 of 62 learned');
   await page.click('#exploreBtn');
   await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 62);
   await expect(page.locator('#chipText')).toContainText('Explore national parks');
@@ -227,7 +227,7 @@ test('the United States tabs: Regions, Cities, Land & Water and Landmarks work i
   for(const [topic, count, place, detail] of [['us-regions', 5, 'Southwest', '4 states: Arizona, New Mexico, Texas and Oklahoma'], ['us-cities', 25, 'Houston', 'A city in Texas'], ['us-geo', 31, 'Mississippi River', 'A river in the United States'], ['us-landmarks', 12, 'Gateway Arch', 'A landmark in Missouri']]){
     await goHome(page);
     await openTopic(page, 'United States', topic);
-    await expect(page.locator('#regionBody .stats')).toContainText(`0 of ${count} learned`);
+    await expect(page.locator('#regionStats')).toContainText(`0 of ${count} learned`);
     if(topic === 'us-geo') await expect(page.locator('#regionBody .sub').first()).toContainText('in the United States.');
     await page.click('#exploreBtn');
     await page.waitForFunction(n => document.querySelectorAll('#map path.st').length === n, count);
@@ -243,7 +243,7 @@ test('National Parks have part chips, and a part plays just its parks and has it
   await openTopic(page, 'United States', 'us-parks');
   await expect(page.locator('.partrow button')).toHaveText(['All', 'Pacific', 'Rockies', 'Southwest', 'Midwest', 'East', 'Alaska & Hawaii']);
   await page.click('.partrow [data-part="Rockies"]');
-  await expect(page.locator('#regionBody .stats')).toContainText('0 of 7 learned in the Rocky Mountain states');
+  await expect(page.locator('#regionStats')).toContainText('0 of 7 learned in the Rocky Mountain states');
   // a perfect Test of the part: its 7 parks, then the part badge
   await page.click('.modebig[data-mode="test"]');
   await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 62);
@@ -256,8 +256,8 @@ test('National Parks have part chips, and a part plays just its parks and has it
   await expect(page.locator('#score')).toContainText('7 out of 7');
   await expect(page.locator('.toast')).toContainText('badge'); // (a secret badge for a perfect part may be shown first)
   await page.click('#backHome');
-  await expect(page.locator('#regionBody .stats')).toContainText('7 of 7 learned in the Rocky Mountain states', {timeout: 15_000}); // after the answers are saved, which takes longer on a busy machine
-  await expect(page.locator('#regionBody .stats')).toContainText('Badge earned: Rocky Mountain National Parks');
+  await expect(page.locator('#regionStats')).toContainText('7 of 7 learned in the Rocky Mountain states', {timeout: 15_000}); // after the answers are saved, which takes longer on a busy machine
+  await expect(page.locator('#regionBody .extras')).toContainText('Badge earned: Rocky Mountain National Parks');
   // other US tabs have no part chips
   await goHome(page);
   await openTopic(page, 'United States', 'us-states');
@@ -346,7 +346,7 @@ test('the passport: a stamp for each landmark learned, kept after a miss, with a
   await expect(page.locator('#scrHome #passBtn'), 'the passport is on the Progress screen, not home').toHaveCount(0);
   await progress();
   await expect(page.locator('.pcards #passBtn'), 'near the top of the Progress screen').toBeVisible();
-  await expect(page.locator('#passBtn')).toContainText('Learn a landmark to get your first stamp!');
+  await expect(page.locator('#passBtn')).toContainText('0 of 95 stamps');
   // learn all of Oceania's landmarks in Find it
   await goHome(page);
   await openTopic(page, 'Oceania', 'oc-landmarks');
@@ -357,7 +357,6 @@ test('the passport: a stamp for each landmark learned, kept after a miss, with a
   await expect(page.locator('#results')).toBeVisible();
   await progress();
   await expect(page.locator('#passBtn')).toContainText('9 of 95 stamps');
-  await expect(page.locator('#passBtn .stamp')).toHaveCount(3); // the newest few
   // the passport: Oceania's page is full, the rest wait
   await page.click('#passBtn');
   await expect(page.locator('.passport')).toContainText('9 of 95 stamps');
@@ -493,7 +492,6 @@ test('the Park Ranger book: a stamp for each national park learned, apart from t
   await page.click('#homeScores');
   await expect(page.locator('#rangerBtn')).toContainText('1 of 62 stamps');
   await expect(page.locator('#passBtn')).toContainText('0 of 95 stamps');
-  await expect(page.locator('.psum')).toContainText('1stamp');
   await page.click('#rangerBtn');
   await expect(page.locator('.passport.ranger')).toBeVisible();
 });

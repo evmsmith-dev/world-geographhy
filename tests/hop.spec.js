@@ -44,21 +44,23 @@ async function startGame(page, guest){
   await mapSettled(page); await mapSettled(guest);
 }
 
-test('Border Hop only shows up once online play is set up, and only on maps with land borders', async ({page}) => {
+test('Border Hop only shows up once online play is set up', async ({page}) => {
   await page.context().addInitScript(() => { window.WGQ_RACE_BACKEND = 'off'; });
   await newPlayer(page);
   await openTopic(page, 'Europe', 'eu-countries');
-  await expect(page.locator('.hopmode')).toHaveCount(0);
+  await expect(page.locator('#barFriends')).toBeHidden();
 });
 
 test('two players hop from country to country: only neighbors, boat hops, going back, stars, the shortest way, and the end', async ({page}) => {
   await setup(page);
   await openTopic(page, 'Oceania', 'oc-countries');
-  await expect(page.locator('.modelist').first()).toBeVisible();
-  await expect(page.locator('.hopmode')).toHaveCount(0);
+  await page.click('#barFriends');
+  await expect(page.locator('#friendPlace')).toContainText('Oceania');
+  await expect(page.locator('#hopBtn'), 'no land borders in Oceania, so a map gets picked first').not.toContainText('Oceania');
   await goHome(page);
   await openTopic(page, 'Europe', 'eu-countries');
-  await expect(page.locator('.hopmode')).toBeVisible();
+  await page.click('#barFriends');
+  await expect(page.locator('#hopBtn')).toContainText('Countries of Europe');
   await goHome(page); await quick(page);
   const code = await startHosting(page);
   expect(code).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);

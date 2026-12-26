@@ -8,8 +8,7 @@ test('the place screen: tabs fit, and the column is centered', async ({page}) =>
   await openTopic(page, 'Europe', 'eu-countries');
   const cut = await page.$$eval('#regionTabs button', bs => bs.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent));
   expect(cut, 'tab names that are cut off').toEqual([]);
-  const m = await page.evaluate(() => { const r = document.getElementById('regionTabs').getBoundingClientRect(); return {left: r.left, right: innerWidth - r.right}; });
-  expect(Math.abs(m.left - m.right), 'space left and right of the tabs').toBeLessThan(3);
+  await expect.poll(() => page.evaluate(() => { const r = document.getElementById('regionTabs').getBoundingClientRect(); return Math.abs(r.left - (innerWidth - r.right)); }), 'space left and right of the tabs, once the screen has slid in').toBeLessThan(3);
 });
 
 for(const [region, topic] of [['Europe', 'eu-countries'], ['South America', 'sa-countries'], ['North America', 'na-geo'], ['Asia', 'as-flags']]){

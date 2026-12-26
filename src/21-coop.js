@@ -513,8 +513,7 @@ $('findQ').addEventListener('click', e => {
   else if(a.dataset.coop === 'score'){ raceRestoreBar(); coopEndView(); }
 });
 
-/* ---- ways in: Team up in Play with a friend (Friends in the bottom bar), a button on each map's screen, and join links ---- */
-const coopModeButton = t => raceOnline() && COOP_TOPIC_RE.test(t.id) ? `<button class="modebig coopmode" data-coop-topic="${t.id}"><span class="mi">${ICON.puzzle}</span><span class="mn">Fill a map together</span><span class="md">Team up with a friend on another device to find all ${t.count} ${esc(t.flags ? 'flags' : t.nouns)} before the time runs out.</span></button>` : '';
+/* ---- ways in: Team up in Play with a friend (Friends in the bottom bar), and join links ---- */
 // every map to fill, by place, as buttons (data-coop-topic)
 function coopTopicButtons(){
   return REGIONS.map(r => ({r, ts: r.topics.filter(t => COOP_TOPIC_RE.test(t.id))})).filter(g => g.ts.length)
@@ -530,17 +529,38 @@ function openCoopPanel(){
 
 /* ---- Play with a friend: the Friends button in the bottom bar, for all the online games ----
    One code box joins any kind of game (each kind has its own codes, so it looks in all four),
-   then Race, Closest Guess, Team up or Border Hop starts a new one. */
+   then Race, Closest Guess, Team up or Border Hop starts a new one. Opened from a place, the games start on that place
+   (Change picks another); from anywhere else, each game asks what to play on. */
+const FRIEND_GAMES = [ // on: the topics each game can be played on. what: what it says when no place is picked yet
+  {id:'raceBtn', icon:'flag', name:'Race', what:'Who can find it first?', on: t => RACE_TOPIC_RE.test(t.id), start: t => raceCreate(t.id), pick: () => openRacePanel()},
+  {id:'duelBtn', icon:'target', name:'Closest Guess', what:'The closer pin wins', on: t => GUESS_TOPIC_RE.test(t.id), pick: t => openDuelPanel(t)},
+  {id:'coopBtn', icon:'puzzle', name:'Team up', what:'Fill in a map together', on: t => COOP_TOPIC_RE.test(t.id), start: t => coopCreate(t.id), pick: () => openCoopPanel()},
+  {id:'hopBtn', icon:'hop', name:'Border Hop', what:'Fewest hops wins', on: t => HOP_TOPIC_RE.test(t.id), start: t => hopCreate(t.id), pick: () => openHopPanel()},
+];
 function openFriendPanel(){
-  const panel = openPanel({title: 'Play with a friend', html: `
-    <p class="sect">Got a code from a friend?</p>
+  let place = $('scrRegion').hidden ? null : curRegion, tab = place && curTab; // the place on the screen, if there is one
+  const panel = openPanel({kind:'full', title: 'Play with a friend', html: `
+    <div class="joinbox"><p>Got a code from a friend?</p>
     <form class="racejoin" id="friendJoinForm"><input id="friendCodeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABC234" aria-label="Game code"><button class="primary" type="submit">Join</button></form>
-    <p class="racemsg" id="friendMsg" aria-live="polite"></p>
+    <p class="racemsg" id="friendMsg" aria-live="polite"></p></div>
     <p class="sect">Or start a game</p>
-    <button class="passbtn racebtn" id="raceBtn"><span class="pi" aria-hidden="true">${ICON.flag}</span><span class="pt">Race</span><span class="pd">Who can find it first?</span></button>
-    <button class="passbtn racebtn duelbtn" id="duelBtn"><span class="pi" aria-hidden="true">${ICON.target}</span><span class="pt">Closest Guess</span><span class="pd">Guess where the same place is. The closer pin wins!</span></button>
-    <button class="passbtn racebtn coopbtn" id="coopBtn"><span class="pi" aria-hidden="true">${ICON.puzzle}</span><span class="pt">Team up</span><span class="pd">Fill in a whole map together before the time runs out.</span></button>
-    <button class="passbtn racebtn hopbtn" id="hopBtn"><span class="pi" aria-hidden="true">${ICON.hop}</span><span class="pt">Border Hop</span><span class="pd">Race from one country to another, hopping across borders. Fewest hops wins!</span></button>`});
+    <div id="friendPlace"></div>
+    <div class="friendgames">${FRIEND_GAMES.map(g => `<button id="${g.id}"><span aria-hidden="true">${ICON[g.icon]}</span><b>${g.name}</b><small></small></button>`).join('')}</div>`});
+  panel.parentElement.classList.add('friends');
+  // the bottom bar shows Friends as the page you're on, until it closes
+  const on = $('navBar').querySelector('[aria-current]'), i = layers.length - 1, close = layers[i];
+  if(on) on.removeAttribute('aria-current'); $('barFriends').setAttribute('aria-current', 'page');
+  layers[i] = () => { close(); $('barFriends').removeAttribute('aria-current'); if(on) on.setAttribute('aria-current', 'page'); };
+  // what a game would be played on here: the topic on the screen if it can be, or else the place's first one that can
+  const topicFor = g => { const ts = place ? place.topics.filter(g.on) : []; return ts.find(t => t.id === tab) || ts[0]; };
+  const draw = () => {
+    $('friendPlace').innerHTML = place ? `<div class="onplace" data-place="${esc(place.name)}">${thumbSvg(place.map)}<span><small>Playing on</small><b>${esc(place.name)}</b></span><button id="friendChange">Change<span class="sr"> the place</span></button></div>` : '';
+    FRIEND_GAMES.forEach(g => { const t = topicFor(g), ts = place ? place.topics.filter(g.on) : [];
+      panel.querySelector(`#${g.id} small`).textContent = !t ? g.what : g.start ? t.name : ts.map(x => x.tab).join(', ').replace(/, ([^,]*)$/, ' or $1'); });
+  };
+  loadThumbs().then(() => { if(panel.isConnected) draw(); });
+  $('friendPlace').onclick = e => { if(e.target.closest('#friendChange')) openPlacePicker(r => { place = r; tab = null; draw(); }); };
+  FRIEND_GAMES.forEach(g => { panel.querySelector('#' + g.id).onclick = () => { const t = topicFor(g); if(t && g.start) popLayer(() => g.start(t)); else g.pick(t); }; });
   const form = panel.querySelector('#friendJoinForm'), msg = panel.querySelector('#friendMsg');
   form.onsubmit = async e => {
     e.preventDefault();
@@ -558,12 +578,13 @@ function openFriendPanel(){
       go.disabled = false; msg.textContent = "Couldn't connect. Check your internet connection, then try again.";
     }
   };
-  panel.querySelector('#raceBtn').onclick = openRacePanel;
-  panel.querySelector('#duelBtn').onclick = openDuelPanel;
-  panel.querySelector('#coopBtn').onclick = openCoopPanel;
-  panel.querySelector('#hopBtn').onclick = openHopPanel;
 }
-$('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-coop-topic]'); if(b) coopCreate(b.dataset.coopTopic); });
+// another place for the games in Play with a friend
+function openPlacePicker(done){
+  const panel = openPanel({title: 'Where do you want to play?', html: `<div class="regions">${REGIONS.map(r => `
+    <button class="rtile" data-place="${esc(r.name)}">${thumbSvg(r.map)}<span class="rname">${esc(r.name)}</span></button>`).join('')}</div>`});
+  panel.addEventListener('click', e => { const b = e.target.closest('.rtile'); if(b) popLayer(() => done(REGIONS.find(r => r.name === b.dataset.place))); });
+}
 // ← in the middle of a game asks first
 {
   const back = $('backHome').onclick;

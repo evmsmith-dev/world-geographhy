@@ -6,6 +6,14 @@
 let THUMBS = null;
 const loadThumbs = () => THUMBS ? Promise.resolve(THUMBS) : fetch('data/thumbs.json').then(r => r.ok ? r.json() : {}).then(t => (THUMBS = t)).catch(() => (THUMBS = {}));
 const thumbSvg = map => { const t = THUMBS && THUMBS[map]; return t ? `<svg class="rthumb" viewBox="0 0 ${t.w} ${t.h}" aria-hidden="true">${t.o ? `<path class="o" d="${t.o}"/>` : ''}<path d="${t.d}"/></svg>` : '<span class="rthumb"></span>'; };
+// a place's button, on the home screen and on Progress. On a phone it's small, with the counts for screen readers only (app.css)
+const placeTile = (r, learned, total, attrs) => `
+      <button class="rtile" data-place="${esc(r.name)}" ${attrs}>${thumbSvg(r.map)}
+        <span class="rname">${esc(r.name)}</span>
+        <span class="rsub">${[...r.topics, ...(r.name === 'World' ? TOURS : [])].map(t => esc(t.tab)).join(' · ')}</span>
+        <span class="meter" aria-hidden="true"><i style="width:${Math.round(100*learned/total)}%"></i></span>
+        <span class="rprog">${learned} of ${total} learned</span>
+      </button>`;
 // Up next: one suggestion for what to play, moving each part from Learn to Find it to Practice to Test.
 async function upNext(){
   const items = (await DB.all('items')).filter(r => r.pid === player.id && TOPIC[r.topic]);
@@ -32,8 +40,8 @@ async function upNextCard(){
   const u = await upNext(); if(!u) return '';
   const title = u.part ? `${partTitle(u.t.group, u.part)} ${u.t.tab}` : u.t.name;
   const why = {flash:`Start with flashcards to meet all ${u.n}.`, find:`${u.L} of ${u.n} learned. Find them on the map.`, practice:`${u.L} of ${u.n} learned. Practice the rest.`, test:`All ${u.n} learned! Can you get a perfect Test?`}[u.mode];
-  return `<section class="group upnextsec"><h2>Up next</h2><button class="resumebtn upnext" data-topic="${u.t.id}" data-mode="${u.mode}"${u.part ? ` data-part="${esc(u.part)}"` : ''}>
-    <span class="ri">${MODE_ICON[u.mode]}</span><span class="rt">${MODES[u.mode]}: ${esc(title)}</span><span class="rm">${esc(why)}</span><span class="go">${ICON.go}</span></button></section>`;
+  return `<section class="group upnextsec"><h2 class="sr">Up next</h2><button class="resumebtn upnext" data-topic="${u.t.id}" data-mode="${u.mode}"${u.part ? ` data-part="${esc(u.part)}"` : ''}>
+    <span class="ri">${MODE_ICON[u.mode]}</span><span class="rk" aria-hidden="true">Up next</span><span class="rt">${MODES[u.mode]}: ${esc(title)}</span><span class="rm">${esc(why)}</span><span class="go">${ICON.go}</span></button></section>`;
 }
 async function renderHome(){
   if(!player) return;
@@ -50,17 +58,11 @@ async function renderHome(){
   }));
   // a brand-new player starts with Up next ("Start here"), not a Daily 10 about things they haven't met yet
   const isNew = !regions.some(x => x.learned) && !games.length && !(player.daily || {}).last;
-  const upnext = (await upNextCard()).replace('<h2>Up next</h2>', isNew ? '<h2>Start here</h2>' : '<h2>Up next</h2>');
-  $('homeGroups').innerHTML = (isNew ? upnext + dailyCard() : dailyCard() + upnext) + mysteryCard() +
-    (games.length ? `<section class="group"><h2>Keep going</h2><div class="resumes">${games.map(g => { const t = TOPIC[g.topic]; return `
-      <button class="resumebtn" data-topic="${g.topic}" data-mode="${g.mode}"${g.part ? ` data-part="${esc(g.part)}"` : ''}><span class="rt">${esc(t.name)}${g.part ? ` · ${esc(g.part)}` : ''}</span><span class="rm">${MODES[g.mode]} · ${Object.keys(g.answers).length} of ${g.part && t.parts ? t.parts[g.part].length : t.count} done${g.round>1 ? ` · round ${g.round}` : ''}</span><span class="go">${ICON.go}</span></button>`; }).join('')}</div></section>` : '') +
-    `<section class="group"><h2>Pick a place</h2><div class="regions">${regions.map(({r, learned, total}) => `
-      <button class="rtile" data-region="${esc(r.name)}">${thumbSvg(r.map)}
-        <span class="rname">${esc(r.name)}</span>
-        <span class="rsub">${[...r.topics, ...(r.name === 'World' ? TOURS : [])].map(t => esc(t.tab)).join(' · ')}</span>
-        <span class="meter" aria-hidden="true"><i style="width:${Math.round(100*learned/total)}%"></i></span>
-        <span class="rprog">${learned} of ${total} learned</span>
-      </button>`).join('')}</div></section>`;
+  const upnext = (await upNextCard()).replaceAll('>Up next<', isNew ? '>Start here<' : '>Up next<');
+  $('homeGroups').innerHTML = (isNew ? upnext + dailyCard() : dailyCard() + upnext) +
+    `<div class="quick${games.length % 2 ? '' : ' odd'}">${games.length ? `<section class="group"><h2 class="sr">Keep going</h2>${games.map(g => { const t = TOPIC[g.topic]; return `
+      <button class="resumebtn" data-topic="${g.topic}" data-mode="${g.mode}"${g.part ? ` data-part="${esc(g.part)}"` : ''}><span class="rk" aria-hidden="true">Keep going</span><span class="rt">${esc(t.name)}${g.part ? ` · ${esc(g.part)}` : ''}</span><span class="rm">${MODES[g.mode]} · ${Object.keys(g.answers).length} of ${g.part && t.parts ? t.parts[g.part].length : t.count} done${g.round>1 ? ` · round ${g.round}` : ''}</span><span class="go">${ICON.go}</span></button>`; }).join('')}</section>` : ''}${mysteryCard()}</div>` +
+    `<section class="group"><h2>Pick a place</h2><div class="regions">${regions.map(({r, learned, total}) => placeTile(r, learned, total, `data-region="${esc(r.name)}"`)).join('')}</div></section>`;
   growBars($('homeGroups'), `home ${player.id}`); screenReady('scrHome');
   raceFromLink(); // a race link, or a race left open (src/20-race.js)
   coopFromLink(); // the same for Fill a map together (src/21-coop.js)
@@ -90,10 +92,12 @@ async function renderRegion(){
   const draw = ++regionDraw;
   const tabs = tabsOf(curRegion);
   $('regionTitle').textContent = curRegion.name; $('regionHero').dataset.place = curRegion.name;
-  loadThumbs().then(() => { if(draw === regionDraw) $('regionMap').innerHTML = thumbSvg(curRegion.map); });
+  if($('regionMap').dataset.place !== curRegion.name){ // a small map right away, until the real one is ready
+    $('regionMap').dataset.place = curRegion.name; $('regionMap').innerHTML = ''; $('regionStats').textContent = '';
+    loadThumbs().then(() => { if(draw === regionDraw && !$('regionMap').firstChild) $('regionMap').innerHTML = thumbSvg(curRegion.map); });
+  }
   $('regionTabs').hidden = tabs.length < 2;
-  $('regionTabs').classList.toggle('many', tabs.length > 3);
-  $('regionTabs').classList.toggle('lots', tabs.length > 6);
+  $('regionTabs').dataset.count = tabs.length;
   $('regionTabs').innerHTML = tabs.map(x => `<button role="tab" data-tab="${x.id}" aria-selected="${x.id===curTab}">${esc(x.tab)}</button>`).join('');
   if(TOUR[curTab]) return renderTour(TOUR[curTab], draw); // the World Tour (src/16-world-tour.js)
   const t = TOPIC[curTab], r = withParts(curRegion, t); // the parts for this tab (Land & Water has none)
@@ -104,26 +108,48 @@ async function renderRegion(){
   const done = Object.fromEntries(r.parts ? Object.entries(r.parts).map(([k, names]) => [k, names.every(n => right.has(n)) || !!kept[`part-${t.id}-${k}`]]) : []);
   done.All = right.size >= t.count || !!kept['master-' + t.id];
   const saved = await Promise.all(Object.keys(MODES).map(m => DB.get('games', gameKey(player.id, t.id, pp ? m + '@' + pp : m))));
-  const blurb = t.blurb || geoBlurb(t, await loadMap(t.map)); // Land & Water lines are worked out from the map
+  const m = await loadMap(t.map).catch(() => null); // no map (offline, the first time): the small one stays
+  const blurb = t.blurb || (m ? geoBlurb(t, m) : ''); // Land & Water lines are worked out from the map
   if(draw !== regionDraw) return; // another tab was tapped meanwhile
+  const extras = (done[part] ? `<span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</b></span>` : '') + (st.best != null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : '');
+  const book = t.landmarks ? `<button class="passlink" data-passport>${ICON.passport} Your passport</button>` : t.id === 'us-parks' ? `<button class="passlink" data-passport="ranger">${ICON.pine} Your Park Ranger book</button>` : '';
+  const tiles = [...modeTiles(t, saved, pp, stepNow(st, n)),
+    modeTile({cls:'clockbtn', attrs:`data-clock="${t.id}"${partAttr(pp)}`, icon:ICON.clock, name:'<span class="sr">Beat the </span>Clock', desc:`How many can you get right in ${BEAT_SECONDS} seconds?`, note: beatBest(t) ? `Best ${beatBest(t)}` : ''}),
+    guessTile(t, pp)].filter(Boolean);
+  if(m) heroMap(m, right, pp && t.parts[pp], `${player.id} ${t.id}`);
+  $('regionStats').innerHTML = `<b>${st.learned}</b> of ${n} learned${pp ? ` in ${esc(partPhrase(r.name, pp))}` : ''}`;
   $('regionBody').innerHTML = `
-    <p class="sub">${esc(blurb)}</p>
-    ${t.landmarks ? `<button class="passlink" data-passport>${ICON.passport} See the stamps in your passport</button>` : t.id === 'us-parks' ? `<button class="passlink" data-passport="ranger">${ICON.pine} See the stamps in your Park Ranger book</button>` : ''}
+    <p class="sub${t.blurb ? ' sr' : ''}">${esc(blurb)}</p>
     ${partChips(r, part, done)}
-    <div class="meter" role="img" aria-label="${st.learned} of ${n} learned"><i style="width:${Math.round(100*st.learned/n)}%"></i></div>
-    <p class="stats"><span><b>${st.learned}</b> of ${n} learned${pp ? ` in ${esc(partPhrase(r.name, pp))}` : ''}</span>${done[part] ? `<span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</b></span>` : ''}${st.best!=null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : ''}</p>
-    <div class="modelist steps4">${modeButtons(t, saved, null, pp, stepNow(st, n))}</div>
-    <h2 class="more">More ways to play</h2>
-    <div class="modelist">
-      <button class="modebig clockbtn" data-clock="${t.id}"${pp ? ` data-part="${pp}"` : ''}><span class="mi">${ICON.clock}</span><span class="mn">Beat the Clock</span><span class="md">How many can you get right in ${BEAT_SECONDS} seconds?${beatBest(t) ? ` Your best: ${beatBest(t)}.` : ''}</span></button>${guessModeButton(t, pp)}${duelModeButton(t, pp)}${raceModeButton(t)}${coopModeButton(t)}${hopModeButton(t)}</div>`;
-  growBars($('regionBody'), `${player.id} ${t.id} ${pp}`); screenReady('scrRegion');
+    <div class="modelist tiles" data-count="${tiles.length}">${tiles.join('')}</div>
+    ${book || extras ? `<div class="placenotes">${book}${extras ? `<p class="stats extras">${extras}</p>` : ''}</div>` : ''}`;
+  screenReady('scrRegion');
 }
+// The map at the top of a place, in the place's color wherever something is learned. fresh: what was learned since the
+// map last showed, which colors in as it opens. only: the names in the chosen part (the rest of the map is faded)
+const heroWas = {};
+function heroMap(m, right, only, key){
+  const was = heroWas[key], inPart = only && new Set(only); heroWas[key] = right;
+  // (a wide map keeps to the right, clear of the back button)
+  const R = m.w * .013; // cities, landmarks, parks and tiny countries get a circle, or their color wouldn't show
+  const shape = i => {
+    const small = i.dot || ['city', 'landmark', 'park'].includes(i.kind), [x, y] = i.dot || i.c || [];
+    return `<g class="hp ${kindClass(i)}${right.has(i.n) ? ' got' : ''}${right.has(i.n) && was && !was.has(i.n) ? ' fresh' : ''}${inPart && !inPart.has(i.n) ? ' out' : ''}" data-n="${esc(i.n)}"><path d="${i.d}"/>${small ? `<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}"/>` : ''}</g>`;
+  };
+  $('regionMap').innerHTML = `<svg viewBox="0 0 ${m.w} ${m.h}"${m.w > m.h * 1.4 ? ' preserveAspectRatio="xMaxYMid"' : ''}>${m.items.filter(sinks).map(shape).join('')}${m.other ? `<path class="hother" d="${m.other}"/>` : ''}${m.bgland ? `<path class="hland" d="${m.bgland}"/>` : ''}${m.items.filter(i => !sinks(i)).map(shape).join('')}</svg>`;
+}
+const partAttr = part => part ? ` data-part="${esc(part)}"` : '';
+// a small button for one way to play: a picture and a word (screen readers get desc too). note: a few words under the name
+const modeTile = ({attrs, icon, name, desc, cls = '', note = '', done}) => `<button class="modebig tile ${cls}" ${attrs}><span class="mi">${icon}</span><span class="mn">${name}</span><span class="sr">. ${esc(desc)}${done ? ' (done)' : ''}</span>${note ? `<span class="mnote">${esc(note)}</span>` : ''}${done ? `<span class="mdone" aria-hidden="true">${ICON.check}</span>` : ''}</button>`;
+// the four steps. step is the one to do now: it's yellow, and the ones before it have a check mark
+const modeTiles = (t, saved, part, step) => Object.keys(MODES).map((m, i) => modeTile({cls: i === step ? 'now' : '', attrs:`data-topic="${t.id}" data-mode="${m}"${partAttr(part)}`,
+  icon:MODE_ICON[m], name:MODES[m], desc:modeDesc(m, t), note: saved[i] && !saved[i].reviewed ? 'Keep going' : '', done: i < step}));
 // which of the four steps (Learn, Find it, Practice, Test) to do now; 4 means all of them are done
 const stepNow = (st, n) => st.best === n ? 4 : st.learned >= n ? 3 : st.learned >= n / 2 ? 2 : st.learned || st.items.filter(i => i.studied).length >= n / 2 ? 1 : 0;
-// the four ways to play. step, on the place screen, is the one to do now: it's yellow, and the ones before it have a check mark
-const modeButtons = (t, saved, current, part, step) => Object.keys(MODES).map((m,i) => `
-  <button class="modebig${i === step ? ' now' : ''}" data-topic="${t.id}" data-mode="${m}"${part ? ` data-part="${part}"` : ''}${current===m ? ' aria-current="true"' : ''}>
-    <span class="mi">${MODE_ICON[m]}</span><span class="mn">${MODES[m]}${i < step ? '<span class="sr"> (done)</span>' : ''}</span><span class="md">${esc(modeDesc(m, t))}</span>${saved && saved[i] && !saved[i].reviewed ? '<span class="resume">Keep going</span>' : `<span class="mgo">${i < step ? ICON.check : ICON.go}</span>`}
+// the four ways to play, in the Change topic panel (src/12-flashcards.js)
+const modeButtons = (t, saved, current, part) => Object.keys(MODES).map(m => `
+  <button class="modebig" data-topic="${t.id}" data-mode="${m}"${partAttr(part)}${current===m ? ' aria-current="true"' : ''}>
+    <span class="mi">${MODE_ICON[m]}</span><span class="mn">${MODES[m]}</span><span class="md">${esc(modeDesc(m, t))}</span><span class="mgo">${ICON.go}</span>
   </button>`).join('');
 $('regionTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(!b) return; curTab = b.dataset.tab; rememberTab(curRegion, curTab); renderRegion(); });
 $('regionBody').addEventListener('click', e => {

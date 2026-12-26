@@ -427,21 +427,36 @@ $('raceBox').addEventListener('click', e => {
 });
 $('findQ').addEventListener('click', e => { if(e.target.closest('[data-duel="lock"]')) duelLock(); });
 
-/* ---- ways in: Closest Guess in Play with a friend (src/21-coop.js), a button on each topic's screen, and join links ---- */
-const duelModeButton = (t, part) => raceOnline() && GUESS_TOPIC_RE.test(t.id) ? `<button class="modebig duelmode" data-duel-topic="${t.id}"${part ? ` data-part="${esc(part)}"` : ''}><span class="mi">${ICON.friends}</span><span class="mn">Closest Guess with a friend</span><span class="md">You both guess the same places, on two devices. The closer pin wins!</span></button>` : '';
+/* ---- ways in: Closest Guess in Play with a friend (src/21-coop.js), and join links ---- */
 // every topic to guess, by place, as buttons (data-duel-topic)
 function duelTopicButtons(){
   return REGIONS.map(r => ({r, ts: r.topics.filter(t => GUESS_TOPIC_RE.test(t.id))})).filter(g => g.ts.length)
     .map(g => `<div class="racegroup"><span class="rgn">${esc(g.r.name)}</span><div class="chips pick">${g.ts.map(t => `<button data-duel-topic="${t.id}">${esc(t.tab)}</button>`).join('')}</div></div>`).join('');
 }
-// what to guess, opened over Play with a friend: picking one closes both panels and makes the game
-function openDuelPanel(){
-  const panel = openPanel({title: 'Closest Guess', html: `
+// what to guess, opened over Play with a friend, which closes with it when the game is made. With a topic (from the place on
+// the screen) that one is already picked, along with the part last chosen there; without one, it starts with every topic.
+function openDuelPanel(t){
+  const panel = openPanel({title: 'Closest Guess', html: '<div class="duelpick"></div>'}), box = panel.querySelector('.duelpick');
+  const go = (tid, part) => popLayer(() => popLayer(() => duelCreate(tid, part)));
+  let r = null, part = null;
+  const pick = x => { t = x; r = withParts(REGIONS.find(g => g.name === t.group), t); part = getPart(r); draw(); };
+  const draw = () => { box.innerHTML = !t ? `
     <p class="muted">Pick what to guess. You'll get a code to send your friend.</p>
-    ${duelTopicButtons()}`});
-  panel.addEventListener('click', e => { const b = e.target.closest('[data-duel-topic]'); if(b) popLayer(() => popLayer(() => duelCreate(b.dataset.duelTopic))); });
+    ${duelTopicButtons()}` : `
+    <p class="muted">You both guess the same places in ${esc(t.group === 'United States' ? 'the United States' : t.group)}. The closer pin wins!</p>
+    <p class="sect">What to guess</p>
+    <div class="chips pick">${REGIONS.find(g => g.name === t.group).topics.filter(x => GUESS_TOPIC_RE.test(x.id)).map(x => `<button data-guess="${x.id}" aria-pressed="${x === t}">${esc(x.tab)}</button>`).join('')}</div>
+    ${r.parts ? `<p class="sect">Which part</p>${partChips(r, part)}` : ''}
+    <button class="primary duelstart" id="duelStart">Start</button>`; };
+  if(t) pick(t); else draw();
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.duelTopic){ const x = TOPIC[b.dataset.duelTopic]; if(x.parts) pick(x); else go(x.id, null); } // a topic with parts asks which one
+    else if(b.dataset.guess) pick(TOPIC[b.dataset.guess]);
+    else if(b.dataset.part){ part = b.dataset.part; draw(); }
+    else if(b.id === 'duelStart') go(t.id, part === 'All' ? null : part);
+  });
 }
-$('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-duel-topic]'); if(b) duelCreate(b.dataset.duelTopic, b.dataset.part || null); });
 // ← in the middle of a game asks first: leaving ends it for both players
 {
   const back = $('backHome').onclick;

@@ -102,8 +102,10 @@ test('when time runs out, a pin that was not locked in still counts, and no pin 
   await setup(page); await quick(page, ['Jamaica'], {round: 6000});
   await openTopic(page, 'North America', 'na-capitals');
   await page.click('.partrow [data-part="Caribbean"]');
-  await expect(page.locator('.duelmode')).toHaveAttribute('data-part', 'Caribbean');
-  await page.click('.duelmode');
+  await page.click('#barFriends');
+  await page.click('#duelBtn');
+  await expect(page.locator('.duelpick [data-part="Caribbean"]'), 'the part picked on the place screen comes along').toHaveAttribute('aria-pressed', 'true');
+  await page.click('#duelStart');
   const code = (await page.locator('#raceBox .racecode').textContent()).trim();
   const {p: guest, errors} = await secondTab(page, `/?test&guess=${code}`);
   await quick(guest, ['Jamaica'], {round: 6000});

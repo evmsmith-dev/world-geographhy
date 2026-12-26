@@ -49,7 +49,7 @@ test('Fill a map together only shows up once online play is set up', async ({pag
   await newPlayer(page);
   await expect(page.locator('#barFriends')).toBeHidden();
   await openTopic(page, 'Europe', 'eu-countries');
-  await expect(page.locator('.coopmode')).toHaveCount(0);
+  await expect(page.locator('#barFriends')).toBeHidden();
 });
 
 test('two players fill a map together: different places, 3 tries, Pass, both maps fill in, the end, and a next game with no new code', async ({page}) => {

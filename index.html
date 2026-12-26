@@ -101,7 +101,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
       <button class="icon-btn" id="homeSettings" aria-label="Settings"><i data-icon="gear"></i></button>
       <button class="icon-btn qmark" id="homeHelp" aria-label="How to play">?</button>
     </div>
-    <p class="hello" id="hello" style="margin:10px 0 4px"></p>
+    <p class="sr" id="hello"></p>
     <!-- Install the game (src/19-settings.js): shown until it's installed, or until someone taps Not now -->
     <section class="installcard" id="installCard" aria-labelledby="installTitle" hidden>
       <i class="ii" data-icon="phone"></i>
@@ -116,9 +116,11 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
     <div class="hero" id="regionHero">
       <button class="icon-btn" id="regionBack" aria-label="Back to home"><i data-icon="back"></i></button>
       <div id="regionMap" aria-hidden="true"></div>
-      <h1 id="regionTitle"></h1>
+      <div class="herocap">
+        <div><h1 id="regionTitle"></h1><p class="stats" id="regionStats"></p></div>
+        <button id="exploreBtn"><i data-icon="search"></i> Explore<span class="sr"> the map: tap any place to see its name, capital and a fun fact. No quiz!</span></button>
+      </div>
     </div>
-    <button class="explorebtn" id="exploreBtn"><i class="ei" data-icon="search"></i><span><span class="mn">Explore the map</span><span class="md">Tap any place to see its name, capital and a fun fact. No quiz!</span></span></button>
     <div class="tabs" id="regionTabs" role="tablist" aria-label="What to learn"></div>
     <div id="regionBody" class="regionbody"></div>
   </section>
@@ -126,8 +128,8 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
   <!-- Progress: your games, what needs practice, badges, the passport, and everyone in the family (ids still say "scores") -->
   <section id="scrScores" hidden>
     <div class="apphead">
-      <button class="icon-btn" id="scoresBack" aria-label="Back to home"><i data-icon="back"></i></button>
       <h1 id="scoresH">Progress</h1>
+      <div class="psum" id="scoresSum"></div>
     </div>
     <div class="tabs" role="tablist" aria-label="Whose progress">
       <button role="tab" id="tabMe" aria-selected="true" aria-controls="scoresBody">Me</button>

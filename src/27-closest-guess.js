@@ -158,7 +158,8 @@ document.addEventListener('keydown', e => {
 // ---- the game for one player ----
 const guessKey = (t, part) => part ? `${t.id}@${part}` : t.id;
 const guessBest = (t, part) => (player.closest || {})[guessKey(t, part)] || 0;
-const guessModeButton = (t, part) => GUESS_TOPIC_RE.test(t.id) ? `<button class="modebig closestbtn" data-closest="${t.id}"${part ? ` data-part="${esc(part)}"` : ''}><span class="mi">${ICON.target}</span><span class="mn">Closest Guess</span><span class="md">Tap where you think each ${t.showsItem ? 'capital' : t.itemWord} is. The closer you are, the more points!${guessBest(t, part) ? ` Your best: ${guessBest(t, part)}.` : ''}</span></button>` : '';
+const guessTile = (t, part) => GUESS_TOPIC_RE.test(t.id) ? modeTile({cls:'closestbtn', attrs:`data-closest="${t.id}"${partAttr(part)}`, icon:ICON.target, name:'Closest Guess',
+  desc:`Tap where you think each ${t.showsItem ? 'capital' : t.itemWord} is. The closer you are, the more points!`, note: guessBest(t, part) ? `Best ${guessBest(t, part)}` : ''}) : '';
 
 async function startClosest(tid, part){
   const t = TOPIC[tid];

@@ -44,7 +44,7 @@
 [data-place="World"] .st[data-n="Australia"]{--place:var(--oceania)}
 
 *,*::before,*::after{box-sizing:border-box}
-:where(button,input,.tcard,.famcard,.badge,.bgroup,.ptile,.sheetbox,.bar,.panel,.panelaway,.face,.psum div,.prow,.pgroup,.installcard,.stamp,.review li:not(.empty),.fact){--ink:var(--deepink);--muted:var(--softink);color:var(--ink)}
+:where(button,input,.tcard,.famcard,.badge,.bgroup,.ptile,.sheetbox,.bar,.panel,.panelaway,.face,.prow,.installcard,.stamp,.review li:not(.empty),.fact){--ink:var(--deepink);--muted:var(--softink);color:var(--ink)}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -147,10 +147,6 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .stats b{color:var(--ink)}
 
 /* ---------- Explore map ---------- */
-.explorebtn{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;text-align:left;background:var(--hi);border-color:var(--sel);border-radius:14px;padding:12px 16px;margin:12px 0 4px}
-.explorebtn .ei{font-size:1.7rem;line-height:1}
-.explorebtn .mn{display:block;font-family:var(--display);font-weight:800;font-size:1.2rem;letter-spacing:.03em}
-.explorebtn .md{display:block;color:var(--muted);font-size:.92rem}
 .extools{flex-basis:100%;display:flex;gap:8px}
 .extools button{padding:6px 12px;min-height:38px;font-size:.95rem}
 .extools button[aria-pressed="true"]{--edge:#062c3c;background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
@@ -221,7 +217,6 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- home: keep going + places ---------- */
-.resumes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
 .resumebtn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;text-align:left;background:var(--sheet);border-radius:12px;padding:12px 14px;min-height:64px}
 .resumebtn .rt{font-family:var(--display);font-weight:800;font-size:1.1rem;letter-spacing:.02em}
 .resumebtn .rm{grid-row:2;color:var(--muted);font-size:.92rem}
@@ -613,23 +608,11 @@ body:has(#scrPlay:not([hidden]) #results:not([hidden])) .toast{bottom:auto;top:c
 #scrPlay.compact .statusline .sub2{display:none}
 #scrPlay.compact .statusline{margin:4px 0 6px}
 
-/* the place screen is one centered column: header, Explore button, tabs and modes all line up */
+/* the place screen is one centered column: the map, tabs and ways to play all line up */
 #scrRegion > *{width:100%;max-width:640px;margin-inline:auto}
-#scrRegion .explorebtn{margin:12px auto 4px}
-/* tabs fill their column, with equal parts (place screen and Scores) */
-#scrRegion .tabs,#scrScores .tabs{display:flex}
-#scrRegion .tabs button,#scrScores .tabs button{flex:1 1 0;min-width:0}
-/* seven or more tabs (the United States) don't fit in one row on a tablet or computer either: two rows of four */
-#scrRegion .tabs.lots{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
-#scrRegion .tabs.lots button{background:var(--sheet);padding:9px 8px;white-space:nowrap}
-#scrRegion .tabs.lots button[aria-selected="true"]{background:var(--btn)}
-/* four tabs don't fit in one row on a phone: show them as a 2×2 grid instead */
-@media (max-width:600px){
-  #scrRegion .tabs.many,.tabs.many{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
-  #scrRegion .tabs.many button,.tabs.many button{background:var(--sheet);padding:9px 8px;min-width:0;white-space:nowrap}
-  #scrRegion .tabs.many button:last-child:nth-child(odd),.tabs.many button:last-child:nth-child(odd){grid-column:span 2} /* an odd tab out fills the last row */
-  #scrRegion .tabs.many button[aria-selected="true"],.tabs.many button[aria-selected="true"]{background:var(--btn)}
-}
+/* tabs fill their column, with equal parts */
+#scrScores .tabs{display:flex}
+#scrScores .tabs button{flex:1 1 0;min-width:0}
 
 /* Land & Water: countries become a quiet gray background; seas and lakes are blue, mountain ranges brown, deserts sandy yellow */
 .bgland{fill:var(--other);stroke:color-mix(in srgb,var(--border) 70%,transparent);stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -771,24 +754,6 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 
 /* the Progress screen (src/13-scores.js): short on a phone. A summary, two cards that open the passport and the badges,
    what needs practice, then each place's topics as closed one-line rows */
-.psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.psum div{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
-.psum b{font-size:1.25rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.psum small{color:var(--muted);font-size:.78rem;line-height:1.15}
-.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:16px}
-.pcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);min-width:0}
-.pcard.passcard{--edge:#062c3c;background:var(--btn);color:#fff;border-color:transparent;--muted:#d5eaf1;position:relative;min-height:92px;justify-content:center;padding-right:190px}
-.pcard.passcard.ranger{--edge:#173d22;background:#2f6a45;--muted:#dcefdf}
-.pcard.passcard .pi{position:absolute;right:14px;top:50%;transform:translateY(-50%);gap:0}
-.pcard.passcard .stamp.small{width:66px;margin-left:-12px}
-.pcard.passcard .pi .muted{width:165px;text-align:right}
-.pcard .pt{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:.02em}
-.pcard .pd{color:var(--muted);font-size:.9rem}
-.pcard .pi{display:flex;gap:4px;min-height:30px;align-items:center;flex-wrap:wrap}
-.pcard .pi .muted{font-size:.82rem;line-height:1.2}
-.pcard .bicons{gap:12px}
-#badgesBtn{grid-column:1/-1} /* the two books side by side on an iPad, and the badges under them */
-.pcard .bicons svg{width:46px;height:46px}
 .psec{margin-bottom:16px}
 .psec h2{font-size:1.2rem;margin-bottom:8px}
 .prow{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
@@ -796,14 +761,6 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .prow h3{font-size:.95rem}
 .prow .pnames{margin:2px 0 0;color:var(--muted);font-size:.88rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .prow .primary{flex:none;padding:8px 12px;font-size:.92rem}
-.pmore > summary{cursor:pointer;color:var(--muted);font-weight:700;padding:6px 2px 10px}
-.pgroup{border:1px solid var(--line);border-radius:12px;background:var(--sheet);margin-bottom:8px;padding:0 12px}
-.pgroup > summary, .trow > summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none}
-.pgroup > summary::-webkit-details-marker, .trow > summary::-webkit-details-marker{display:none}
-.pgroup > summary::before, .trow > summary::before{content:'▸';color:var(--muted);transition:transform .15s}
-.pgroup[open] > summary::before, .trow[open] > summary::before{transform:rotate(90deg)}
-.pgroup .gn{font-family:var(--display);font-weight:800;letter-spacing:.02em}
-.pgroup .gc{margin-left:auto;color:var(--muted);font-size:.92rem}
 .trow{border-top:1px solid var(--line)}
 .trow > summary{min-height:44px}
 .trow .tn{flex:1 1 auto;min-width:0;font-weight:700}
@@ -811,7 +768,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .trow .tbar i{display:block;height:100%;background:var(--ok)}
 .trow .tl{flex:0 0 auto;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.92rem}
 .trow .tbody{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px}
-@media (prefers-reduced-motion:reduce){.pgroup > summary::before, .trow > summary::before{transition:none}}
+@media (prefers-reduced-motion:reduce){.trow > summary::before{transition:none}}
 .chips.scrollrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .chips.scrollrow::-webkit-scrollbar{display:none}
 .chips.scrollrow button{flex:none}
@@ -869,7 +826,6 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .racemsg{color:var(--bad);min-height:1.2em;margin:4px 0 0}
 .racegroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
 .racegroup .rgn{font-weight:700;min-width:7.5em}
-.passbtn.racebtn{margin-top:12px}
 .raceerr{color:var(--muted);font-size:.85rem}
 .raceerr code{font-size:.8rem;word-break:break-all}
 
@@ -881,7 +837,6 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .coopkey i.mate{background:var(--mate)}
 .findq .coopskip{margin-left:10px;font-size:.9rem;padding:4px 12px;vertical-align:middle}
 .coopleft{color:var(--muted);max-width:42ch}
-.passbtn.coopbtn{margin-top:12px}
 
 /* Border Hop (src/22-hop.js): my trail green (.ok), where I am outlined, the goal purple, the shortest way blue (.mate) */
 :root{--goal:#8a4fc0}
@@ -896,7 +851,6 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .findq .hoptools{display:block;margin-top:6px}
 .findq .hoptools button{font-size:.9rem;padding:4px 14px}
 .hoplist td:first-child{white-space:normal}
-.passbtn.hopbtn{margin-top:12px}
 /* the boat hops: a dashed line across the sea, with a 🚢 halfway */
 .map .hopsea{stroke:var(--mate);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .map .hopboat{text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -957,19 +911,12 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 /* Mystery Country on the home screen: dark, so it stands apart from the daily and the places */
 #mysteryBtn{--edge:#062c3c;--ink:#fff;--muted:#d5e6ec;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:18px;background:var(--btn);line-height:1.2}
 .rtile:not([data-region="World"]) .rsub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.passbtn .pi .icon,.explorebtn .ei .icon,.installcard .ii .icon{display:block;width:32px;height:32px}
+.passbtn .pi .icon,.installcard .ii .icon{display:block;width:32px;height:32px}
 .rtile{position:relative;align-items:center;text-align:center}
 .rtile .meter{align-self:stretch}
 .rtile .rthumb{height:92px}
 
-/* ---------- a place: its map in its color, then the steps from Learn to Test ---------- */
-.hero{position:relative;background:var(--place);border-radius:18px;padding:12px;text-align:center;--ink:var(--deepink);color:var(--ink)}
-.hero .icon-btn{position:absolute;left:12px;top:12px}
-.hero .rthumb{display:block;width:70%;height:min(130px,17vh);margin:0 auto 4px}
-.hero .rthumb path{fill:var(--sheet);stroke:var(--deepink);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.hero[data-place="World"] .rthumb path{fill:var(--sea)}
-.hero .rthumb path.o{display:none}
-.hero h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.1}
+/* ---------- ways to play, as wide buttons (the Change topic panel) ---------- */
 .modebig{grid-template-columns:auto 1fr auto;column-gap:14px;border-radius:16px}
 .modebig .mi{grid-row:1/3}
 .modebig .mi .icon{display:block;width:30px;height:30px}
@@ -978,12 +925,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .modebig.now{background:var(--go);border-color:var(--go);--rise:4px;--edge:var(--goedge);margin-bottom:4px;--muted:#38423a}
 .modebig.now .resume{color:var(--ink)}
 .modebig .resume{color:#a84c00}
-.steps4{grid-template-columns:minmax(0,1fr)}
-h2.more{font-size:1.2rem;margin-top:10px}
-#scrRegion .tabs{border-radius:14px}
 .passlink .icon{margin-right:4px}
-/* the narrowest phones: "Continents & Oceans" fits its tab */
-@media (max-width:379px){#scrRegion .tabs.many button{font-size:.88rem;letter-spacing:.02em;padding-inline:4px}}
 
 /* our own drawings in place of emoji (pics in src/24-icons.js) */
 .em{display:inline-block;position:relative;white-space:nowrap}
@@ -998,8 +940,6 @@ h2.more{font-size:1.2rem;margin-top:10px}
 #scoresH .av{width:44px;height:44px}
 
 /* Play with a friend: each game has its own color */
-#raceBtn,#coopBtn,#hopBtn{--edge:#b04f43;border:0;border-radius:18px;padding:16px;color:var(--deepink);--muted:var(--deepink);background:#ff8a7a}
-#coopBtn{--edge:#3f8a60;background:#6ccf92} #hopBtn{--edge:var(--goedge);background:var(--go)}
 
 /* About and privacy */
 .aboutlink{display:block;margin:18px auto 0;border:0;background:none;box-shadow:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:.95rem}
@@ -1025,5 +965,115 @@ h2.more{font-size:1.2rem;margin-top:10px}
 .grows > span > :first-child{flex:1} .grows i{font-style:normal;color:var(--muted);white-space:nowrap} .grows > span > :last-child{min-width:2.2em;text-align:right}
 #scrPlay.compact .findq img.seen{display:none}
 /* Closest Guess online (src/28-closest-online.js): my pin orange, my friend's blue */
-.passbtn.duelbtn{margin-top:12px}
 .duellist td:not(:first-child){white-space:normal}
+
+/* ---------- a place: a map that colors in, then what to learn, then how to play ----------
+   Everything fits on one phone screen: the map takes whatever room the rest leaves. */
+#scrRegion{display:flex;flex-direction:column;gap:9px;min-height:calc(100dvh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#scrRegion .hero{position:relative;flex:1 1 auto;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;max-height:min(500px,56vh);background:var(--sea);--ink:var(--deepink);color:var(--ink)}
+.hero .icon-btn{position:absolute;left:10px;top:10px;z-index:1}
+#regionMap{position:relative;flex:1 1 auto;min-height:146px}
+#regionMap svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+#regionMap .rthumb path{fill:var(--sheet);stroke:var(--deepink);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#regionMap .rthumb path.o{display:none}
+.herocap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px 9px 14px;background:var(--place)}
+.herocap h1{font-size:1.45rem;line-height:1.1}
+.herocap .stats{display:block;color:var(--ink);line-height:1.25}
+#exploreBtn{flex:none;display:inline-flex;align-items:center;gap:6px;font-weight:700;background:var(--sheet);min-height:44px}
+/* the map's places: cream until they're learned, then the place's color */
+.hp{--fill:var(--sheet)}
+.hp path,.hp circle{fill:var(--fill);stroke:color-mix(in srgb,var(--border) 75%,var(--deepink));stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hp.got{--fill:var(--place)} .hp.got :is(path,circle){stroke:var(--deepink)}
+.hp.some{--fill:color-mix(in srgb,var(--place) var(--some),var(--sheet))}
+.hp.ocean{--fill:color-mix(in srgb,var(--sea) 80%,#fff)} .hp.ocean.got{--fill:color-mix(in srgb,#2f7fc8 60%,var(--sea))}
+.hp.river path{fill:none;stroke:var(--sheet);stroke-width:2.5} .hp.river.got path{stroke:var(--place);stroke-width:3.5}
+[data-place="World"] .hp[data-n="Africa"]{--place:var(--africa)} [data-place="World"] .hp[data-n="Europe"]{--place:var(--europe)} [data-place="World"] .hp[data-n="Asia"]{--place:var(--asia)}
+[data-place="World"] .hp[data-n="North America"]{--place:var(--namerica)} [data-place="World"] .hp[data-n="South America"]{--place:var(--samerica)} [data-place="World"] .hp[data-n="Australia"]{--place:var(--oceania)}
+[data-place="World"] .hp[data-n="Antarctica"]{--place:#a9c4d8}
+.hp.out{opacity:.28}
+.hp.fresh{animation:colorin .7s ease-out .35s backwards}
+@keyframes colorin{from{opacity:0}}
+.hland,.hother{fill:color-mix(in srgb,var(--other) 85%,var(--sea));stroke:color-mix(in srgb,var(--border) 60%,transparent);stroke-width:.5;vector-effect:non-scaling-stroke}
+/* what to learn: separate buttons, the one picked in yellow */
+#scrRegion .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 7px;margin:2px auto 0;border:0;border-radius:0;overflow:visible;background:none}
+#scrRegion .tabs button{grid-column:span 2;min-width:0;min-height:42px;padding:4px;--rise:2px;box-shadow:0 var(--rise) 0 var(--edge);border-radius:12px;background:var(--sheet);font-weight:800;font-size:.92rem;line-height:1.05;letter-spacing:0;color:var(--ink)}
+#scrRegion .tabs[data-count="4"] button,#scrRegion .tabs[data-count="5"] button:nth-child(n+4){grid-column:span 3}
+#scrRegion .tabs[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))} #scrRegion .tabs[data-count="8"] button{grid-column:auto}
+#scrRegion .tabs button[aria-selected="true"]{background:var(--go);border-color:var(--go);--edge:var(--goedge);color:var(--ink)}
+.regionbody{gap:9px}
+.regionbody .sub{font-size:.95rem;line-height:1.25}
+.placenotes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.regionbody .passlink{margin:0;min-height:42px}
+.regionbody .partrow .fieldlabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.regionbody .partrow .chips{flex:1;gap:7px 4px}
+.regionbody .partrow .chips.pick button{flex:1 1 auto;min-height:42px;padding:4px 6px;font-size:.92rem}
+.regionbody .tourparts{margin:0;gap:2px 12px}
+.regionbody .extras{line-height:1.3}
+/* how to play: small buttons in a row, or two rows of three when there are six */
+.tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px}
+.tiles[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))} .tiles[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.modebig.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:74px;padding:7px 1px;border-radius:15px;text-align:center;margin:0}
+.tile .mi .icon{width:27px;height:27px}
+.modebig.tile .mn{font-size:.9rem;line-height:1.05;letter-spacing:0}
+.tile .mnote{font-size:.78rem;line-height:1.05;font-weight:700;color:#8f3f00} .tile.now .mnote{color:var(--ink)}
+.tile .mdone{position:absolute;right:-4px;top:-5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--ok);color:#fff}
+.tile .mdone .icon{width:14px;height:14px}
+
+/* ---------- home on a phone: every place on one screen ---------- */
+.rk{display:none}
+.quick{display:grid;gap:10px;margin:10px 0 4px} .quick .group{display:contents} .quick #mysteryBtn{margin:0}
+@media (min-width:600px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))} .quick > :only-child{grid-column:1/-1}}
+@media (max-width:599px){
+  .dailybtn{padding:7px 16px 8px;margin:8px 0 10px;border-radius:16px;align-items:center}
+  .dailybtn .dt{font-size:1.4rem;line-height:1.1} .dailybtn .dd{font-size:.9rem;line-height:1.2}
+  .dailybtn .streak{flex-direction:row;gap:4px;font-size:1.2rem} .dailybtn .streak .icon{width:28px;height:28px}
+  .dailybtn .streak small,.upnext .rm,.rtile .rsub,.rtile .rprog{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .upnextsec{margin:0 0 10px}
+  .rk{display:block;grid-column:1;font-size:.86rem;line-height:1.2;color:var(--muted)}
+  .resumebtn{grid-template-rows:none;border-radius:16px;padding:7px 12px;min-height:58px;align-content:center}
+  .upnext .rk{grid-column:2} .upnext .rt{font-size:1.12rem;line-height:1.1}
+  .quick{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+  .quick .resumebtn .rt{font-size:1rem;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .quick .resumebtn{grid-template-columns:minmax(0,1fr)} .quick .resumebtn .go{display:none} .quick .resumebtn .rm{grid-row:auto;font-size:.8rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .quick #mysteryBtn{column-gap:9px;padding:7px 12px;border-radius:16px;min-height:58px} .quick #mysteryBtn .pd{display:none} .quick #mysteryBtn .pi{grid-row:1} .quick #mysteryBtn .pi .icon{width:25px;height:25px}
+  .quick #mysteryBtn .pt{font-size:1rem;line-height:1.05} .quick #mysteryBtn:last-child:nth-child(1){grid-column:1/-1}
+  .quick.odd #mysteryBtn{grid-column:1/-1}
+  .group h2{margin:10px 0 7px}
+  .regions{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 10px}
+  .rtile{--rise:5px;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:6px 9px;height:61px;padding:5px 10px 5px 8px;border-radius:15px;text-align:left}
+  .rtile .rthumb{grid-row:1/3;width:52px;height:46px;margin:0} .rtile .rthumb path{stroke-width:.8}
+  .rtile .rname{font-size:1.02rem;line-height:1} .rtile .meter{height:6px;margin:0} .rtile .rname:last-child{grid-row:1/3}
+}
+
+/* ---------- Progress ---------- */
+.trow > summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none}
+.trow > summary::-webkit-details-marker{display:none}
+.trow > summary::before{content:'▸';color:var(--muted);transition:transform .15s}
+.trow[open] > summary::before{transform:rotate(90deg)}
+#scrScores .apphead{flex-wrap:nowrap} #scrScores .apphead h1{flex:1 1 auto}
+.psum{display:flex;align-items:center;gap:12px;white-space:nowrap;font-variant-numeric:tabular-nums} .psum div{background:none;color:#fff;--muted:#d3e9f0} .psum b{font-size:1.15rem} .psum small{font-size:.95rem;color:var(--muted)}
+#scrScores .tabs{margin:10px 0}
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;padding:8px 3px;border-radius:15px;background:var(--sheet);text-align:center;min-width:0}
+.pcard .icon{width:28px;height:28px} .pcard .pt{font-family:var(--display);font-weight:800;font-size:1rem;line-height:1.05} .pcard .pd{color:var(--muted);font-size:.84rem;line-height:1.1}
+.pcard.passcard{--edge:#062c3c;background:var(--btn);color:#fff;border-color:transparent;--muted:#d5eaf1} .pcard.passcard.ranger{--edge:#173d22;background:#2f6a45;--muted:#dcefdf}
+.psec{margin-bottom:12px} .phead{display:flex;align-items:center;justify-content:space-between} .phead .ghost{color:#fff;padding:2px 6px;min-height:36px;font-size:.95rem}
+#scrScores .psec h2{margin-bottom:4px} #scrScores .psec:last-child{margin-bottom:0}
+
+/* ---------- Play with a friend: a page of its own, in the game's blue ---------- */
+:is(.scrim,.scrimaway).friends :is(.panel,.panelaway){--ink:#fff;--muted:#d3e9f0;background:var(--page);color:var(--ink)}
+.friends .x{color:#fff}
+.joinbox .racemsg:empty{display:none}
+.joinbox{padding:11px 14px 13px;border-radius:16px;background:var(--sheet);color:var(--deepink);--ink:var(--deepink)} .joinbox > p:first-child{font-weight:700;margin-bottom:6px}
+.friends .sect{margin:14px 0 8px}
+.onplace{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px;margin-bottom:12px;padding:8px 12px;border-radius:16px;background:var(--place);color:var(--deepink)}
+.onplace .rthumb{width:54px;height:46px} .onplace .rthumb path{fill:var(--sheet);stroke:var(--deepink);stroke-width:.8;vector-effect:non-scaling-stroke} .onplace .rthumb path.o{display:none}
+.onplace small{display:block;line-height:1.1} .onplace b{display:block;font-family:var(--display);font-weight:800;font-size:1.2rem;line-height:1.1} .onplace button{background:var(--sheet);min-height:44px}
+.onplace[data-place="World"] .rthumb path{fill:var(--sea)} .rtile[data-place="World"] .rthumb path{fill:var(--sea)}
+.friendgames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.friendgames button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:124px;padding:12px 8px;border:0;border-radius:18px;text-align:center;background:var(--sheet)}
+.friendgames .icon{display:block;width:36px;height:36px} .friendgames b{font-family:var(--display);font-weight:800;font-size:1.25rem;line-height:1.05} .friendgames small{font-size:.9rem;line-height:1.2;color:#17394a}
+#raceBtn{--edge:#b04f43;background:#ff8a7a} #coopBtn{--edge:#3f8a60;background:#6ccf92} #hopBtn{--edge:var(--goedge);background:var(--go)}
+.duelstart{display:block;width:100%;min-height:56px;margin-top:20px;font-family:var(--display);font-weight:800;font-size:1.3rem;border-radius:16px}
+.duelpick .partrow .fieldlabel{display:none}

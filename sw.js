@@ -31,6 +31,7 @@ const FILES = [
   'assets/landmarks/sydney-opera-house.svg', 'assets/landmarks/table-mountain.svg', 'assets/landmarks/taj-mahal.svg',
   'assets/landmarks/teotihuacan.svg', 'assets/landmarks/terracotta-army.svg', 'assets/landmarks/twelve-apostles.svg', 'assets/landmarks/uluru.svg',
   'assets/landmarks/victoria-falls.svg', 'assets/landmarks/waitomo-glowworm-caves.svg', 'assets/landmarks/white-house.svg',
+  'assets/landmarks/thingvellir.svg', 'assets/landmarks/surtsey.svg', 'assets/landmarks/vatnajokull.svg',
   'assets/landmarks/alhambra.svg', 'assets/landmarks/cappadocia.svg', 'assets/landmarks/easter-island.svg', 'assets/landmarks/galapagos-islands.svg',
   'assets/landmarks/geirangerfjord.svg', 'assets/landmarks/giant-s-causeway.svg', 'assets/landmarks/great-blue-hole.svg', 'assets/landmarks/ha-long-bay.svg',
   'assets/landmarks/hagia-sophia.svg', 'assets/landmarks/kakadu.svg', 'assets/landmarks/komodo-island.svg', 'assets/landmarks/l-anse-aux-meadows.svg',

@@ -28,9 +28,16 @@ const GUESS_US = [ // box: the part of the map each one covers
   {box:[209.3, 520.8, 338, 610], lon:-157, c:[-3, 19.9], p:[8, 18], s:1300, t:[221, 580.6]},          // Hawaii
   {box:[-1e9, -1e9, 1e9, 1e9], lon:-96, c:[-.6, 38.7], p:[29.5, 45.5], s:1300, t:[487.5, 305]},       // the other 48
 ];
-const usPiece = ([x, y]) => GUESS_US.find(({box:b}) => x >= b[0] && y >= b[1] && x <= b[2] && y <= b[3]);
+const GUESS_PROJ_BOXES = { // faraway islands in their own boxes, much closer up (INSETS in tools/projections.mjs)
+  samerica: [
+    {box:[14, 715, 224, 885],   c:[-90.5, -.45],     s:3900,  t:[119, 800]},   // the Galápagos Islands
+    {box:[14, 1040, 164, 1160], c:[-109.337, -27.13], s:20000, t:[89, 1100]}, // Easter Island
+  ],
+};
+const inBox = ([x, y], b) => x >= b[0] && y >= b[1] && x <= b[2] && y <= b[3];
+const usPiece = at => GUESS_US.find(p => inBox(at, p.box));
 const guessMapName = t => t.map.replace(/^us.*/, 'us').replace(/-.*/, ''); // the map a topic is drawn on: 'us', or its continent's
-// how many km one step on the map is, at this spot
+// how many km one step on the map is, at this spot (faraway islands' boxes count as the map they're on, so a guess in the right box scores well)
 const kmPerUnit = (map, at) => EARTH_KM / (map === 'us' ? usPiece(at) : GUESS_PROJ[map]).s;
 function mapToLonLat(map, at){
   if(map === 'us'){ // Albers: a cone that keeps areas true
@@ -39,7 +46,7 @@ function mapToLonLat(map, at){
     const x = (at[0] - t[0]) / s + rc * Math.sin(a), y = r0 - ((t[1] - at[1]) / s + r0 - rc * Math.cos(a));
     return [lon + Math.atan2(x, y) / n / RAD, Math.asin((k - (x * x + y * y) * n * n) / (2 * n)) / RAD];
   }
-  const {c, s, t} = GUESS_PROJ[map], x = (at[0] - t[0]) / s, y = (t[1] - at[1]) / s, r = Math.hypot(x, y); // seen from straight above the middle
+  const {c, s, t} = (GUESS_PROJ_BOXES[map] || []).find(p => inBox(at, p.box)) || GUESS_PROJ[map], x = (at[0] - t[0]) / s, y = (t[1] - at[1]) / s, r = Math.hypot(x, y); // seen from straight above the middle
   if(r < 1e-9) return c;
   const d = 2 * Math.asin(Math.min(1, r / 2)), la = c[1] * RAD;
   return [c[0] + Math.atan2(x * Math.sin(d), r * Math.cos(la) * Math.cos(d) - y * Math.sin(la) * Math.sin(d)) / RAD,

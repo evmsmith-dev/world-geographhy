@@ -44,10 +44,10 @@ test('Closest Guess: a pin that can be moved, points for how close it is, and a 
   const score = (await page.textContent('#dailyDoneH')).match(/\d+/)[0];
   await page.click('#dailyHome');
   await expect(page.locator('.closestbtn')).toContainText(`Your best: ${score}.`);
-  await expect(page.locator('.stats'), 'a bullseye counts as learned, a miss counts for nothing').toContainText('1 of 10 learned');
+  await expect(page.locator('.stats'), 'a bullseye counts as learned, a miss counts for nothing').toContainText('1 of 17 learned');
   // the next game on the map is an ordinary one again
   await page.click('.modebig[data-mode="find"]');
-  await expect(page.locator('#map .st.dot:visible')).toHaveCount(10);
+  await expect(page.locator('#map .st.dot:visible')).toHaveCount(17);
 });
 
 test('Closest Guess: when zoomed in, the map moves to show the place; the arrow keys move the pin', async ({page}) => {
@@ -86,7 +86,8 @@ test('Closest Guess: the distances are the real ones, on every map', async ({pag
   await newPlayer(page);
   // real distances in miles between city centers (great circle); the maps are drawn to within a few miles
   const REAL = [['eu-capitals', 'France', 'Italy', 687], ['af-capitals', 'Egypt', 'Kenya', 2190], ['as-capitals', 'Japan', 'India', 3630], ['oc-capitals', 'Australia', 'New Zealand', 1445],
-    ['na-capitals', 'Canada', 'Mexico', 2240], ['sa-capitals', 'Peru', 'Argentina', 1950], ['us-cities', 'New York', 'Los Angeles', 2446], ['us-cities', 'Seattle', 'Anchorage', 1440], ['us-cities', 'San Francisco', 'Honolulu', 2395]];
+    ['na-capitals', 'Canada', 'Mexico', 2240], ['sa-capitals', 'Peru', 'Argentina', 1950], ['us-cities', 'New York', 'Los Angeles', 2446], ['us-cities', 'Seattle', 'Anchorage', 1440], ['us-cities', 'San Francisco', 'Honolulu', 2395],
+    ['sa-landmarks', 'Galápagos Islands', 'Mitad del Mundo', 823], ['sa-landmarks', 'Easter Island', 'Machu Picchu', 2561]]; // two islands in boxes of their own
   for(const [tid, a, b, want] of REAL){
     const got = await page.evaluate(async ([tid, a, b]) => { const W = window.WGQ_TEST, t = W.TOPIC[tid], m = await W.loadMap(t.map); return W.guessMiles(t, m.by[a], W.guessSpot(t, m.by[b])); }, [tid, a, b]);
     expect(Math.abs(got - want) / want, `${a} to ${b}: ${Math.round(got)} miles, really ${want}`).toBeLessThan(.02);

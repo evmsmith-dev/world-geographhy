@@ -55,7 +55,7 @@ When you add a file the game uses, add it to the list in `sw.js` too (a test che
 
 ## Credits
 
-Mountain range, plain, desert, sea, lake and national park shapes and city locations come from Natural Earth (https://www.naturalearthdata.com), which is in the public domain. Parks that Natural Earth doesn't include are placed by hand at the park (Arches, Acadia, Mammoth Cave and Carlsbad Caverns from the US National Park Service's coordinates, also public domain). The continents on the welcome screen's globe are from Natural Earth too. Landmarks are placed by hand at each landmark's location, and their drawings are original, made for this game.
+Mountain range, plain, desert, sea, lake and national park shapes and city locations come from Natural Earth (https://www.naturalearthdata.com), which is in the public domain. Parks that Natural Earth doesn't include are placed by hand at the park (Arches, Acadia, Mammoth Cave and Carlsbad Caverns from the US National Park Service's coordinates, also public domain). The continents on the welcome screen's globe are from Natural Earth too. Landmarks are placed by hand at each landmark's location, and which ones are World Heritage sites comes from UNESCO's list (https://whc.unesco.org/en/list). The shapes of the Galápagos and Easter Island are from Natural Earth. The landmarks' drawings are original, made for this game.
 
 The letters are [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by Juan Pablo del Peral, Huerta Tipográfica, used under the SIL Open Font License.
 

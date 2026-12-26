@@ -1,4 +1,5 @@
 import {cloud, sun, repeat} from './common.mjs';
+import {DAY, DUSK, water, peak, volcano, smoke, gator, leafy} from './pieces.mjs';
 // one of the Sydney Opera House's shells, from x (back) leaning forward to x+w, h tall, standing on y
 const shell = (x, w, h, y = 106) => `<path d="M${x},${y} C${x},${y-h*.55} ${x+w*.25},${y-h} ${x+w*.62},${y-h} L${x+w},${y} Z" fill="#fbfbf8"/>
   <path d="M${x+w*.62},${y-h} L${x+w},${y} L${x+w*.82},${y} Z" fill="#dfe3e6"/>
@@ -71,4 +72,28 @@ export default {
   <g opacity=".45">${repeat(16, i => `<circle cx="${(rnd(i, 1)*196+2).toFixed(1)}" cy="${(124 + rnd(i, 6)*30).toFixed(1)}" r="1" fill="#7ff6e0"/>`)}</g>
   <path d="M60,128 H140 L132,136 H68 Z" fill="#1d2f42"/>
   <g fill="#1d2f42">${repeat(5, i => `<circle cx="${78+i*11}" cy="122" r="3.4"/><rect x="${75+i*11}" y="122" width="6" height="7"/>`)}</g>`],
+
+'Mount Tongariro': [DAY, `
+  ${cloud(36, 26, .8)}
+  ${smoke(140, 38, .7, '#fff')}${peak(52, 50, 66, 114, '#8a7f7a', 16)}${volcano(134, 46, 84, 118, '#75655f', 13)}
+  <path d="M121,47 Q134,54 147,47 L152,58 L142,55 L134,62 L126,55 L116,59 Z" fill="#b8483a"/>
+  <path d="M0,112 Q60,102 110,114 T200,110 V160 H0 Z" fill="#a08d72"/>
+  <g stroke="#e9e2c4" stroke-width="2.5"><ellipse cx="54" cy="132" rx="36" ry="10" fill="#2fb59a"/><ellipse cx="118" cy="128" rx="19" ry="6" fill="#3fc4b0"/><ellipse cx="152" cy="146" rx="28" ry="8" fill="#29a790"/></g>
+  <path d="M34,130 h16 M54,136 h20 M142,145 h18" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>`],
+
+'Kakadu': [DUSK, `
+  <path d="M0,86 L6,46 L38,40 L44,52 L84,46 L92,60 L130,52 L142,40 L176,44 L184,58 L200,54 V104 H0 Z" fill="#c26a3e"/><path d="M0,70 H200 V78 H0 Z M0,90 H200 V96 H0 Z" fill="rgba(0,0,0,.12)"/><path d="M52,104 L58,72 Q84,58 116,72 L122,104 Z" fill="#7d3f26"/>
+  <g stroke="#f6e3c0" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M74,96 V82 M74,82 l-6,6 M74,82 l6,6 M74,96 l-4,6 M74,96 l4,6"/><circle cx="74" cy="78" r="3"/><path d="M90,88 Q100,78 112,88 Q100,98 90,88 l-5,-5 v10 Z M98,83 v10 M104,83 v10"/></g>
+  <path d="M0,102 Q60,96 120,104 T200,102 V126 H0 Z" fill="#6f9a4a"/>${leafy(18, 108, .8)}${leafy(176, 110, .9)}
+  ${water(118, '#4c8f9d')}
+  ${gator(98, 144, 1.1)}
+  <g><ellipse cx="22" cy="146" rx="13" ry="4" fill="#4f8f4a"/><path d="M22,144 q-8,-6 -4,-12 q4,2 4,8 q0,-6 4,-8 q4,6 -4,12" fill="#f2a0b8"/><ellipse cx="184" cy="150" rx="12" ry="4" fill="#4f8f4a"/></g>`],
+
+'Nan Madol': [DAY, `
+  ${cloud(48, 26)}${cloud(150, 34, .8)}
+  <path d="M0,76 Q50,50 100,72 T200,66 V120 H0 Z" fill="#4f8f4a"/>${[[26, 84], [58, 78], [150, 76], [180, 82]].map(([x, y]) => `<path d="M${x},${y} Q${x + 4},${y - 22} ${x - 2},${y - 40}" stroke="#7a5a3c" stroke-width="3.5" fill="none"/><path d="M${x - 2},${y - 40} q-16,-8 -22,6 q12,-6 22,-6 q-8,8 -8,16 q8,-8 8,-16 q14,-10 22,4 q-12,-4 -22,-4 q10,6 10,14 q-10,-6 -10,-14" fill="#3f7f45"/>`).join('')}
+  <g stroke="#3b3a3d" stroke-width=".8">${repeat(6, r => repeat(9, i => { const y = 110 - r * 8, long = (r + i) % 2; return long || r % 2 ? `<rect x="${28 + i * 16}" y="${y}" width="16" height="8" rx="2" fill="${['#66646a', '#77747a', '#5a585e'][(r + i) % 3]}"/>` : `<rect x="${28 + i * 16}" y="${y}" width="8" height="8" rx="3" fill="#8b888d"/><rect x="${36 + i * 16}" y="${y}" width="8" height="8" rx="3" fill="#7e7b80"/>`; }))}</g>
+  <path d="M20,72 h20 l-6,-6 h-20 Z M160,72 h20 l8,-7 h-22 Z" fill="#66646a"/><rect x="88" y="86" width="24" height="32" fill="#2b2a2d"/><rect x="82" y="80" width="36" height="7" rx="2" fill="#8b888d" stroke="#3b3a3d"/>
+  ${water(118, '#3fa7a8')}
+  <path d="M112,140 H168 Q162,148 150,148 H126 Q116,148 112,140 Z" fill="#8a5a34"/><path d="M118,154 H160" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><path d="M128,141 V153 M150,141 V153" stroke="#8a5a34" stroke-width="2"/>`],
 };

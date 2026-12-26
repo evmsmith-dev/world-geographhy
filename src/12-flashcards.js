@@ -77,7 +77,7 @@ function reveal(){
       const it = ITEM[n], [x0, y0, x1, y1] = it.b, small = Math.max(x1 - x0, y1 - y0) < VW / 12, at = it.dot || it.c || [(x0 + x1) / 2, (y0 + y1) / 2];
       loc.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
       loc.innerHTML = T.landmarks // the land, with the landmark marked
-        ? `<path class="o" d="${M.bgland}"/><circle class="hi" cx="${at[0]}" cy="${at[1]}" r="${VW/45}"/><circle class="ring" cx="${at[0]}" cy="${at[1]}" r="${VW/18}"/>`
+        ? insetBoxes(M) + `<path class="o" d="${M.bgland}"/><circle class="hi" cx="${at[0]}" cy="${at[1]}" r="${VW/45}"/><circle class="ring" cx="${at[0]}" cy="${at[1]}" r="${VW/18}"/>`
         : (M.other ? `<path class="o" d="${M.other}"/>` : '') + M.items.map(i => `<path class="${i.n===n?'hi':''}" d="${i.d}"/>`).join('') +
           (it.dot ? `<circle class="hi" cx="${it.dot[0]}" cy="${it.dot[1]}" r="${VW/60}"/>` : '') +
           (small ? `<circle class="ring" cx="${at[0]}" cy="${at[1]}" r="${VW/18}"/>` : ''); // a ring, so a small place can be found on the little map

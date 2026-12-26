@@ -149,6 +149,11 @@ const LANDMARK_ALIAS = {'Eiffel Tower':['eiffel'], 'Colosseum':['coliseum'], 'Le
   'Neuschwanstein Castle':['neuschwanstein'], 'Pyramids of Giza':['pyramids','great pyramid','giza'], 'Mount Kilimanjaro':['kilimanjaro'], 'Great Mosque of Djenné':['djenne','great mosque of djenne'],
   'Rock Churches of Lalibela':['lalibela'], 'Great Wall of China':['great wall'], 'Mount Everest':['everest'], 'Mount Fuji':['fuji'], 'Chichén Itzá':['chichen itza'],
   'Christ the Redeemer':['cristo redentor'], 'Iguazu Falls':['iguazu','iguacu falls'], 'Mitad del Mundo':['middle of the world'], 'Hollywood Sign':['hollywood'],
+  'Mont-Saint-Michel':['mont saint michel','mont st michel','saint michel'], 'Plitvice Lakes':['plitvice'], "Giant's Causeway":['giants causeway'], 'Geirangerfjord':['geiranger','geiranger fjord'],
+  'Okavango Delta':['okavango'], 'Tsingy de Bemaraha':['tsingy'], 'Timbuktu':['timbuctoo','tombouctou'], 'Ha Long Bay':['halong bay','ha long','halong'], 'Hagia Sophia':['aya sofya','ayasofya'],
+  'Komodo Island':['komodo'], 'Philippine Rice Terraces':['rice terraces','banaue rice terraces','banaue'], 'Mount Tongariro':['tongariro'], 'Kakadu':['kakadu national park'], 'Old Havana':['havana'],
+  "L'Anse aux Meadows":['lanse aux meadows','anse aux meadows'], 'Great Blue Hole':['blue hole'], 'Galápagos Islands':['galapagos','galapagos islands'], 'Easter Island':['rapa nui'],
+  'Walled City of Cartagena':['cartagena'],
   'Waitomo Glowworm Caves':['waitomo','glowworm caves'], 'Twelve Apostles':['12 apostles'],
   'Gateway Arch':['st louis arch','arch'], 'Kennedy Space Center':['kennedy','cape canaveral'], 'Willis Tower':['sears tower'], 'Empire State Building':['empire state'],
   'Cape Hatteras Lighthouse':['cape hatteras','hatteras lighthouse'], 'Devils Tower':["devil's tower"], 'Pearl Harbor':['uss arizona memorial','arizona memorial']};
@@ -207,22 +212,22 @@ const TOPICS = [
     back:(n,item)=>({answer:n, sub:worldSize(n, item.kind)}) },
   ...regionTopics('eu', 'Europe', 'europe', 44, 14, EU_ALIAS, EU_CAP_ALIAS, EU_PARTS),
   geoTopic('eu', 'Europe', 'europe', 20, 14, '(Europe has no big deserts!)'),
-  landmarkTopic('eu', 'Europe', 'europe', 10, 14),
+  landmarkTopic('eu', 'Europe', 'europe', 17, 14),
   ...regionTopics('af', 'Africa', 'africa', 54, 10, AF_ALIAS, AF_CAP_ALIAS, AF_PARTS),
   geoTopic('af', 'Africa', 'africa', 18, 14),
-  landmarkTopic('af', 'Africa', 'africa', 8, 14),
+  landmarkTopic('af', 'Africa', 'africa', 12, 14),
   ...regionTopics('as', 'Asia', 'asia', 48, 14, AS_ALIAS, AS_CAP_ALIAS, AS_PARTS),
   geoTopic('as', 'Asia', 'asia', 26, 14),
-  landmarkTopic('as', 'Asia', 'asia', 10, 14),
+  landmarkTopic('as', 'Asia', 'asia', 16, 14),
   ...regionTopics('oc', 'Oceania', 'oceania', 14, 12, OC_ALIAS, OC_CAP_ALIAS),
   geoTopic('oc', 'Oceania', 'oceania', 11, 12),
-  landmarkTopic('oc', 'Oceania', 'oceania', 6, 12),
+  landmarkTopic('oc', 'Oceania', 'oceania', 9, 12),
   ...regionTopics('na', 'North America', 'namerica', 23, 20, NA_ALIAS, NA_CAP_ALIAS, NA_PARTS),
   geoTopic('na', 'North America', 'namerica', 24, 20),
-  landmarkTopic('na', 'North America', 'namerica', 10, 20),
+  landmarkTopic('na', 'North America', 'namerica', 15, 20),
   ...regionTopics('sa', 'South America', 'samerica', 12, 6, {}, SA_CAP_ALIAS),
   geoTopic('sa', 'South America', 'samerica', 11, 12),
-  landmarkTopic('sa', 'South America', 'samerica', 8, 12),
+  landmarkTopic('sa', 'South America', 'samerica', 11, 12),
 ];
 // Countries and capitals of a region. Capital names live in the region's map file.
 // The place screen's line for a Land & Water topic, worked out from its map: "Find 6 mountain ranges, 5 seas, a bay and a channel in Europe."
@@ -244,7 +249,7 @@ function landmarkTopic(id, region, map, count, maxZoom){
   return {id:id+'-landmarks', group:region, map:map+'-landmarks', count, maxZoom, geo:true, landmarks:true, card:'locate', tab:'Landmarks', name:`Landmarks of ${region}`,
     blurb:`Find ${count} famous landmarks in ${inPlace(region)}.`, answer:n=>n, nouns:'landmarks', listWord:'landmarks', itemWord:'landmark', alias:LANDMARK_ALIAS,
     tapHint:'Tap a landmark', tapWhat:'Tap a landmark, find its name', ask:geoAsk, flashFront:geoAsk,
-    back:n=>({answer:n, sub:`A landmark in ${esc(MAPDATA[map+'-landmarks'].by[n].where)}`})};
+    back:n=>{ const it = MAPDATA[map+'-landmarks'].by[n]; return {answer:n, sub:`A landmark in ${esc(it.where)}${it.wh ? ` · ${ICON.heritage} World Heritage site` : ''}`}; }};
 }
 function regionTopics(id, region, map, count, maxZoom, alias, capAlias, parts){
   const blurb = `Find all ${count} countries in ${region}.`, capBlurb = `Name the capital of every country in ${region}.`;

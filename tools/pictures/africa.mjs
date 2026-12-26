@@ -1,4 +1,5 @@
-import {cloud, sun, arches, repeat} from './common.mjs';
+import {cloud, sun, repeat} from './common.mjs';
+import {DAY, DUSK, land} from './pieces.mjs';
 const statue = (x, head = true) => `
   <rect x="${x-13}" y="98" width="26" height="30" fill="#a8743e"/>
   <rect x="${x-12}" y="92" width="10" height="28" fill="#bb8549"/><rect x="${x+2}" y="92" width="10" height="28" fill="#bb8549"/>
@@ -96,4 +97,37 @@ export default {
   <path d="M84,30 H116 V64 H150 V96 H116 V130 H84 V96 H50 V64 H84 Z" fill="#d68a62"/>
   <path d="M90,38 H110 V70 H142 V90 H110 V122 H90 V90 H58 V70 H90 Z" fill="none" stroke="#b0603e" stroke-width="2"/>
   <path d="M96,46 H104 V76 H134 V84 H104 V114 H96 V84 H66 V76 H96 Z" fill="none" stroke="#b0603e" stroke-width="2"/>`],
+
+'Serengeti': [DUSK, `
+  ${sun(150, 62, 20, '#fbe08a')}
+  ${land(108, '#d9b45c', 5)}
+  <path d="M58,112 L62,74 M62,84 L40,62 M62,80 L82,60" stroke="#5a3f2a" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <g fill="#5e7a35"><ellipse cx="60" cy="54" rx="50" ry="9"/><ellipse cx="36" cy="60" rx="24" ry="6"/><ellipse cx="86" cy="58" rx="24" ry="6"/></g>
+  ${[[112, 118, .8], [160, 114, .7], [138, 138, 1.1], [78, 142, 1.1], [26, 134, .9], [184, 144, 1]].map(([x, y, s]) => `<g transform="translate(${x},${y}) scale(${s})" fill="#4a4048"><path d="M-18,2 V-10 Q-14,-18 4,-20 Q12,-22 16,-14 L24,-10 L26,0 L21,2 L16,-4 L12,-2 V12 H9 V0 H-10 L-13,12 H-16 Z"/><path d="M17,-14 Q12,-20 17,-22 M20,-13 Q26,-18 23,-22" stroke="#e8dcc0" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M-18,-8 Q-24,-2 -21,6" stroke="#4a4048" stroke-width="1.8" fill="none"/></g>`).join('')}`],
+
+'Timbuktu': [['#f0c98f', '#fdf0d2'], `
+  ${sun(34, 32, 13)}
+  <path d="M0,118 Q60,108 120,118 T200,116 V160 H0 Z" fill="#e3c188"/>
+  <rect x="26" y="84" width="154" height="44" fill="#c4925a"/>
+  <path d="M84,128 L92,34 Q102,22 112,34 L120,128 Z" fill="#b98550"/><path d="M106,28 Q110,30 112,34 L120,128 H106 Z" fill="rgba(0,0,0,.1)"/>
+  <g fill="#b98550">${[26, 56, 146, 174].map(x => `<path d="M${x - 5},128 L${x - 3},76 Q${x},66 ${x + 3},76 L${x + 5},128 Z"/>`).join('')}</g>
+  <g stroke="#6a4526" stroke-width="2.2" stroke-linecap="round">${repeat(5, i => `<path d="M${88 - i * .8},${46 + i * 15} h-6 M${116 + i * .8},${46 + i * 15} h6 M98,${46 + i * 15} h3 M106,${46 + i * 15} h3"/>`)}</g>
+  <path d="M94,128 V110 Q102,100 110,110 V128 Z M38,128 V112 h9 V128 Z M156,128 V112 h9 V128 Z" fill="#6a4526"/>
+  <g transform="translate(150,152)"><path d="M-24,0 V-16 Q-24,-24 -14,-24 Q-3,-44 8,-24 Q18,-20 22,-32 L26,-40 L36,-38 L35,-33 L29,-32 L24,-16 Q20,-10 16,-12 V0 H12 V-12 H-16 V0 Z" fill="#8a5f38"/></g>`],
+
+'Okavango Delta': [DAY, `
+  ${cloud(150, 26, .9)}${land(60, '#c7b468', 4)}
+  <rect y="64" width="200" height="96" fill="#6ea35a"/>
+  <path d="M96,64 Q60,78 104,90 Q150,102 84,120 Q30,136 60,160 H150 Q110,140 150,122 Q196,102 138,86 Q96,76 112,64 Z" fill="#3f93b8"/>
+  <path d="M0,96 Q30,90 52,102 Q66,112 40,122 Q18,130 0,124 Z M200,130 Q170,126 160,140 Q156,152 176,160 H200 Z" fill="#3f93b8"/>
+  <g fill="#8fbf72"><ellipse cx="116" cy="108" rx="12" ry="4"/><ellipse cx="78" cy="142" rx="10" ry="4"/></g>
+  <g transform="translate(152,112)" fill="#7d7f88"><path d="M-30,0 V-26 Q-30,-46 -6,-46 Q8,-52 22,-44 Q32,-40 32,-26 Q32,-10 38,-4 Q34,2 29,-4 Q24,-14 22,-22 L16,-20 V0 H7 V-14 H-14 V0 H-23 V-18 Z"/><path d="M4,-44 Q18,-44 16,-26 Q6,-20 0,-30 Z" fill="#696b75"/><path d="M24,-22 Q32,-14 40,-18" stroke="#fff6e0" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="-36" r="1.6" fill="#222"/></g>
+  <g stroke="#3f7a3a" stroke-width="2" stroke-linecap="round">${[[14, 150], [20, 152], [28, 149], [58, 112], [64, 114], [186, 100], [192, 102]].map(([x, y]) => `<path d="M${x},${y} V${y - 18}"/><circle cx="${x}" cy="${y - 20}" r="2.5" fill="#a8b85a"/>`).join('')}</g>`],
+
+'Tsingy de Bemaraha': [DAY, `
+  ${cloud(44, 24)}${cloud(156, 30, .8)}
+  <g fill="#a7adb3">${[[8, 60, 14], [28, 40, 13], [48, 56, 13], [70, 34, 14], [94, 50, 13], [116, 30, 14], [140, 48, 13], [162, 36, 14], [186, 54, 14]].map(([x, y, w]) => `<path d="M${x - w},160 L${x - w * .5},${y + 30} L${x - 2},${y} L${x + 2},${y + 2} L${x + w * .6},${y + 34} L${x + w},160 Z"/>`).join('')}</g>
+  <g fill="#7f868e">${[[-2, 92, 15], [20, 76, 14], [40, 94, 14], [62, 78, 14], [84, 96, 14], [106, 74, 14], [130, 92, 14], [152, 78, 14], [174, 94, 14], [196, 80, 14]].map(([x, y, w]) => `<path d="M${x - w},160 L${x - w * .5},${y + 24} L${x - 2},${y} L${x + 2},${y + 2} L${x + w * .6},${y + 26} L${x + w},160 Z"/>`).join('')}</g>
+  <path d="M0,160 V146 Q50,132 100,146 T200,144 V160 Z" fill="#4f8f4a"/>
+  <g transform="translate(106,72)"><path d="M-6,0 Q-14,-16 -2,-20 Q12,-20 10,0 Z" fill="#f4f0e6"/><path d="M-6,-2 Q-26,-6 -24,-28 Q-23,-34 -18,-32" stroke="#f4f0e6" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="4" cy="-25" r="7.5" fill="#f4f0e6"/><path d="M0,-27 Q4,-31 9,-27 Q10,-21 5,-19 Q0,-20 0,-27 Z" fill="#33292b"/><circle cx="3" cy="-26" r="1.3" fill="#f6c94c"/><circle cx="7.5" cy="-26" r="1.3" fill="#f6c94c"/><path d="M-3,-30 l-2,-5 l5,2 M10,-31 l4,-3 l-1,6" fill="#33292b"/></g>`],
 };

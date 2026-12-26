@@ -8,7 +8,7 @@ const loadMap = name => MAPS[name] || (MAPS[name] = fetch('data/maps/' + name + 
   .then(async m => {
     if(m.base){ // a Land & Water map: its continent's countries become a plain gray background
       const b = await loadMap(m.base);
-      Object.assign(m, {w:b.w, h:b.h, seabg:b.seabg, other:b.other, bgland:b.items.map(i => i.d).join('')});
+      Object.assign(m, {w:b.w, h:b.h, seabg:b.seabg, other:b.other, bgland:[...b.items, ...(m.insets || [])].map(i => i.d).join('')}); // faraway islands are land too
     }
     m.by = Object.fromEntries(m.items.map(i => [i.n, i])); MAPDATA[name] = m; return m; })
   .catch(e => { delete MAPS[name]; throw e; }));
@@ -19,6 +19,8 @@ let T = null, M = null;              // current topic, current map data
 let ITEM = {}, NAMES = [], ORDER = [], els = {};
 let VW = 975, VH = 610, MINW = 97, vb = {x:0,y:0,w:975,h:610}, anim = 0;
 
+// the boxes around faraway islands (the Galápagos and Easter Island), like Alaska's and Hawaii's on a US map
+const insetBoxes = m => (m.insets || []).map(({box:[x, y, w, h]}) => `<rect class="inset" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`).join('');
 const landWater = () => /-geo$/.test(T.id);
 function drawMap(){
   VW = M.w; VH = M.h; MINW = VW / (T.maxZoom || 10);
@@ -34,7 +36,7 @@ function drawMap(){
     M.items.filter(sinks).map(path).join('') +
     (shore ? `<path class="shore" d="${shore}"/>` : '') +
     (M.other ? `<path class="other" d="${M.other}"/>` : '') +
-    (M.bgland ? `<path class="bgland" d="${M.bgland}"/>` : '') +
+    insetBoxes(M) + (M.bgland ? `<path class="bgland" d="${M.bgland}"/>` : '') +
     M.items.filter(i => !sinks(i)).map(path).join('');
   els = {}; svg.querySelectorAll('path.st').forEach(p => els[p.dataset.n] = p);
   DOTS = {};

@@ -154,7 +154,7 @@ test('the landmark drawings have words for screen readers, which never give the 
   await newPlayer(page);
   await openTopic(page, 'Europe', 'eu-landmarks');
   await page.click('#exploreBtn');
-  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 10);
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 17);
   await mapSettled(page);
   await tapPlace(page, 'Eiffel Tower');
   await expect(page.locator('#exInfo img.lmpic')).toHaveAttribute('alt', 'A drawing of the Eiffel Tower');

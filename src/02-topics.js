@@ -91,8 +91,8 @@ const loadFlags = (map) => { const us = map === 'us', file = us ? 'data/usflags.
     .catch(e => { delete flagsLoading[file]; throw e; })); };
 const flagSrc = n => FLAGURL[(M && MAPDATA.us && M === MAPDATA.us ? 'us:' : '') + n] || '';
 const flagImg = (n, cls='') => flagSrc(n) ? `<img class="flag ${cls}" src="${flagSrc(n)}" alt="" draggable="false">` : '';
-// Drawings: one picture for each landmark in assets/landmarks/ and each national park in assets/parks/, named after it (tools/build-pictures.mjs)
-const picSrc = n => (/ National Park$/.test(n) ? 'assets/parks/' : 'assets/landmarks/') + n.replace(/ National Park$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.svg';
+// Landmark drawings: one picture for each landmark in assets/landmarks/, named after it (tools/build-pictures.mjs)
+const picSrc = n => 'assets/landmarks/' + n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.svg';
 // alt: what a screen reader says. Where the name is the answer, it says only "A drawing of a landmark"
 const picImg = (n, cls='', alt='A drawing of a landmark') => `<img class="lmpic ${cls}" src="${picSrc(n)}" alt="${esc(alt)}" draggable="false">`;
 // size rank among its kind, and one fact a kid can remember
@@ -116,34 +116,27 @@ function worldSize(n, kind){
   return `<b>${size}.</b> ${esc(fact)}`;
 }
 
-// Land & Water: mountain ranges, rivers, deserts, seas and lakes, on the continent's map with its countries as a gray background
+// Land & Water: mountain ranges, deserts, seas and lakes, on the continent's map with its countries as a gray background
 // typed answers for the National Parks: the park's name without "National Park" works too
 const PARK_ALIAS = Object.fromEntries(['Yellowstone', 'Yosemite', 'Grand Canyon', 'Zion', 'Arches', 'Rocky Mountain', 'Grand Teton', 'Glacier', 'Olympic',
   'Mount Rainier', 'Crater Lake', 'Great Smoky Mountains', 'Everglades', 'Acadia', 'Shenandoah', 'Mammoth Cave', 'Badlands', 'Death Valley', 'Joshua Tree',
   'Carlsbad Caverns', 'Big Bend', 'Denali', 'Hawaiʻi Volcanoes', 'Bryce Canyon', 'Canyonlands', 'Sequoia', 'Redwood', 'North Cascades', 'Petrified Forest',
   'Saguaro', 'Mesa Verde', 'Great Sand Dunes', 'White Sands', 'Theodore Roosevelt', 'Voyageurs', 'Isle Royale', 'Indiana Dunes', 'Cuyahoga Valley', 'Gateway Arch',
-  'Hot Springs', 'New River Gorge', 'Congaree', 'Glacier Bay', 'Wrangell–St. Elias', 'Haleakalā',
-  'Kings Canyon', 'Lassen Volcanic', 'Channel Islands', 'Pinnacles', 'Great Basin', 'Capitol Reef', 'Black Canyon of the Gunnison', 'Guadalupe Mountains', 'Chiricahua',
-  'Wind Cave', 'Biscayne', 'Dry Tortugas', 'Gates of the Arctic', 'Katmai', 'Kenai Fjords', 'Kobuk Valley', 'Lake Clark'].map(p => [`${p} National Park`, [p.toLowerCase(), p.toLowerCase().replace('ʻ', '')]]));
+  'Hot Springs', 'New River Gorge', 'Congaree', 'Glacier Bay', 'Wrangell–St. Elias', 'Haleakalā'].map(p => [`${p} National Park`, [p.toLowerCase(), p.toLowerCase().replace('ʻ', '')]]));
 PARK_ALIAS['Great Smoky Mountains National Park'].push('smoky mountains', 'smokies');
 PARK_ALIAS['Hawaiʻi Volcanoes National Park'].push('hawaii volcanoes national park');
 PARK_ALIAS['Wrangell–St. Elias National Park'].push('wrangell-st. elias', 'wrangell st elias', 'wrangell');
 PARK_ALIAS['Haleakalā National Park'].push('haleakala');
-PARK_ALIAS['Black Canyon of the Gunnison National Park'].push('black canyon');
-PARK_ALIAS['Lassen Volcanic National Park'].push('lassen');
 const REGION_ALIAS = {Northeast:['north east','the northeast'], Southeast:['south east','the southeast'], Midwest:['mid west','the midwest'], Southwest:['south west','the southwest'], West:['the west']};
 const CITY_ALIAS = {'New York':['new york city','nyc'], 'Los Angeles':['la','l.a.'], 'Philadelphia':['philly'], 'Washington, D.C.':['washington dc','washington d.c.','dc','d.c.','washington'],
   'St. Louis':['st louis','saint louis'], 'San Francisco':['sf'], 'Portland':['portland oregon']};
 const PARK_PARTS = Object.fromEntries(Object.entries({
-  'Pacific': ['Yosemite', 'Olympic', 'Mount Rainier', 'Crater Lake', 'Death Valley', 'Joshua Tree', 'Sequoia', 'Redwood', 'North Cascades',
-    'Kings Canyon', 'Lassen Volcanic', 'Channel Islands', 'Pinnacles'],
-  'Rockies': ['Yellowstone', 'Rocky Mountain', 'Grand Teton', 'Glacier', 'Mesa Verde', 'Great Sand Dunes', 'Black Canyon of the Gunnison'],
-  'Southwest': ['Grand Canyon', 'Zion', 'Arches', 'Carlsbad Caverns', 'Big Bend', 'Bryce Canyon', 'Canyonlands', 'Petrified Forest', 'Saguaro', 'White Sands',
-    'Great Basin', 'Capitol Reef', 'Guadalupe Mountains', 'Chiricahua'],
-  'Midwest': ['Badlands', 'Theodore Roosevelt', 'Voyageurs', 'Isle Royale', 'Indiana Dunes', 'Cuyahoga Valley', 'Gateway Arch', 'Wind Cave'],
-  'East': ['Great Smoky Mountains', 'Everglades', 'Acadia', 'Shenandoah', 'Mammoth Cave', 'Hot Springs', 'New River Gorge', 'Congaree', 'Biscayne', 'Dry Tortugas'],
-  'Alaska & Hawaii': ['Denali', 'Hawaiʻi Volcanoes', 'Glacier Bay', 'Wrangell–St. Elias', 'Haleakalā',
-    'Gates of the Arctic', 'Katmai', 'Kenai Fjords', 'Kobuk Valley', 'Lake Clark'],
+  'Pacific': ['Yosemite', 'Olympic', 'Mount Rainier', 'Crater Lake', 'Death Valley', 'Joshua Tree', 'Sequoia', 'Redwood', 'North Cascades'],
+  'Rockies': ['Yellowstone', 'Rocky Mountain', 'Grand Teton', 'Glacier', 'Mesa Verde', 'Great Sand Dunes'],
+  'Southwest': ['Grand Canyon', 'Zion', 'Arches', 'Carlsbad Caverns', 'Big Bend', 'Bryce Canyon', 'Canyonlands', 'Petrified Forest', 'Saguaro', 'White Sands'],
+  'Midwest': ['Badlands', 'Theodore Roosevelt', 'Voyageurs', 'Isle Royale', 'Indiana Dunes', 'Cuyahoga Valley', 'Gateway Arch'],
+  'East': ['Great Smoky Mountains', 'Everglades', 'Acadia', 'Shenandoah', 'Mammoth Cave', 'Hot Springs', 'New River Gorge', 'Congaree'],
+  'Alaska & Hawaii': ['Denali', 'Hawaiʻi Volcanoes', 'Glacier Bay', 'Wrangell–St. Elias', 'Haleakalā'],
 }).map(([part, parks]) => [part, parks.map(p => p + ' National Park')]));
 const LANDMARK_ALIAS = {'Eiffel Tower':['eiffel'], 'Colosseum':['coliseum'], 'Leaning Tower of Pisa':['tower of pisa','pisa'], 'Sagrada Família':['sagrada familia'],
   'Neuschwanstein Castle':['neuschwanstein'], 'Pyramids of Giza':['pyramids','great pyramid','giza'], 'Mount Kilimanjaro':['kilimanjaro'], 'Great Mosque of Djenné':['djenne','great mosque of djenne'],
@@ -194,8 +187,8 @@ const TOPICS = [
     tapHint:'Tap a city', tapWhat:'Tap a city, find its name', ask:geoAsk, flashFront:geoAsk,
     back:n=>({answer:n, sub:`A city in ${esc(MAPDATA.uscities.by[n].where)}`}) },
   // National Parks: drawn over the states like Land & Water (geo), each with a tap circle (tools/build-parks.mjs)
-  { id:'us-parks', group:'United States', tab:'National Parks', name:'National Parks', blurb:'Find 62 national parks, from Acadia in Maine to Haleakalā in Hawaii.',
-    map:'usparks', count:62, maxZoom:12, geo:true, parts:PARK_PARTS, card:'locate', answer:n=>n, nouns:'national parks', listWord:'parks', itemWord:'park', alias:PARK_ALIAS,
+  { id:'us-parks', group:'United States', tab:'National Parks', name:'National Parks', blurb:'Find 45 national parks, from Acadia in Maine to Haleakalā in Hawaii.',
+    map:'usparks', count:45, maxZoom:12, geo:true, parts:PARK_PARTS, card:'locate', answer:n=>n, nouns:'national parks', listWord:'parks', itemWord:'park', alias:PARK_ALIAS,
     tapHint:'Tap a national park', tapWhat:'Tap a national park, find its name', ask:geoAsk, flashFront:geoAsk,
     back:n=>({answer:n, sub:`A national park in ${esc(MAPDATA.usparks.by[n].where)}`}) },
   geoTopic('us', 'United States', 'us', 31, 12),
@@ -206,22 +199,22 @@ const TOPICS = [
     ask:()=> 'Which continent or ocean is this?', flashFront:()=> 'Which continent or ocean is this?', card:'locate',
     back:(n,item)=>({answer:n, sub:worldSize(n, item.kind)}) },
   ...regionTopics('eu', 'Europe', 'europe', 44, 14, EU_ALIAS, EU_CAP_ALIAS, EU_PARTS),
-  geoTopic('eu', 'Europe', 'europe', 20, 14, '(Europe has no big deserts!)'),
+  geoTopic('eu', 'Europe', 'europe', 14, 14, '(Europe has no big deserts!)'),
   landmarkTopic('eu', 'Europe', 'europe', 10, 14),
   ...regionTopics('af', 'Africa', 'africa', 54, 10, AF_ALIAS, AF_CAP_ALIAS, AF_PARTS),
-  geoTopic('af', 'Africa', 'africa', 18, 14),
+  geoTopic('af', 'Africa', 'africa', 13, 14),
   landmarkTopic('af', 'Africa', 'africa', 8, 14),
   ...regionTopics('as', 'Asia', 'asia', 48, 14, AS_ALIAS, AS_CAP_ALIAS, AS_PARTS),
-  geoTopic('as', 'Asia', 'asia', 26, 14),
+  geoTopic('as', 'Asia', 'asia', 19, 14),
   landmarkTopic('as', 'Asia', 'asia', 10, 14),
   ...regionTopics('oc', 'Oceania', 'oceania', 14, 12, OC_ALIAS, OC_CAP_ALIAS),
-  geoTopic('oc', 'Oceania', 'oceania', 11, 12),
+  geoTopic('oc', 'Oceania', 'oceania', 9, 12),
   landmarkTopic('oc', 'Oceania', 'oceania', 6, 12),
   ...regionTopics('na', 'North America', 'namerica', 23, 20, NA_ALIAS, NA_CAP_ALIAS, NA_PARTS),
-  geoTopic('na', 'North America', 'namerica', 24, 20),
+  geoTopic('na', 'North America', 'namerica', 17, 20),
   landmarkTopic('na', 'North America', 'namerica', 10, 20),
   ...regionTopics('sa', 'South America', 'samerica', 12, 6, {}, SA_CAP_ALIAS),
-  geoTopic('sa', 'South America', 'samerica', 11, 12),
+  geoTopic('sa', 'South America', 'samerica', 7, 12),
   landmarkTopic('sa', 'South America', 'samerica', 8, 12),
 ];
 // Countries and capitals of a region. Capital names live in the region's map file.
@@ -235,8 +228,8 @@ function geoBlurb(t, m){
 }
 function geoTopic(id, region, map, count, maxZoom, note){
   return {id:id+'-geo', group:region, map:map+'-geo', count, maxZoom, geo:true, card:'locate', tab:'Land & Water', name:`Land & Water of ${region}`, note,
-    answer:n=>n, nouns:'mountains, rivers, deserts, seas and lakes', listWord:'places', itemWord:'place', alias:GEO_ALIAS,
-    tapHint:'Tap a mountain, river, desert, sea or lake', tapWhat:'Tap a mountain, river, desert, sea or lake, find its name', ask:geoAsk, flashFront:geoAsk,
+    answer:n=>n, nouns:'mountains, deserts, seas and lakes', listWord:'places', itemWord:'place', alias:GEO_ALIAS,
+    tapHint:'Tap a mountain, desert, sea or lake', tapWhat:'Tap a mountain, desert, sea or lake, find its name', ask:geoAsk, flashFront:geoAsk,
     back:n=>({answer:n, sub:`A ${GEO_WORD[geoSub(n)]} in ${esc(inPlace(region))}`})};
 }
 // Landmarks: famous places on a continent's map, each a tap circle (tools/build-landmarks.mjs)
@@ -270,8 +263,6 @@ const COUNTRY_NOTE = {'Turkey':'Also called Türkiye. It is in two continents, A
   'Kazakhstan':'It is in two continents, Asia and Europe.', 'Egypt':'It is in two continents, Africa and Asia.', 'Azerbaijan':'It is in two continents, Asia and Europe.',
   'Georgia':'It is in two continents, Asia and Europe.', 'Cyprus':'It is in Asia, but it is part of the European Union.', 'DR Congo':'Also called the Democratic Republic of the Congo.'};
 const countryNote = n => COUNTRY_NOTE[n] ? `<br><span class="muted">${esc(COUNTRY_NOTE[n])}</span>` : '';
-// the continents' rivers: the name without "River" works too, and so does the river's own name in its country
-Object.assign(GEO_ALIAS, {'Danube River':['danube','donau'], 'Rhine River':['rhine','rhein'], 'Volga River':['volga'], 'Dnieper River':['dnieper','dnipro'], 'Seine River':['seine'], 'Thames River':['thames'], 'Nile River':['nile'], 'Congo River':['congo'], 'Niger River':['niger'], 'Zambezi River':['zambezi'], 'Orange River':['orange'], 'Yangtze River':['yangtze','chang jiang','yangtse'], 'Yellow River':['yellow','huang he'], 'Ganges River':['ganges','ganga'], 'Indus River':['indus'], 'Mekong River':['mekong'], 'Tigris River':['tigris'], 'Euphrates River':['euphrates'], 'Murray River':['murray'], 'Darling River':['darling'], 'Yukon River':['yukon'], 'Mackenzie River':['mackenzie'], 'St. Lawrence River':['st lawrence','saint lawrence'], 'Amazon River':['amazon'], 'Orinoco River':['orinoco'], 'Paraná River':['parana'], 'São Francisco River':['sao francisco']});
 // names the US government now uses, so a US classroom's answer is accepted too
 Object.assign(GEO_ALIAS, {'Gulf of Mexico': [...(GEO_ALIAS['Gulf of Mexico'] || []), 'gulf of america']});
 const TOPIC = Object.fromEntries(TOPICS.map(t=>[t.id,t]));
@@ -287,7 +278,7 @@ const partChips = (r, cur, done = {}) => r.parts ? `<div class="partrow"><span c
 const TOURS = [
   {id:'world-countries', group:'World', tab:'All Countries', name:'Countries of the World', nouns:'countries', itemWord:'country', icon:'🌍',
     from:['eu-countries', 'af-countries', 'as-countries', 'oc-countries', 'na-countries', 'sa-countries']},
-  {id:'world-geo', group:'World', tab:'All Land & Water', name:'Land & Water of the World', nouns:'mountains, rivers, deserts, seas and lakes', itemWord:'place', icon:'🏞️',
+  {id:'world-geo', group:'World', tab:'All Land & Water', name:'Land & Water of the World', nouns:'mountains, deserts, seas and lakes', itemWord:'place', icon:'🏞️',
     from:['eu-geo', 'af-geo', 'as-geo', 'oc-geo', 'na-geo', 'sa-geo']},
   {id:'world-landmarks', group:'World', tab:'All Landmarks', name:'Landmarks of the World', nouns:'landmarks', itemWord:'landmark', icon:'🗽',
     from:['eu-landmarks', 'af-landmarks', 'as-landmarks', 'oc-landmarks', 'na-landmarks', 'sa-landmarks']},

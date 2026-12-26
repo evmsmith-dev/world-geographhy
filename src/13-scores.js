@@ -41,7 +41,7 @@ async function renderScores(){
     const badges = await computeBadges(player); await badgeMaps();
     const got = badges.filter(b => b.earned).length;
     const d = streakNow(player);
-    const stamps = await stampCount(player.id), passCard = await bookCard('passport', 'passBtn'), rangerCard = await bookCard('ranger', 'rangerBtn');
+    const stamps = (await passportOf(player.id)).filter(s => s.at).length, total = LANDMARK_TOPICS.reduce((n, t) => n + t.count, 0);
     const played = parts.filter(x => x.attempts.length || x.items.length);
     const learnedAll = played.reduce((n, x) => n + x.learned, 0);
     const kept = player.badges || {}, newest = badges.filter(b => b.earned).sort((a, b) => (kept[b.id] || 0) - (kept[a.id] || 0)).slice(0, 5);
@@ -73,8 +73,8 @@ async function renderScores(){
         <div><b>${got}</b><small>badge${got === 1 ? '' : 's'}</small></div>
         <div><b>${stamps}</b><small>stamp${stamps === 1 ? '' : 's'}</small></div></section>
       <section class="pcards">
-        ${passCard}
-        ${rangerCard}
+        <button class="pcard passcard" id="passBtn"><span class="pt">Passport</span><span class="pd">${stamps} of ${total} stamps</span>
+          <span class="pi" aria-hidden="true">${(await passportOf(player.id)).filter(s => s.at).sort((a, b) => b.at - a.at).slice(0, 3).map(s => stampHtml(s, true)).join('') || '<span class="muted">Learn a landmark to get your first stamp!</span>'}</span></button>
         <button class="pcard" id="badgesBtn"><span class="pt">Badges</span><span class="pd">${got} of ${badges.length}</span>
           <span class="pi bicons" aria-hidden="true">${newest.map(badgePic).join('') || '<span class="muted">Play a game to earn your first badge!</span>'}</span></button></section>
       ${practice.length ? `<section class="psec"><h2>Needs practice</h2>${practice.slice(0, 3).map(prow).join('')}
@@ -85,7 +85,7 @@ async function renderScores(){
   } else {
     // everyone's data in two reads, then grouped per player
     const [allItems, allAttempts, allBadges, allStamps] = await Promise.all([DB.all('items'), DB.all('attempts'), Promise.all(players.map(computeBadges)),
-      Promise.all(players.map(p => stampCount(p.id)))]);
+      Promise.all(players.map(async p => (await passportOf(p.id)).filter(s => s.at).length))]);
     const weekAgo = Date.now() - 7*864e5, weekStart = ymd(new Date(weekAgo));
     const totalItems = TOPICS.reduce((n, t) => n + t.count, 0);
     const fam = players.map((p, i) => {

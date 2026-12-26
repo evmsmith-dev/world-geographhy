@@ -142,11 +142,7 @@ function toPlay(){
   $('play').hidden = false; $('results').hidden = true;
   feedback(G.round>1 ? `Round ${G.round}: your right answers stay green. ${remaining()} left to go!` : '');
   layoutBar(); subText(); playLegend(); setInput();
-  if(G.mode === 'find'){
-    // a game saved before the map got new places still asks about them, after the ones it had left
-    G.queue = [...(G.queue || []), ...shuffle(PN().filter(n => isOpen(n) && !(G.queue || []).includes(n)))];
-    G.tries = 0; G.firstWrong = null;
-  }
+  if(G.mode === 'find'){ if(!G.queue || !G.queue.length) G.queue = shuffle(PN().filter(n => isOpen(n))); G.tries = 0; G.firstWrong = null; }
   paint();
   if(G.part) zoomToItems(PN());
   showWholeMap(true);

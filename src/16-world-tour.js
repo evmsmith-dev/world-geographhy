@@ -30,18 +30,17 @@ async function renderTour(t, draw){
   $('regionStats').innerHTML = `<b>${st.learned}</b> of ${t.count} learned`;
   const book = t.id === 'world-landmarks' ? `<button class="passlink" data-passport>${ICON.passport} Your passport</button>` : t.id === 'world-countries' ? `<button class="passlink" data-countcard>${ICON.world} How many countries are there?</button>` : '';
   $('regionBody').innerHTML = `
-    <p class="sub">Play ${t.id === 'world-countries' ? `all ${t.count} countries` : `all ${t.count} places`}, one continent at a time. What you learn counts there too.</p>
-    <ul class="tourparts">${st.per.map(p => `<li><span>${esc(TOPIC[p.f].group)}</span> <b>${p.learned}</b> of ${p.count}</li>`).join('')}</ul>
+    <div class="placeslot"><p class="sub">Play ${t.id === 'world-countries' ? `all ${t.count} countries` : `all ${t.count} places`}, one continent at a time. What you learn counts there too.</p></div>
     <div class="modelist tiles" data-count="${modes.length}">${modes.map(([m, x], i) => modeTile({attrs:`data-tour="${t.id}" data-tmode="${m}"`, icon: m === 'find' ? ICON.pin : m === 'name' ? ICON.pencil : m === 'country' ? ICON.flag : ICON.world,
       name:x.name, desc:x.desc(t), note: saved[i] ? `Keep going: ${saved[i].i} of ${saved[i].qs.length}` : ''})).join('')}</div>
-    ${book || done ? `<div class="placenotes">${book}${done ? `<p class="stats extras"><span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(t.name)} Master</b></span></p>` : ''}</div>` : ''}`;
+    <ul class="tourparts">${st.per.map(p => `<li><span>${esc(TOPIC[p.f].group)}</span> <b>${p.learned}</b> of ${p.count}</li>`).join('')}</ul>
+    ${book || done ? `<div class="placenotes">${book}${done ? `<p class="stats extras"><span class="gotbadge">${ICON.medal} Badge earned<span class="sr">: ${esc(t.name)} Master</span></span></p>` : ''}</div>` : ''}`;
   screenReady('scrRegion');
 }
 // the map at the top: each continent fills with its color, more of it the more is learned there
 function tourMap(m, per){
-  heroMap(m, new Set(), null, 'tour');
-  per.forEach(p => { const g = TOPIC[p.f].group, el = $('regionMap').querySelector(`[data-n="${g === 'Oceania' ? 'Australia' : g}"]`);
-    if(el && p.learned){ el.classList.add('some'); el.style.setProperty('--some', `${Math.round(15 + 85 * p.learned / p.count)}%`); } });
+  heroMap(m, new Set(), null, 'tour', Object.fromEntries(per.filter(p => p.learned).map(p => { const g = TOPIC[p.f].group;
+    return [g === 'Oceania' ? 'Australia' : g, Math.round(15 + 85 * p.learned / p.count)]; })));
 }
 $('regionBody').addEventListener('click', e => { const b = e.target.closest('[data-tmode]'); if(b) startTour(TOUR[b.dataset.tour], b.dataset.tmode); });
 

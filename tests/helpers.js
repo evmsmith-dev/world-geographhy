@@ -58,6 +58,7 @@ export async function startMode(page, mode){
   await page.click(`.modebig[data-mode="${mode}"]`);
   await expect(page.locator('#scrPlay')).toBeVisible();
   await page.waitForFunction(() => document.querySelectorAll('#map path.st').length > 0);
+  if(mode !== 'flash') await expect(page.locator('#mapSheet')).toBeVisible(); // shown once the first question is up, a moment after the map is drawn: a test that starts in between miscounts
 }
 
 export async function goHome(page){

@@ -1,6 +1,8 @@
 // The menus: short enough for a phone, a map that colors in, and Friends knowing which place you're on
 import {test, expect, newPlayer, openTopic, goHome} from './helpers.js';
 
+const TOUR = /^world-/; // the World Tour's tabs
+
 // a player with games saved, a streak and some places learned, so every part of each screen is showing
 async function busyPlayer(page){
   await newPlayer(page);
@@ -53,6 +55,43 @@ test('the map on a place screen colors in what has been learned', async ({page})
   await page.click('#regionTabs [data-tab="af-flags"]');
   await expect(page.locator('#regionStats')).toContainText('0 of 54 learned');
   await expect(page.locator('#regionMap .hp.got')).toHaveCount(0);
+});
+
+test('going from tab to tab, the map, the tabs and the ways to play stay put, and the map fades from one to the next', async ({page}, info) => {
+  if(info.project.name === 'phone') await page.setViewportSize({width: 360, height: 724});
+  await busyPlayer(page);
+  await goHome(page);
+  for(const region of await page.$$eval('#scrHome .rtile', ts => ts.map(t => t.dataset.region))){
+    await page.click(`#scrHome .rtile[data-region="${region}"]`);
+    let first;
+    for(const id of await page.$$eval('#regionTabs button', bs => bs.map(b => b.dataset.tab))){
+      await page.click(`#regionTabs [data-tab="${id}"]`);
+      const play = page.locator('.modebig').first();
+      await expect(play).toHaveAttribute(TOUR.test(id) ? 'data-tour' : 'data-topic', id);
+      await expect(page.locator('#regionMap svg'), 'the old map is gone once the new one is in').toHaveCount(1);
+      const at = await page.evaluate(() => { const y = scrollY + document.getElementById('regionHero').getBoundingClientRect().top;
+        return ['#regionHero', '#regionTabs', '.modebig'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top + scrollY - y), s === '.modebig' ? 0 : Math.round(r.height)]; }); });
+      first = first || at;
+      expect(at, `${id}: where the map, the tabs and the first button are`).toEqual(first);
+    }
+    await page.click('#barHome');
+    await expect(page.locator('#scrHome')).toBeVisible();
+  }
+  // the same map on two tabs: it stays, and only its colors change. A different map: both are there while one fades into the other
+  await openTopic(page, 'Africa', 'af-countries');
+  await expect(page.locator('#regionMap .hp').first()).toBeAttached();
+  await expect(page.locator('#regionMap svg')).toHaveCount(1);
+  await page.evaluate(() => { window.mapWas = document.querySelector('#regionMap svg'); });
+  const kept = () => page.evaluate(() => window.mapWas === document.querySelector('#regionMap svg'));
+  await page.click('#regionTabs [data-tab="af-flags"]');
+  await expect(page.locator('#regionStats')).toContainText('0 of 54 learned');
+  expect(await kept(), 'Flags uses the same map as Countries').toBe(true);
+  await page.evaluate(() => { window.most = 0; new MutationObserver(() => { window.most = Math.max(window.most, document.querySelectorAll('#regionMap svg').length); }).observe(document.getElementById('regionMap'), {childList: true}); });
+  await page.click('#regionTabs [data-tab="af-landmarks"]');
+  await expect(page.locator('#regionStats')).toContainText('of 12 learned');
+  await expect(page.locator('#regionMap svg')).toHaveCount(1);
+  expect(await kept()).toBe(false);
+  expect(await page.evaluate(() => window.most), 'maps showing during the change').toBe(2);
 });
 
 test('Friends starts with the place you are on, and can be changed', async ({page}) => {

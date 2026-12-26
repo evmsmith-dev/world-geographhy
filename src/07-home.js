@@ -111,32 +111,55 @@ async function renderRegion(){
   const m = await loadMap(t.map).catch(() => null); // no map (offline, the first time): the small one stays
   const blurb = t.blurb || (m ? geoBlurb(t, m) : ''); // Land & Water lines are worked out from the map
   if(draw !== regionDraw) return; // another tab was tapped meanwhile
-  const extras = (done[part] ? `<span class="gotbadge">${ICON.medal} Badge earned: <b>${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</b></span>` : '') + (st.best != null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : '');
+  const extras = (done[part] ? `<span class="gotbadge">${ICON.medal} Badge earned<span class="sr">: ${esc(pp ? partTitle(r.name, pp) + ' ' + t.tab : t.name + ' Master')}</span></span>` : '') + (st.best != null ? `<span>Best test: <b>${st.best}/${n}</b></span>` : '');
   const book = t.landmarks ? `<button class="passlink" data-passport>${ICON.passport} Your passport</button>` : t.id === 'us-parks' ? `<button class="passlink" data-passport="ranger">${ICON.pine} Your Park Ranger book</button>` : '';
+  const chips = partChips(r, part, done), inSlot = !chips && book; // under the tabs, always the same height: the parts, or the passport, or a line about the topic
+  const was = $('regionBody').querySelector('.placeslot .chips'), at = was ? was.scrollLeft : 0;
   const tiles = [...modeTiles(t, saved, pp, stepNow(st, n)),
     modeTile({cls:'clockbtn', attrs:`data-clock="${t.id}"${partAttr(pp)}`, icon:ICON.clock, name:'<span class="sr">Beat the </span>Clock', desc:`How many can you get right in ${BEAT_SECONDS} seconds?`, note: beatBest(t) ? `Best ${beatBest(t)}` : ''}),
     guessTile(t, pp)].filter(Boolean);
   if(m) heroMap(m, right, pp && t.parts[pp], `${player.id} ${t.id}`);
   $('regionStats').innerHTML = `<b>${st.learned}</b> of ${n} learned${pp ? ` in ${esc(partPhrase(r.name, pp))}` : ''}`;
   $('regionBody').innerHTML = `
-    <p class="sub${t.blurb ? ' sr' : ''}">${esc(blurb)}</p>
-    ${partChips(r, part, done)}
+    <div class="placeslot"><p class="sub${chips || inSlot ? ' sr' : ''}">${esc(blurb)}</p>${chips || inSlot}</div>
     <div class="modelist tiles" data-count="${tiles.length}">${tiles.join('')}</div>
-    ${book || extras ? `<div class="placenotes">${book}${extras ? `<p class="stats extras">${extras}</p>` : ''}</div>` : ''}`;
+    ${book && !inSlot || extras ? `<div class="placenotes">${inSlot ? '' : book}${extras ? `<p class="stats extras">${extras}</p>` : ''}</div>` : ''}`;
+  const row = $('regionBody').querySelector('.placeslot .chips'), on = row && row.querySelector('[aria-pressed="true"]');
+  if(on){ row.scrollLeft = at; if(on.offsetLeft < at || on.offsetLeft + on.offsetWidth > at + row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; } // a long row of parts stays where it was, with the picked one in view
   screenReady('scrRegion');
 }
 // The map at the top of a place, in the place's color wherever something is learned. fresh: what was learned since the
-// map last showed, which colors in as it opens. only: the names in the chosen part (the rest of the map is faded)
+// map last showed, which colors in as it opens. only: the names in the chosen part (the rest of the map is faded).
+// some: how much of a place is learned, in percent, for the World Tour. Going to another tab on the same map changes the
+// colors on the map that's there, so they fade across; a different map fades in over the old one.
 const heroWas = {};
-function heroMap(m, right, only, key){
-  const was = heroWas[key], inPart = only && new Set(only); heroWas[key] = right;
-  // (a wide map keeps to the right, clear of the back button)
+let heroOn = null; // the map that's showing: {m, svg}
+function heroMap(m, right, only, key, some = {}){
+  const was = heroWas[key], inPart = only && new Set(only), box = $('regionMap'); heroWas[key] = right;
+  if(!heroOn || heroOn.m !== m || heroOn.svg.parentNode !== box) heroOn = {m, svg: heroSwap(box, heroSvg(m))};
+  heroOn.svg.querySelectorAll('.hp').forEach(g => { const n = g.dataset.n;
+    g.classList.toggle('got', right.has(n)); g.classList.toggle('out', !!inPart && !inPart.has(n));
+    g.classList.toggle('fresh', right.has(n) && !!was && !was.has(n));
+    g.classList.toggle('some', !!some[n]); g.style.setProperty('--some', `${some[n] || 0}%`); });
+}
+function heroSvg(m){
   const R = m.w * .013; // cities, landmarks, parks and tiny countries get a circle, or their color wouldn't show
   const shape = i => {
     const small = i.dot || ['city', 'landmark', 'park'].includes(i.kind), [x, y] = i.dot || i.c || [];
-    return `<g class="hp ${kindClass(i)}${right.has(i.n) ? ' got' : ''}${right.has(i.n) && was && !was.has(i.n) ? ' fresh' : ''}${inPart && !inPart.has(i.n) ? ' out' : ''}" data-n="${esc(i.n)}"><path d="${i.d}"/>${small ? `<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}"/>` : ''}</g>`;
+    return `<g class="hp ${kindClass(i)}" data-n="${esc(i.n)}"><path d="${i.d}"/>${small ? `<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}"/>` : ''}</g>`;
   };
-  $('regionMap').innerHTML = `<svg viewBox="0 0 ${m.w} ${m.h}"${m.w > m.h * 1.4 ? ' preserveAspectRatio="xMaxYMid"' : ''}>${m.items.filter(sinks).map(shape).join('')}${m.other ? `<path class="hother" d="${m.other}"/>` : ''}${m.bgland ? `<path class="hland" d="${m.bgland}"/>` : ''}${m.items.filter(i => !sinks(i)).map(shape).join('')}</svg>`;
+  // (a wide map keeps to the right, clear of the back button)
+  return `<svg viewBox="0 0 ${m.w} ${m.h}"${m.w > m.h * 1.4 ? ' preserveAspectRatio="xMaxYMid"' : ''}>${m.items.filter(sinks).map(shape).join('')}${m.other ? `<path class="hother" d="${m.other}"/>` : ''}${m.bgland ? `<path class="hland" d="${m.bgland}"/>` : ''}${m.items.filter(i => !sinks(i)).map(shape).join('')}</svg>`;
+}
+// Puts a new map in place of the one showing. The new one fades in on top before the old one fades out, so the land they share stays put
+function heroSwap(box, html){
+  const old = [...box.children];
+  box.insertAdjacentHTML('beforeend', html);
+  const svg = box.lastElementChild;
+  if(reduceMotion || !old.length || !svg.animate){ old.forEach(x => x.remove()); return svg; }
+  svg.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'});
+  old.forEach(x => { x.animate([{opacity: 1}, {opacity: 0}], {duration: 250, delay: 200, easing: 'ease-in', fill: 'forwards'}).finished.then(() => x.remove(), () => x.remove()); });
+  return svg;
 }
 const partAttr = part => part ? ` data-part="${esc(part)}"` : '';
 // a small button for one way to play: a picture and a word (screen readers get desc too). note: a few words under the name

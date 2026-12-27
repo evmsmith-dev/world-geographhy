@@ -3,6 +3,20 @@ import { test, expect, newPlayer, goHome, openTopic, startMode, mapSettled } fro
 
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 
+test('home: the first card stays clear of the player\'s name, for a new player and a returning one, whichever way the screen is turned', async ({page}) => {
+  const gap = () => page.evaluate(() => document.querySelector('#homeGroups button').getBoundingClientRect().top - document.getElementById('homePlayer').getBoundingClientRect().bottom);
+  const {width, height} = page.viewportSize();
+  await newPlayer(page);
+  for(const first of ['.upnext', '#dailyBtn']){
+    if(first === '#dailyBtn') await page.evaluate(async () => { player.daily = {last: '2026-01-01', streak: 1}; await DB.put('players', player); await renderHome(); });
+    await expect(page.locator('#homeGroups button').first()).toHaveClass(first === '.upnext' ? /upnext/ : /dailybtn/);
+    for(const size of [{width, height}, {width: height, height: width}]){
+      await page.setViewportSize(size);
+      expect(await gap(), `${first} at ${size.width} wide`).toBeGreaterThanOrEqual(8); // the button's raised edge needs room too
+    }
+  }
+});
+
 test('the place screen: tabs fit, and the column is centered', async ({page}) => {
   await newPlayer(page);
   await openTopic(page, 'Europe', 'eu-countries');

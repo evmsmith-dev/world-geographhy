@@ -234,6 +234,7 @@ const BADGES = [
   {id:'streak30', name:'30-Day Streak', desc:'Do the Daily 10 thirty days in a row.'},
   {id:'clock20', name:'Beat the Clock', desc:'Get 20 right in one game of Beat the Clock.'},
   {id:'detective', name:'Super Detective', desc:'Score 25 points or more in one game of Mystery Country.'},
+  {id:'suitcase', name:'Case Closed', desc:'Catch a Lost Suitcase without one wrong flight.'},
   // secret badges: shown locked with a hint until earned
   {id:'flawless', name:'Flawless', desc:'Got every answer right in a Test of one part, like West Africa.', hint:'Get every answer right in a Test of one part.', secret:true},
   {id:'sweep', name:'Clean Sweep', desc:'Got every answer right in a Test of every part of one place.', hint:'Get a perfect Test in every part of one place.', secret:true},
@@ -262,7 +263,7 @@ async function computeBadges(p){
     explorer: REGIONS.every(r => placesPlayed.has(r.name)),
     daily1: (d.plays||0) > 0, daily10: (d.perfect||0) > 0,
     streak3: (d.best||0) >= 3, streak7: (d.best||0) >= 7, streak30: (d.best||0) >= 30,
-    speed: ((p.feats || {}).beatBest || 0) >= 10, clock20: ((p.feats || {}).beatBest || 0) >= 20, detective: ((p.feats || {}).mysteryBest || 0) >= 25,
+    speed: ((p.feats || {}).beatBest || 0) >= 10, clock20: ((p.feats || {}).beatBest || 0) >= 20, detective: ((p.feats || {}).mysteryBest || 0) >= 25, suitcase: !!(p.feats || {}).suitcase,
   };
   // secret badges come from perfect Tests
   const perfect = attempts.filter(a => a.mode === 'test' && a.total > 0 && a.correct === a.total);
@@ -317,6 +318,6 @@ async function checkBadgesNow(){
   if(!fresh.length) return;
   player.badges = {...had}; fresh.forEach(b => player.badges[b.id] = Date.now());
   await DB.put('players', player);
-  toast(`${fresh[0].secret ? 'Secret badge unlocked' : 'New badge'}: ${fresh[0].name}!${fresh.length > 1 ? ` (and ${fresh.length-1} more)` : ''}`, [{label:'See badges', run: () => { const go = () => { openScores(); openBadges(); }; if(!$('scrPlay').hidden) popLayer(go); else go(); }}, {label:'OK', ghost:true}], 7000, badgePic(fresh[0]));
+  toast(`${fresh[0].secret ? 'Secret badge unlocked' : 'New badge'}: ${fresh[0].name}!${fresh.length > 1 ? ` (and ${fresh.length-1} more)` : ''}`, [{label:'See badges', run: () => { const go = () => { openScores(); openBadges(); }; if(inGame()) popLayer(go); else go(); }}, {label:'OK', ghost:true}], 7000, badgePic(fresh[0]));
   confetti();
 }

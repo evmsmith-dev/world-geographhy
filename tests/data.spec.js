@@ -100,7 +100,7 @@ test('Land & Water places each have a kind the game can name', () => {
 test('the offline list has every file the game needs, and only files that exist', () => {
   const sw = read('sw.js'), files = JSON.parse('[' + sw.match(/const FILES = \[([\s\S]*?)\];/)[1].replace(/'/g, '"') + ']');
   expect(files.filter(f => f !== './' && !fs.existsSync(path.join(ROOT, f))), 'files in sw.js that do not exist').toEqual([]);
-  const need = new Set(['index.html', 'manifest.webmanifest', 'data/facts.json', 'data/flags.json', 'data/usflags.json', 'data/thumbs.json']);
+  const need = new Set(['index.html', 'manifest.webmanifest', 'data/facts.json', 'data/flags.json', 'data/usflags.json', 'data/thumbs.json', 'data/borders.json', 'data/suitcase-map.json']);
   D.topics.forEach(t => { need.add(`data/maps/${t.map}.json`); });
   for(const t of D.topics.filter(t => t.geo)) need.add(`data/maps/${t.map.replace(/-geo$/, '')}.json`); // a Land & Water map is drawn on its continent's map
   // files named in the page, the stylesheet (relative to the stylesheet) and the manifest
@@ -333,6 +333,21 @@ test('the Content Security Policy allows only the page\'s own inline script, and
   for(const h of inlineHashes(html)) expect(scriptSrc, 'the inline script\'s fingerprint (run: node tools/csp-hash.mjs index.html)').toContain(h);
   const wf = read('.github/workflows/tests.yml'), publish = wf.slice(wf.indexOf('  publish:'));
   expect(publish.indexOf('node tools/csp-hash.mjs _site/index.html'), 'publishing updates the fingerprint after stamping the version').toBeGreaterThan(publish.indexOf(`WGQ_BUILD='$stamp'`));
+});
+
+// Lost Suitcase (src/29-suitcase.js) has its own map of the world, made by tools/build-suitcase-map.mjs
+test('the Lost Suitcase map draws Crimea in Ukraine, and stops Morocco at its southern border, like the other maps', () => {
+  const land = JSON.parse(read('data/suitcase-map.json'));
+  const inside = (n, lon, lat) => land[n].reduce((c, r) => { const x = lon * 10, y = lat * 10; // inside an odd number of outlines
+    for(let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if((r[i+1] > y) !== (r[j+1] > y) && x < (r[j] - r[i]) * (y - r[i+1]) / (r[j+1] - r[i+1]) + r[i]) c = !c;
+    return c; }, false);
+  for(const [city, lon, lat] of [['Simferopol', 34.1, 44.95], ['Dzhankoi', 34.4, 45.7]]){
+    expect(inside('Ukraine', lon, lat), `${city} is in Ukraine`).toBe(true);
+    expect(inside('Russia', lon, lat), `${city} is in Russia`).toBe(false);
+  }
+  expect(inside('Morocco', -8, 31.6), 'Marrakesh is in Morocco').toBe(true);
+  expect(Math.min(...land.Morocco.flatMap(r => r.filter((_, i) => i % 2))), "Morocco's southern end").toBeGreaterThanOrEqual(276);
+  expect(inside('W. Sahara', -12.9, 26.9), 'Laayoune is in Western Sahara').toBe(true);
 });
 
 // Border Hop (src/22-hop.js): which countries touch, in data/borders.json, checked against the maps themselves, so a

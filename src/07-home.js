@@ -60,8 +60,8 @@ async function renderHome(){
   const isNew = !regions.some(x => x.learned) && !games.length && !(player.daily || {}).last;
   const upnext = (await upNextCard()).replaceAll('>Up next<', isNew ? '>Start here<' : '>Up next<');
   $('homeGroups').innerHTML = (isNew ? upnext + dailyCard() : dailyCard() + upnext) +
-    `<div class="quick${games.length % 2 ? '' : ' odd'}">${games.length ? `<section class="group"><h2 class="sr">Keep going</h2>${games.map(g => { const t = TOPIC[g.topic]; return `
-      <button class="resumebtn" data-topic="${g.topic}" data-mode="${g.mode}"${g.part ? ` data-part="${esc(g.part)}"` : ''}><span class="rk" aria-hidden="true">Keep going</span><span class="rt">${esc(t.name)}${g.part ? ` · ${esc(g.part)}` : ''}</span><span class="rm">${MODES[g.mode]} · ${Object.keys(g.answers).length} of ${g.part && t.parts ? t.parts[g.part].length : t.count} done${g.round>1 ? ` · round ${g.round}` : ''}</span><span class="go">${ICON.go}</span></button>`; }).join('')}</section>` : ''}${mysteryCard()}</div>` +
+    `<div class="quick${games.length % 2 ? ' odd' : ''}">${games.length ? `<section class="group"><h2 class="sr">Keep going</h2>${games.map(g => { const t = TOPIC[g.topic]; return `
+      <button class="resumebtn" data-topic="${g.topic}" data-mode="${g.mode}"${g.part ? ` data-part="${esc(g.part)}"` : ''}><span class="rk" aria-hidden="true">Keep going</span><span class="rt">${esc(t.name)}${g.part ? ` · ${esc(g.part)}` : ''}</span><span class="rm">${MODES[g.mode]} · ${Object.keys(g.answers).length} of ${g.part && t.parts ? t.parts[g.part].length : t.count} done${g.round>1 ? ` · round ${g.round}` : ''}</span><span class="go">${ICON.go}</span></button>`; }).join('')}</section>` : ''}${mysteryCard()}${suitCard()}</div>` +
     `<section class="group"><h2>Pick a place</h2><div class="regions">${regions.map(({r, learned, total}) => placeTile(r, learned, total, `data-region="${esc(r.name)}"`)).join('')}</div></section>`;
   growBars($('homeGroups'), `home ${player.id}`); screenReady('scrHome');
   raceFromLink(); // a race link, or a race left open (src/20-race.js)

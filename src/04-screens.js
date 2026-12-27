@@ -77,12 +77,13 @@ function toast(text, actions=[], ms=4000, pic=''){
 }
 function hideToast(){ if(toastEl){ const t = toastEl; toastEl = null; if(reduceMotion) t.remove(); else { t.classList.add('going'); setTimeout(() => t.remove(), 220); } } }
 
-const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion'];
+const SCREENS = ['scrPlayers','scrHome','scrPlay','scrScores','scrRegion','scrSuitcase'];
 // the bar along the bottom (Home, Friends, Progress) shows everywhere but in a game and on the welcome screen
+const inGame = () => !$('scrPlay').hidden || !$('scrSuitcase').hidden;
 function showScreen(id){
   if($(id).hidden) holdScreen();
   SCREENS.forEach(s => $(s).hidden = s !== id); moveScreen(id);
-  const bar = id !== 'scrPlay' && !!player;
+  const bar = id !== 'scrPlay' && id !== 'scrSuitcase' && !!player;
   $('navBar').hidden = !bar; if(id === 'scrPlay'){ showSound(); newClimb(); } document.body.classList.toggle('hasbar', bar);
   [['barHome', 'scrHome'], ['homeScores', 'scrScores']].forEach(([b, s]) => s === id ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current'));
   window.scrollTo(0,0);

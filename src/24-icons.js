@@ -36,6 +36,7 @@ const ICON = {
   map: lineIcon('<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/>'),
   undo: lineIcon('<path d="M8.5 5 4 9.5 8.5 14M4 9.5h10a5.5 5 0 0 1 0 10H9"/>'),
   bulb: lineIcon('<path d="M9 17c0-3-3.5-4-3.5-8a6.5 6.5 0 0 1 13 0c0 4-3.5 5-3.5 8zM10 20.5h4"/>'),
+  suitcase: lineIcon('<rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M8 8v11.5M16 8v11.5"/>'),
   trophy: lineIcon('<path d="M7.5 4h9v6a4.5 4.5 0 0 1-9 0zM7.5 5.5H4c0 4 1.5 5.5 4 5.5M16.5 5.5H20c0 4-1.5 5.5-4 5.5M12 14.5V20M8 20.5h8"/>'),
   dice: lineIcon('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.7 8.7h.01M15.3 8.7h.01M12 12h.01M8.7 15.3h.01M15.3 15.3h.01" stroke-width="3"/>'),
   flame: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 1.5c.8 4 6.5 6.5 6.5 12.7A7 7 0 0 1 12 22a7 7 0 0 1-7-7.5c0-3 1.6-4.7 2.7-6.3.6 1.5 1.3 2.2 2.3 2.6-.4-3.7.3-7 2.5-9.3z" fill="#ff7a2f" stroke="#5a1c08" stroke-width="1.1" stroke-linejoin="round"/><path d="M12.2 11.5c.4 2.2 3 3 3 5.7a3.2 3.2 0 0 1-6.4.2c0-2.2 2.3-3.2 3.4-5.9z" fill="#ffd84d"/></svg>',

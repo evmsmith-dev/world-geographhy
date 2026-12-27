@@ -969,8 +969,8 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .upnext .ri .icon{display:block;width:32px;height:32px}
 .upnext .rt{grid-column:2;font-size:1.2rem} .upnext .rm{grid-column:2} .upnext .go{grid-column:3}
 #scrHome .upnextsec:first-child{margin-top:12px} /* a new player's home starts with this card: the same room under the player's name as Daily 10 has */
-/* Mystery Country on the home screen: dark, so it stands apart from the daily and the places */
-#mysteryBtn{--edge:#062c3c;--ink:#fff;--muted:#d5e6ec;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:18px;background:var(--btn);line-height:1.2}
+/* Mystery Country and Lost Suitcase on the home screen: dark, so they stand apart from the daily and the places */
+:is(#mysteryBtn,#suitcaseBtn){--edge:#062c3c;--ink:#fff;--muted:#d5e6ec;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:18px;background:var(--btn);line-height:1.2}
 .rtile:not([data-region="World"]) .rsub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .passbtn .pi .icon,.installcard .ii .icon{display:block;width:32px;height:32px}
 .rtile{position:relative;align-items:center;text-align:center}
@@ -1089,8 +1089,9 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 
 /* ---------- home on a phone: every place on one screen ---------- */
 .rk{display:none}
-.quick{display:grid;gap:10px;margin:10px 0 4px} .quick .group{display:contents} .quick #mysteryBtn{margin:0}
-@media (min-width:600px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))} .quick > :only-child{grid-column:1/-1}}
+.quick{display:grid;gap:10px;margin:10px 0 4px} .quick .group{display:contents} .quick :is(#mysteryBtn,#suitcaseBtn){margin:0}
+@media (min-width:600px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.quick.odd #suitcaseBtn{grid-column:1/-1} /* the last one, when it would be alone in its row */
 @media (max-width:599px){
   .dailybtn{padding:7px 16px 8px;margin:8px 0 10px;border-radius:16px;align-items:center}
   .dailybtn .dt{font-size:1.4rem;line-height:1.1} .dailybtn .dd{font-size:.9rem;line-height:1.2}
@@ -1104,9 +1105,8 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
   .quick{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
   .quick .resumebtn .rt{font-size:1rem;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .quick .resumebtn{grid-template-columns:minmax(0,1fr)} .quick .resumebtn .go{display:none} .quick .resumebtn .rm{grid-row:auto;font-size:.8rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .quick #mysteryBtn{column-gap:9px;padding:7px 12px;border-radius:16px;min-height:58px} .quick #mysteryBtn .pd{display:none} .quick #mysteryBtn .pi{grid-row:1} .quick #mysteryBtn .pi .icon{width:25px;height:25px}
-  .quick #mysteryBtn .pt{font-size:1rem;line-height:1.05} .quick #mysteryBtn:last-child:nth-child(1){grid-column:1/-1}
-  .quick.odd #mysteryBtn{grid-column:1/-1}
+  .quick :is(#mysteryBtn,#suitcaseBtn){column-gap:9px;padding:7px 12px;border-radius:16px;min-height:58px} .quick :is(#mysteryBtn,#suitcaseBtn) .pd{display:none} .quick :is(#mysteryBtn,#suitcaseBtn) .pi{grid-row:1} .quick :is(#mysteryBtn,#suitcaseBtn) .pi .icon{width:25px;height:25px}
+  .quick :is(#mysteryBtn,#suitcaseBtn) .pt{font-size:1rem;line-height:1.05}
   .group h2{margin:10px 0 7px}
   .regions{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 10px}
   .rtile{--rise:5px;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:6px 9px;height:61px;padding:5px 10px 5px 8px;border-radius:15px;text-align:left}
@@ -1145,3 +1145,64 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 #raceBtn{--edge:#b04f43;background:#ff8a7a} #coopBtn{--edge:#3f8a60;background:#6ccf92} #hopBtn{--edge:var(--goedge);background:var(--go)}
 .duelstart{display:block;width:100%;min-height:56px;margin-top:20px;font-family:var(--display);font-weight:800;font-size:1.3rem;border-radius:16px}
 .duelpick .partrow .fieldlabel{display:none}
+
+/* ---------- Lost Suitcase (src/29-suitcase.js): the whole screen, with its own map ---------- */
+#scrSuitcase{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:5;overflow:hidden;background:var(--page);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+#scrSuitcase .icon-btn{border-radius:50%;border:0;background:#2a6379;color:#fff;--ink:#fff;--rise:0px}
+.sgo{--rise:5px;width:100%;min-height:56px;border-radius:16px;font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.05;letter-spacing:.02em}
+/* the start: the suitcase hops on the airport's belt */
+#suitStart{position:relative;height:100%;max-width:620px;margin:auto;padding:clamp(18px,5vh,48px) 20px calc(env(safe-area-inset-bottom,0px) + 24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;text-align:center}
+#suitBack{position:absolute;left:14px;top:14px;z-index:1}
+#suitStart h1{font-size:clamp(2.6rem,13.5vw,4.4rem);line-height:.9} #suitStart h1 small{display:block;font-size:.62em;color:#ffe29a;margin-bottom:.12em}
+#suitHall{position:relative;display:grid;place-items:end center;padding-bottom:58px;min-height:0}
+#suitHall .case{height:100%;max-height:300px;max-width:100%;min-height:0;animation:suithop 1.5s ease-in-out infinite;transform-origin:50% 100%}
+#suitBelt{position:absolute;left:-100vw;right:-100vw;bottom:14px;height:46px;overflow:hidden;background:var(--btn);border-top:7px solid #083a4f}
+#suitBelt::before{content:"";position:absolute;inset:8px -64px 0 -64px;background:repeating-linear-gradient(90deg,#1d6a86 0 22px,transparent 22px 64px);transform:skewX(-20deg);animation:suitbelt 1.2s linear infinite}
+#suitWho{font-size:1.15rem;margin-bottom:14px;text-wrap:balance}
+#suitLevels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#suitLevels button{--rise:5px;--edge:var(--goedge);background:var(--go);border:0;border-radius:18px;padding:12px 10px 13px;line-height:1.2} #suitLevels button+button{background:var(--asia);--edge:#b34a3e}
+#suitLevels b{display:block;font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.05} #suitLevels small{display:block;margin-top:3px;font-weight:700}
+@keyframes suithop{0%,55%,100%{transform:none}8%{transform:scale(1.06,.92)}25%{transform:translateY(-26px) rotate(-5deg)}42%{transform:scale(1.05,.94)}}
+@keyframes suitbelt{to{transform:skewX(-20deg) translateX(64px)}}
+/* the chase: what was found, the map, and the clues and flights */
+#suitGame{height:100%;display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr)}
+#suitTop{position:relative;z-index:2;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:9px 12px 11px;margin-bottom:-18px;border-radius:0 0 18px 18px;background:var(--btn)}
+#suitTop h1{font-size:1.2rem;line-height:1.05;text-align:center}
+#suitFound{display:flex;justify-content:center;gap:8px;margin-top:5px}
+#suitFound i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#083a4f;color:#a9cfdb;font-style:normal;font-weight:700} #suitFound svg{display:block;width:28px;height:28px}
+#suitFound .last{background:#2a6379} #suitFound .on{background:var(--sheet)} #suitFound .now{box-shadow:0 0 0 3px var(--go)} #suitFound .fresh{animation:suitpop .5s cubic-bezier(.3,1.6,.5,1)}
+#suitMapBox{position:relative;min-height:0;background:var(--sea)} #suitMap{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#suitSheet{--ink:var(--deepink);--muted:var(--softink);color:var(--ink);position:relative;z-index:2;display:flex;flex-direction:column;gap:12px;max-height:68dvh;margin-top:-18px;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:20px 20px 0 0;background:var(--sheet);overflow-y:auto}
+#suitSheet > *{flex:none;width:100%;max-width:620px;margin-inline:auto}
+#suitSheet h2:focus,#suitEndH:focus{outline:none}
+.shead{display:flex;align-items:center;gap:8px} .shead h2{flex:1;font-size:1.35rem;line-height:1.05} .shead .say{margin:0} .shead button:not(.say){font-weight:700;white-space:nowrap}
+#suitSheet > #suitClues{list-style:none;margin-block:0;padding:0;display:grid;align-content:start;gap:8px;flex:0 1 auto;min-height:62px;overflow-y:auto;overscroll-behavior:contain}
+#suitClues li{display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#suitClues .new{box-shadow:inset 0 0 0 1px var(--goedge);border-color:var(--goedge);animation:suitdrop .35s ease-out}
+#suitClues small{display:block;font-size:.9rem;color:var(--muted)} #suitClues b{font-size:1.1rem;line-height:1.2}
+#suitClues img{flex:none;width:96px;height:66px;object-fit:cover;border:3px solid #fff;border-radius:4px;box-shadow:0 1px 5px rgb(6 32 44 / .35);rotate:-3deg} #suitClues .sflag{width:78px;height:54px;rotate:none}
+#suitFlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px} #suitFlights.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+#suitFlights button{padding:6px;min-height:52px;font-weight:700;line-height:1.1} #suitFlights.four button{min-height:46px} #suitFlights button:disabled:not(.no){opacity:1}
+#suitFlights [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;--edge:#052636} #suitFlights .no{text-decoration:line-through}
+#suitHint{display:grid;place-items:center;min-height:56px;text-align:center;color:var(--muted)}
+.sland{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center} .sland h2{font-size:1.6rem;line-height:1.05;align-self:end} .sland p{align-self:start}
+.sland img{width:30px;height:21px;object-fit:cover;border-radius:3px;vertical-align:-3px;margin-right:7px;box-shadow:0 0 0 1px rgb(13 47 63 / .2)}
+.spic{grid-row:span 2;width:88px;height:88px;animation:suitpop .55s cubic-bezier(.3,1.6,.5,1)} .spic > *{display:block;width:100%!important;height:100%!important} .spic.caught{width:112px;height:112px}
+.sfact{display:flex;align-items:center;gap:6px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)} .sfact span{flex:1}
+@keyframes suitpop{from{transform:scale(.2) rotate(-25deg)}} @keyframes suitdrop{from{transform:translateY(-12px);opacity:0}}
+/* the end */
+#suitEnd{height:100%;overflow-y:auto;padding:36px max(20px,calc(50vw - 270px)) calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;display:flex;flex-direction:column;gap:10px} #suitEnd > *{flex:none}
+#suitEndH{font-size:clamp(1.9rem,8.5vw,2.7rem);line-height:1.05}
+#suitOpen{margin:auto;width:min(100%,330px)} #suitOpen svg{display:block;width:100%}
+#suitWentBox{--ink:var(--deepink);color:var(--ink);padding:12px 14px 14px;border-radius:18px;background:var(--sheet);text-align:left} #suitWentBox h2{font-size:1.15rem;margin-bottom:8px}
+#suitWent{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px 8px}
+#suitWent li{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700} #suitWent img{width:30px;height:21px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgb(13 47 63 / .2)}
+#suitHome{color:#fff;font-weight:700}
+body:has(#scrSuitcase:not([hidden])){overflow:hidden}
+body:has(#scrSuitcase:not([hidden])) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-height:700px){#suitSheet{max-height:62dvh;gap:9px;padding-top:11px} #suitClues{gap:6px} #suitClues li{padding:6px 10px} #suitClues img{width:74px;height:52px} #suitClues .sflag{width:62px;height:43px} .sgo,#suitHint{min-height:50px}}
+@media (min-width:820px),(orientation:landscape) and (max-height:520px){ /* wide screens: the clues beside the map */
+  #suitGame{grid-template:auto minmax(0,1fr)/minmax(0,1fr) min(44vw,400px)}
+  #suitTop{grid-column:1/-1;margin:0;border-radius:0} #suitSheet{margin:0;border-radius:0;max-height:none;justify-content:safe center}
+}
+@media (prefers-reduced-motion:reduce){#suitHall .case,#suitBelt::before,#suitFound .fresh,#suitClues .new,.spic{animation:none}}

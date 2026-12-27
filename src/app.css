@@ -1159,13 +1159,13 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 #suitBelt{position:absolute;left:-100vw;right:-100vw;bottom:14px;height:46px;overflow:hidden;background:var(--btn);border-top:7px solid #083a4f}
 #suitBelt::before{content:"";position:absolute;inset:8px -64px 0 -64px;background:repeating-linear-gradient(90deg,#1d6a86 0 22px,transparent 22px 64px);transform:skewX(-20deg);animation:suitbelt 1.2s linear infinite}
 #suitWho{font-size:1.15rem;margin-bottom:14px;text-wrap:balance}
-#suitLevels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#suitLevels button{--rise:5px;--edge:var(--goedge);background:var(--go);border:0;border-radius:18px;padding:12px 10px 13px;line-height:1.2} #suitLevels button+button{background:var(--asia);--edge:#b34a3e}
-#suitLevels b{display:block;font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.05} #suitLevels small{display:block;margin-top:3px;font-weight:700}
+#suitLevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#suitLevels button{--rise:5px;--edge:var(--goedge);background:var(--go);border:0;border-radius:18px;padding:12px 6px 13px;line-height:1.2} #suitLevels button:nth-child(2){background:var(--asia);--edge:#b34a3e} #suitLevels button:nth-child(3){background:var(--europe);--edge:#6d5bb0}
+#suitLevels b{display:block;font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.05} #suitLevels small{display:block;margin-top:3px;font-weight:700}
 @keyframes suithop{0%,55%,100%{transform:none}8%{transform:scale(1.06,.92)}25%{transform:translateY(-26px) rotate(-5deg)}42%{transform:scale(1.05,.94)}}
 @keyframes suitbelt{to{transform:skewX(-20deg) translateX(64px)}}
 /* the chase: what was found, the map, and the clues and flights */
-#suitGame{height:100%;display:grid;grid-template:auto minmax(110px,1fr) auto/minmax(0,1fr)}
+#suitGame{height:100%;display:grid;grid-template:auto minmax(150px,1fr) auto/minmax(0,1fr)}
 #suitTop{position:relative;z-index:2;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:9px 12px 11px;margin-bottom:-18px;border-radius:0 0 18px 18px;background:var(--btn)}
 #suitTop h1{font-size:1.2rem;line-height:1.05;text-align:center}
 #suitFound{display:flex;justify-content:center;gap:8px;margin-top:5px}
@@ -1176,7 +1176,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 #suitSheet > *{flex:none;width:100%;max-width:620px;margin-inline:auto}
 #suitSheet h2:focus,#suitEndH:focus{outline:none}
 .shead{display:flex;align-items:center;gap:8px} .shead h2{flex:1;font-size:1.35rem;line-height:1.05} .shead .say{margin:0} .shead button:not(.say){font-weight:700;white-space:nowrap}
-#suitSheet > #suitClues{list-style:none;margin-block:0;padding:0;display:grid;align-content:start;gap:8px;flex:0 1 auto;min-height:62px;overflow-y:auto;overscroll-behavior:contain}
+#suitSheet > #suitClues{list-style:none;margin-block:0;padding:0;display:grid;grid-auto-rows:max-content;align-content:start;gap:8px;flex:0 1 auto;min-height:62px;overflow-y:auto;overscroll-behavior:contain}
 #suitClues li{display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 #suitClues .new{box-shadow:inset 0 0 0 1px var(--goedge);border-color:var(--goedge);animation:suitdrop .35s ease-out}
 #suitClues small{display:block;font-size:.9rem;color:var(--muted)} #suitClues b{font-size:1.1rem;line-height:1.2}

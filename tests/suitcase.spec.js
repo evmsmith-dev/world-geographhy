@@ -64,6 +64,28 @@ test('Lost Suitcase: a flight can be picked on the map', async ({page}) => {
   await expect(page.locator('#suitGo')).toHaveText('Fly to Egypt');
 });
 
+test('Lost Suitcase: Expert has 6 flights, and their names stay apart on the map', async ({page}) => {
+  await newPlayer(page);
+  await chase(page, 'expert');
+  await expect(page.locator('#suitFlights button')).toHaveCount(6);
+  await expect.poll(() => page.evaluate(() => !suitMove && suitPins.length)).toBe(6);
+  while(await page.locator('#suitMore').isVisible()) await page.click('#suitMore'); // every clue open leaves the least room for the map
+  const touching = await page.evaluate(() => {
+    const real = CHASE.flights, hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3], out = [];
+    for(let i = 0; i < 100; i++){ // other flights each time
+      CHASE.flights = suitFlights('Egypt').map(n => ({n, at: suitSpot(n, CHASE.at.x)}));
+      suitMove = null; suitView = suitWanted(); suitDraw();
+      suitPins.forEach((p, i) => suitPins.slice(i + 1).forEach(q => { if(hit(p.box, q.box)) out.push(`${p.n} on ${q.n}`); }));
+    }
+    CHASE.flights = real; suitDraw();
+    return out;
+  });
+  expect(touching).toEqual([]);
+  for(const n of WAY.slice(1)){ await fly(page, n); await page.click('#suitOn'); }
+  await expect(page.locator('#suitStars')).toHaveAttribute('aria-label', '3 of 3 stars');
+  expect(await page.evaluate(async () => (await DB.get('players', player.id)).suitcase)).toEqual({expert: {n: 1, best: 0}});
+});
+
 test('Lost Suitcase: every country has true clues that don\'t give its name away, and flights that can be told apart', async ({page}) => {
   await newPlayer(page);
   const bad = await page.evaluate(async () => {
@@ -75,18 +97,19 @@ test('Lost Suitcase: every country has true clues that don\'t give its name away
       if(!drawn.has(n)) out.push(`${n} is not on the map`);
       if(!suitFlag(n) || !p.fact || !p.where) out.push(`${n} is missing its flag, fact or part of the world`);
       for(const pic of p.pics) if(!(await fetch(picSrc(pic))).ok) out.push(`${pic} has no drawing`);
-      for(const level of ['easy', 'tricky']) for(const c of suitClues(n, level)){
+      for(const level of ['easy', 'tricky', 'expert']) for(const c of suitClues(n, level)){
         if(!c.text || /undefined|null|false|this country's? is the/.test(c.small + c.text)) out.push(`${n}: ${c.small} ${c.text}`);
         if(!/starts with/.test(c.small) && c.text !== 'Southern Africa' && givesAway(c.text, n)) out.push(`${n} is given away: ${c.text}`);
       }
     }
-    for(const level of ['easy', 'tricky']) for(let i = 0; i < 300; i++){
+    for(const level of ['easy', 'tricky', 'expert']) for(let i = 0; i < 300; i++){
       const start = all[i % all.length], route = suitRoute(start, level), want = SUIT_LEVELS[level].flights;
       if(new Set([start, ...route]).size !== 6) out.push(`a country twice: ${start}, ${route}`);
       CHASE = {level, start, here: start, route};
       for(const n of route){
         const f = suitFlights(n);
         if(f.length !== want || new Set(f).size !== want || !f.includes(n)) out.push(`${level} flights to ${n}: ${f}`);
+        if(f.filter(x => x !== n && SUIT_PLACES[x].group === SUIT_PLACES[n].group).length > SUIT_LEVELS[level].alike) out.push(`${level}: too many on one continent: ${f}`);
         if(level === 'easy' && f.some(x => x !== n && (x[0] === n[0] || SUIT_PLACES[x].group === SUIT_PLACES[n].group))) out.push(`too alike: ${f}`);
         CHASE.here = n;
       }
@@ -114,7 +137,7 @@ test('Lost Suitcase: leaving in the middle of a flight goes home, and the next c
 
 test('Lost Suitcase: everything fits on the screen, on a small phone and turned sideways too', async ({page}) => {
   await newPlayer(page);
-  await chase(page, 'tricky');
+  await chase(page, 'expert');
   while(await page.locator('#suitMore').count()) await page.click('#suitMore');
   await page.click('[data-fly="Egypt"]');
   for(const size of [page.viewportSize(), {width: 360, height: 600}, {width: 844, height: 390}, {width: 1080, height: 810}]){

@@ -9,7 +9,12 @@
 // world (data/suitcase-map.json), drawn on a canvas so the plane can fly over it smoothly.
 const SUIT_STOPS = 5;
 const SUIT_OWNERS = ['Fox', 'Panda', 'Frog', 'Lion', 'Penguin', 'Turtle', 'Owl', 'Octopus', 'Unicorn', 'Bee', 'Dolphin', 'Koala']; // in the same order as ANIMALS (24-icons.js)
-const SUIT_LEVELS = {easy: {name:'Easy', about:'3 flights to pick from', flights:3}, tricky: {name:'Tricky', about:'4 flights, harder clues', flights:4}};
+// flights: how many to pick from at each stop. alike: how many of the wrong ones are on the same continent as the right one
+const SUIT_LEVELS = {
+  easy: {name:'Easy', about:'3 flights, easy clues', flights:3, alike:0},
+  tricky: {name:'Tricky', about:'4 flights, harder clues', flights:4, alike:1},
+  expert: {name:'Expert', about:'6 flights, harder clues', flights:6, alike:2},
+};
 
 // The countries the suitcase can go to, each with a clue: its fun fact (data/facts.json), told without giving the name away.
 // To add a country, add a line here. When a fun fact changes, change its clue too.
@@ -196,15 +201,17 @@ function suitRoute(first, level){
   return route;
 }
 // The other flights at a stop. Easy: each on its own continent, with its own first letter, so any clue can tell them apart.
-// Tricky: one is from the same continent as the right one. None are countries the suitcase has been to or will go to.
+// Tricky and Expert: some are from the same continent as the right one. None are countries the suitcase has been to or will go to.
 function suitFlights(n){
   const {level, start, here, route} = CHASE, P = SUIT_PLACES, touch = suitTouch(n, mysteryTopic(P[n].group)), out = [];
   const free = shuffle(Object.keys(P).filter(x => x !== here && x !== start && !route.includes(x) && !touch.includes(x)));
-  if(level === 'tricky') out.push(free.find(x => P[x].group === P[n].group) || free[0]);
+  const {flights, alike} = SUIT_LEVELS[level];
+  out.push(...free.filter(x => P[x].group === P[n].group).slice(0, alike));
   for(const x of free){
-    if(out.length === SUIT_LEVELS[level].flights - 1) break;
-    if(![n, ...out].some(y => P[y].group === P[x].group || (level === 'easy' && y[0] === x[0]))) out.push(x);
+    if(out.length === flights - 1) break;
+    if(!out.includes(x) && ![n, ...out].some(y => P[y].group === P[x].group || (level === 'easy' && y[0] === x[0]))) out.push(x);
   }
+  while(out.length < flights - 1) out.push(free.find(x => !out.includes(x) && (P[x].group !== P[n].group))); // a small continent (Oceania) can run out
   return shuffle([n, ...out]);
 }
 
@@ -278,21 +285,42 @@ function suitDraw(plane){ // plane: where it is while it flies ({x, y, a: which 
     c.font = '700 18px "Alegreya Sans"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.strokeStyle = SUIT_CARD; c.strokeText(R.here, q.x, q.y + 26); c.fillStyle = SUIT_DARK; c.fillText(R.here, q.x, q.y + 26);
   }
 }
-// a pin and a name for each flight, with the names kept off each other, the pins and the plane
+// Where each name goes: the free spot closest to its pin, off the other names, the pins and the plane. A name that finds
+// no room goes first on the next try, and the try with the fewest left over wins
+function suitSpots(list){ // [{n, x, y, w}] -> {n: [x, y, wide, tall]}
+  const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  const here = suitPx(CHASE.at), h = 26, pins = [[here.x - 19, here.y - 19, 38, 38], ...list.map(p => [p.x - 11, p.y - 11, 22, 22])];
+  const room = new Map(list.map(p => {
+    const w = p.w, near = [[-w / 2, 14], [-w / 2, -14 - h], [14, -13], [-14 - w, -13]], far = [];
+    for(let dx = -156; dx <= 156; dx += 12) for(let dy = -112; dy <= 112; dy += 7) far.push([dx - w / 2, dy - h / 2]);
+    const off = ([dx, dy]) => Math.hypot(Math.max(dx, 0, -dx - w), Math.max(dy, 0, -dy - h)) + Math.abs(dx + w / 2) / 50;
+    const spots = [...near, ...far.sort((a, b) => off(a) - off(b))].map(([dx, dy]) => [Math.max(5, Math.min(suitW - w - 5, p.x + dx)), Math.max(24, Math.min(suitH - h - 23, p.y + dy)), w, h]);
+    return [p, spots.filter(s => !pins.some(z => hit(s, z)))];
+  }));
+  let order = [...list], best = null;
+  for(let i = 0; i < 6; i++){
+    const at = {}, full = [], left = [];
+    for(const p of order){ const s = room.get(p).find(s => !full.some(z => hit(s, z))); if(s){ at[p.n] = s; full.push(s); } else left.push(p); }
+    if(!best || left.length < best.left.length) best = {at, left};
+    if(!left.length) break;
+    order = [...left, ...order.filter(p => !left.includes(p))];
+  }
+  for(const p of best.left) best.at[p.n] = room.get(p)[0] || [Math.max(5, Math.min(suitW - p.w - 5, p.x - p.w / 2)), Math.max(24, Math.min(suitH - h - 23, p.y + 14)), p.w, h];
+  return best.at;
+}
+// a pin and a name for each flight, with a line between them when the name had to move away
 function suitNames(sel){
-  const c = suitC, hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3], here = suitPx(CHASE.at);
-  const full = [[here.x - 19, here.y - 19, 38, 38], ...CHASE.flights.map(f => { const q = suitPx(f.at); return [q.x - 11, q.y - 11, 22, 22]; })];
-  c.font = '700 16px "Alegreya Sans"'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  for(const f of [...CHASE.flights].sort((a, b) => (b.n === sel) - (a.n === sel))){
-    const q = suitPx(f.at), on = f.n === sel, w = c.measureText(f.n).width + 18, h = 26, own = [q.x - 11, q.y - 11, 22, 22];
-    const spots = [[-w / 2, 14], [-w / 2, -14 - h], [14, -13], [-14 - w, -13], [-w / 2, 34], [-w / 2, -34 - h]]
-      .map(([dx, dy]) => [Math.max(5, Math.min(suitW - w - 5, q.x + dx)), Math.max(24, Math.min(suitH - h - 23, q.y + dy)), w, h]);
-    const box = spots.find(s => !full.some(z => hit(s, z))) || spots.find(s => !hit(s, own)) || spots[0]; full.push(box);
-    c.globalAlpha = f.no ? .55 : 1; c.strokeStyle = SUIT_DARK;
-    c.beginPath(); c.arc(q.x, q.y, on ? 11 : 9, 0, 7); c.fillStyle = f.no ? '#cfc6ae' : on ? SUIT_GO : SUIT_CARD; c.fill(); c.lineWidth = 3; c.stroke();
+  const c = suitC; c.font = '700 16px "Alegreya Sans"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineCap = 'round';
+  const list = CHASE.flights.map(f => ({n: f.n, no: f.no, ...suitPx(f.at), w: c.measureText(f.n).width + 18})), at = suitSpots(list);
+  const line = p => { const b = at[p.n], x = Math.max(b[0] + 9, Math.min(b[0] + b[2] - 9, p.x)), y = Math.max(b[1] + 9, Math.min(b[1] + b[3] - 9, p.y)); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(x, y); c.stroke(); };
+  c.lineWidth = 5; c.strokeStyle = SUIT_CARD; list.forEach(line); c.lineWidth = 2; c.strokeStyle = SUIT_DARK; list.forEach(line);
+  for(const p of list.sort((a, b) => (a.n === sel) - (b.n === sel))){ // the one picked is on top
+    const on = p.n === sel, box = at[p.n];
+    c.globalAlpha = p.no ? .55 : 1; c.strokeStyle = SUIT_DARK;
+    c.beginPath(); c.arc(p.x, p.y, on ? 11 : 9, 0, 7); c.fillStyle = p.no ? '#cfc6ae' : on ? SUIT_GO : SUIT_CARD; c.fill(); c.lineWidth = 3; c.stroke();
     c.beginPath(); if(c.roundRect) c.roundRect(...box, 9); else c.rect(...box); c.fillStyle = on ? '#0c4a63' : SUIT_CARD; c.fill(); c.lineWidth = 1.5; c.stroke();
-    c.fillStyle = on ? '#fff' : SUIT_DARK; c.fillText(f.n, box[0] + w / 2, box[1] + h / 2 + 1); c.globalAlpha = 1;
-    if(!f.no) suitPins.push({n: f.n, x: q.x, y: q.y, box});
+    c.fillStyle = on ? '#fff' : SUIT_DARK; c.fillText(p.n, box[0] + box[2] / 2, box[1] + box[3] / 2 + 1); c.globalAlpha = 1;
+    if(!p.no) suitPins.push({n: p.n, x: p.x, y: p.y, box});
   }
 }
 // One movement at a time: a new one takes over from the last. Leaving the game stops it (suitMove = null)
@@ -375,7 +403,7 @@ function suitPaint(fresh){ // the clues so far (fresh: the newest has just come)
   const parts = clues.flatMap(c => [...(c.say || [c.small, c.text]), '.']);
   $('suitSheet').innerHTML = `<div class="shead"><h2 tabindex="-1">Where did it go?</h2>${sayBtn('the clues', parts)}${more ? '<button id="suitMore">Another clue</button>' : ''}</div>
     <ul id="suitClues">${clues.map((c, i) => `<li${fresh && i === R.shown - 1 ? ' class="new"' : ''}>${c.img ? `<img src="${c.img}" alt="${c.flag ? 'A flag' : ''}"${c.flag ? ' class="sflag"' : ''} draggable="false">` : ''}<span><small>${esc(c.small)}</small><b>${esc(c.text)}</b></span></li>`).join('')}</ul>
-    <div id="suitFlights"${R.names.length > 3 ? ' class="four"' : ''}>${R.names.map(n => `<button data-fly="${esc(n)}" aria-pressed="${n === R.pick}"${R.no.has(n) ? ' disabled class="no"' : ''}>${esc(n)}</button>`).join('')}</div>
+    <div id="suitFlights"${R.names.length === 4 ? ' class="four"' : ''}>${R.names.map(n => `<button data-fly="${esc(n)}" aria-pressed="${n === R.pick}"${R.no.has(n) ? ' disabled class="no"' : ''}>${esc(n)}</button>`).join('')}</div>
     ${R.pick ? `<button class="primary sgo" id="suitGo">Fly to ${esc(suitThe(R.pick))}</button>` : '<p id="suitHint">Pick a flight here or on the map.</p>'}`;
   $('suitClues').scrollTop = 1e4; // the newest, when they don't all fit
 }

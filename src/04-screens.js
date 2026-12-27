@@ -44,7 +44,7 @@ document.addEventListener('keydown', e => {
   if(!top) return;
   if(e.key === 'Escape'){ e.preventDefault(); popLayer(); }
   else if(e.key === 'Tab'){ // keep focus inside the open panel
-    const can = 'button,a[href],input,[tabindex]:not([tabindex="-1"])', f = [...top.querySelectorAll(can)].filter(x=>!x.disabled && x.offsetParent);
+    const can = 'button,a[href],input,[tabindex]:not([tabindex="-1"])', f = [...top.querySelectorAll(can)].filter(x=>!x.disabled && x.offsetParent && !x.closest('[inert]'));
     if(!f.length) return;
     if(top.classList.contains('full') && !$('navBar').hidden){ // a full page leaves the bottom bar showing, so Tab goes on to it
       const bar = [...$('navBar').querySelectorAll('button')].filter(x => !x.hidden), all = [...f, ...bar], i = all.indexOf(document.activeElement);

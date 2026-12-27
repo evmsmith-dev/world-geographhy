@@ -26,9 +26,11 @@ test('on a phone, no menu needs scrolling: home, every place and topic, Friends 
   await note('home');
   for(const region of await page.$$eval('#scrHome .rtile', ts => ts.map(t => t.dataset.region))){
     await page.click(`#scrHome .rtile[data-region="${region}"]`);
+    await expect(page.locator('#scrRegion')).toBeVisible(); // a tap waits for its press to show: until then the tabs are still the last place's
+    await expect(page.locator('#regionTitle')).toHaveText(region);
     for(const id of await page.$$eval('#regionTabs button', bs => bs.map(b => b.dataset.tab))){
       await page.click(`#regionTabs [data-tab="${id}"]`);
-      await expect(page.locator('.modebig').first()).toHaveAttribute('data-topic', id);
+      await expect(page.locator('.modebig').first()).toHaveAttribute(TOUR.test(id) ? 'data-tour' : 'data-topic', id);
       await expect(page.locator('#regionMap .hp').first()).toBeAttached();
       await note(id);
     }

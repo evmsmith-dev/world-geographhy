@@ -14,7 +14,7 @@ function openSettings(){
     <p class="muted" style="margin-top:8px;font-size:.9rem">These settings are just for ${esc(player.name)}.</p>
     <p class="sect">Backup</p>
     <p class="muted" style="font-size:.95rem;margin-bottom:10px">Progress is saved only on this device. Save a backup file to keep it safe${canShareFiles() ? ', in Google Drive, OneDrive or Files,' : ','} or to move it to a new device.</p>
-    <div class="rowbtns" style="justify-content:flex-start"><button id="doExport">Save a backup</button><button id="doImport">Load a backup</button>${canShareFiles() ? '<button id="doDownload">Download to this device</button>' : ''}</div>
+    <div class="rowbtns" style="justify-content:flex-start"><button id="doExport">Save a backup</button><button id="doImport" data-now>Load a backup</button>${canShareFiles() ? '<button id="doDownload">Download to this device</button>' : ''}</div>
     ${canInstall() ? `<p class="sect">App</p><p class="muted" style="font-size:.95rem;margin-bottom:10px">Put the game on your home screen. It opens like an app and works with no internet.</p><div class="rowbtns" style="justify-content:flex-start"><button id="doInstall">${ICON.phone} Install the game</button></div>` : ''}
     <p class="sect">About</p><div class="rowbtns" style="justify-content:flex-start"><button id="doAbout">About and privacy</button></div>
     <p class="muted" style="margin-top:18px;font-size:.85rem">World Geography Quiz · version ${esc(BUILD.slice(0,16).replace('T',' '))}</p>`});

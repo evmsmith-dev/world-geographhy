@@ -6,7 +6,8 @@
 
 /* Pressed buttons. A quick tap of a finger is over before a phone shows the button as pressed, and by then the next screen is
    coming. So a button gets .pressed (its look is in app.css) as the finger lands, and what it does waits until that has shown
-   for PRESS_SHOWN, and has really been drawn (a slow phone may not have got to it yet). A slower tap has nothing to wait for. A mouse shows it by itself. */
+   for PRESS_SHOWN, and has really been drawn (a slow phone may not have got to it yet). A slower tap has nothing to wait for. A mouse shows it by itself.
+   Buttons marked data-now, and Say it, don't wait: Safari only opens a file picker, and only starts to speak, during the tap itself. */
 const PRESS_WAIT = 40, PRESS_SHOWN = 140; // in milliseconds: long enough to go down and stay there for a moment. The short wait first is so that nothing sinks when a finger only scrolls
 let pressPassing = false; // while a tap that waited is passed on
 let press = null; // {el, at: when it went down, shown: a promise for when it has been seen, seen, and the timers wait and up} for the last finger that landed on a button
@@ -28,7 +29,7 @@ addEventListener('pointercancel', () => { if(press) pressUp(press); }, true); //
 addEventListener('pointerup', () => { const p = press; if(p){ pressDown(p); p.shown.then(() => { p.up = setTimeout(() => pressUp(p), 60); }); } }, true); // the tap itself comes right after this
 addEventListener('click', e => {
   const p = press;
-  if(pressPassing || !p || !p.at || !p.el.contains(e.target) || p.seen) return;
+  if(pressPassing || !p || !p.at || !p.el.contains(e.target) || p.seen || p.el.matches('[data-now],.say')) return;
   e.stopImmediatePropagation(); e.preventDefault();
   p.shown.then(() => { // the same tap again, unless the button has gone or another screen has come in the meantime
     if(p.el.isConnected && !p.el.disabled && p.el.getClientRects().length && !oldScreen){ pressPassing = true; try{ p.el.click(); }finally{ pressPassing = false; } }

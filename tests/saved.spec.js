@@ -107,6 +107,24 @@ test('on a phone or tablet, Save a backup opens the share sheet, and what was sh
   await expect(page.locator('#homePlayer')).toContainText('Lena');
 });
 
+test('a quick tap on Load a backup opens the file picker, and Say it speaks, during the tap itself', async ({page}) => {
+  // Safari ignores both, with no error, if they come even a moment after the tap
+  await page.addInitScript(() => { window.__said = 0; if('speechSynthesis' in window) speechSynthesis.speak = () => { window.__said++; }; });
+  await newPlayer(page);
+  await page.click('#homeSettings');
+  await expect(page.locator('#doImport')).toBeVisible();
+  const [opened, said, canSay] = await page.evaluate(() => {
+    const quickTap = el => { for(const type of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(type, {bubbles: true, pointerType: 'touch', pointerId: 7})); el.click(); };
+    let opened = 0; document.getElementById('importFile').addEventListener('click', e => { e.preventDefault(); opened++; });
+    quickTap(document.getElementById('doImport'));
+    document.body.insertAdjacentHTML('beforeend', '<button class="say" data-say="[&quot;Peru&quot;]">Say</button>');
+    quickTap(document.body.lastElementChild);
+    return [opened, window.__said, 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window];
+  });
+  expect(opened, 'the file picker opened once, during the tap').toBe(1);
+  if(canSay) expect(said, 'the name was said once, during the tap').toBe(1);
+});
+
 test.describe('on a computer', () => {
   test.use({hasTouch: false, isMobile: false, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'});
   test('Save a backup downloads it, with no share sheet', async ({page}) => {

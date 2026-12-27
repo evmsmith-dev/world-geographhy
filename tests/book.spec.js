@@ -8,11 +8,11 @@ async function openBook(page, which = 'passport'){
   await expect.poll(() => page.evaluate(() => document.querySelector('.bookpanel').getAnimations().length), 'the book has come up').toBe(0);
 }
 // drag across the page, from and to a part of its width
-async function swipe(page, from, to, slowEnd){
+async function swipe(page, from, to, slowEnd, steps = 8){
   const b = await page.locator('.book').boundingBox(), y = b.y + b.height * .3;
   await page.mouse.move(b.x + b.width * from, y); await page.mouse.down();
-  await page.mouse.move(b.x + b.width * to, y, {steps: 8});
-  if(slowEnd){ await page.waitForTimeout(150); await page.mouse.move(b.x + b.width * to + 1, y); await page.waitForTimeout(150); await page.mouse.move(b.x + b.width * to, y); }
+  await page.mouse.move(b.x + b.width * to, y, {steps});
+  if(slowEnd) await page.waitForTimeout(250); // the finger stops before it lets go
   await page.mouse.up();
   await expect(page.locator('.bpage.turning')).toHaveCount(0);
 }
@@ -50,7 +50,9 @@ test('swiping turns a page, and a short, slow swipe lets it fall back', async ({
   await expect(count(page)).toHaveText('2 of 15');
   await swipe(page, .8, .65, true);
   await expect(count(page), 'not far enough').toHaveText('2 of 15');
-  await swipe(page, .1, .9);
+  await swipe(page, .8, .6, false, 3);
+  await expect(count(page), 'a short, quick flick is enough').toHaveText('3 of 15');
+  await swipe(page, .1, .9); await swipe(page, .1, .9);
   await expect(count(page)).toHaveText('1 of 15');
   await expect(page.locator('.stampbig'), 'a swipe over a stamp does not open it').toHaveCount(0);
   await swipe(page, .1, .9); await swipe(page, .1, .9);

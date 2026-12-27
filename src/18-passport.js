@@ -154,7 +154,7 @@ function flipBook(panel, pages, start, shown){
     swiped = false;
     if(!e.isPrimary || e.button) return;
     if(turn) settle(landing());
-    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, lastX:e.clientX, lastT:e.timeStamp, v:0};
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, trail:[]}; // trail: where the finger was, and when
   });
   book.addEventListener('pointermove', e => {
     if(!drag || e.pointerId !== drag.id) return;
@@ -166,8 +166,7 @@ function flipBook(panel, pages, start, shown){
       if(press) pressUp(press); // the stamp under the finger isn't being pressed (src/26-motion.js)
       if(pages[cur + drag.way]){ begin(cur + drag.way); turn.swiped = true; }
     }
-    const dt = e.timeStamp - drag.lastT;
-    if(dt > 0){ drag.v = .6 * (e.clientX - drag.lastX) / dt + .4 * drag.v; drag.lastX = e.clientX; drag.lastT = e.timeStamp; }
+    drag.trail.push({x:e.clientX, t:e.timeStamp});
     if(!turn) return;
     const far = Math.min(1, Math.max(0, -dx * drag.way / (book.clientWidth * .85)));
     pose(drag.way > 0 ? far : 1 - far);
@@ -176,7 +175,9 @@ function flipBook(panel, pages, start, shown){
     if(!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
     if(!d.on || !turn) return;
-    const far = d.way > 0 ? turn.t : 1 - turn.t, v = -d.v * d.way; // how far, and how fast (pixels a millisecond), in the direction of the turn
+    // how far, and how fast (pixels a millisecond) in the last moment before it let go, in the direction of the turn. A finger that stopped first isn't fast
+    const last = d.trail.at(-1), was = d.trail.find(p => e.timeStamp - p.t < 100) || last;
+    const far = d.way > 0 ? turn.t : 1 - turn.t, v = -(last.x - was.x) * d.way / Math.max(16, e.timeStamp - was.t);
     if(e.type === 'pointerup' && v > -.3 && (far > .33 || v > .35)) finish();
     else { turn.back = true; run(d.way > 0 ? 0 : 1, 200, () => settle(cur)); }
   };

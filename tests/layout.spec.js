@@ -38,6 +38,7 @@ test('South America: the map goes from side to side, all of it shows, and zoomed
   await startMode(page, 'find');
   await mapSettled(page);
   let v = await view(page);
+  const start = v.box;
   expect(v.side, 'space beside the map').toBeLessThan(1);
   expect(v.shape, 'the view has the shape of the box').toBeLessThan(.01);
   expect(v.vb.w, 'the whole map shows').toBeGreaterThanOrEqual(v.VW);
@@ -51,12 +52,15 @@ test('South America: the map goes from side to side, all of it shows, and zoomed
 
   // the screen turns: the map still fills its box, around the same spot
   const {width, height} = page.viewportSize(), mid = v.vb.x + v.vb.w / 2;
-  await page.setViewportSize({width: height, height: width}); await mapSettled(page);
+  await page.setViewportSize({width: height, height: width});
+  await expect.poll(async () => (await view(page)).shape, {message: 'the view has the shape of the turned box (the iPad\'s browser takes a moment to tell the page it turned)'}).toBeLessThan(.01);
+  await mapSettled(page);
   v = await view(page);
   expect(v.side).toBeLessThan(1);
-  expect(v.shape).toBeLessThan(.01);
   expect(Math.abs(v.vb.x + v.vb.w / 2 - mid), 'the same spot in the middle').toBeLessThan(v.VW * .15);
-  await page.setViewportSize({width, height}); await mapSettled(page);
+  await page.setViewportSize({width, height});
+  await expect.poll(async () => { const now = await view(page); return now.shape < .01 && Math.abs(now.box.w - start.w) < 1; }, {message: 'turned back'}).toBe(true);
+  await mapSettled(page);
   await page.click('#zFit'); await mapSettled(page);
   await expect(page.locator('#zFit')).toBeDisabled();
   expect((await view(page)).vb.h).toBeGreaterThanOrEqual(v.VH - .01);

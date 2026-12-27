@@ -60,20 +60,21 @@ input,button{font:inherit;font-size:1rem;border-radius:12px;color:var(--ink)}
 button{padding:9px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
 button:hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
-/* Buttons stand up from the page: --rise is how high, --edge the color of the side you see. Pressed, they go all the way down.
+/* Buttons stand up from the page: --rise is how high, --edge the color of the side you see. Pressed, they go all the way down,
+   and get a little smaller and clearly darker: a finger covers most of a button, so anything less goes unnoticed.
    .pressed is what a finger holds down (src/26-motion.js); :active is for a mouse. */
 button,.ptile{--rise:3px;--edge:color-mix(in srgb,var(--line) 72%,#4a3208);box-shadow:0 var(--rise) 0 var(--edge);
   transition:translate .14s ease-out,scale .14s ease-out,box-shadow .14s ease-out,filter .14s ease-out}
 .card{transition:scale .18s ease-out}
+button.primary,.ptile,.avgrid button{--rise:5px}
 button.primary{--edge:var(--goedge);background:var(--go);border-color:var(--go);font-weight:700}
 button.primary:hover{border-color:var(--goedge)}
 /* these lie flat: they get a darker spot instead */
 button:is(.ghost,.switch,.say,.clear,.edit,.x,.aboutlink,.stamp),.navbar button,.tabs button,button:disabled{--rise:0px}
 .choices button:disabled{--rise:3px}
-button:is(:active,.pressed):not(:disabled,.switch),.ptile:is(:active,.pressed):not(:has(.edit:is(:active,.pressed))){translate:0 var(--rise);box-shadow:0 0 0 var(--edge);filter:brightness(.9);transition-duration:.04s}
-/* the places on the home screen are big, so they stand higher, and sink deeper and darker, or nobody would notice */
+button:is(:active,.pressed):not(:disabled,.switch),.ptile:is(:active,.pressed):not(:has(.edit:is(:active,.pressed))){translate:0 var(--rise);scale:.95;box-shadow:0 0 0 var(--edge);filter:brightness(.8);transition-duration:.04s}
+/* the places on the home screen are big, so they stand higher */
 .rtile{--rise:7px;--edge:color-mix(in srgb,var(--place) 48%,var(--deepink))}
-.rtile:is(:active,.pressed):not(:disabled){scale:.96;filter:brightness(.8)}
 button:is(.ghost,.say,.clear,.edit,.x,.aboutlink,.stamp):is(:active,.pressed):not(:disabled),.card:is(:active,.pressed){scale:.94;transition-duration:.04s}
 button:is(.ghost,.say,.clear,.edit,.x):is(:active,.pressed):not(:disabled){background:rgb(13 47 63 / .16)}
 .tabs button:is(:active,.pressed):not(:disabled){box-shadow:inset 0 4px 7px rgb(6 32 44 / .4);filter:brightness(.88)}
@@ -509,7 +510,7 @@ svg.shape .star{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;vector-effe
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .field label,.fieldlabel{font-family:var(--display);font-weight:500;letter-spacing:.05em;color:var(--muted)}
 .field input{padding:10px 12px;border:1px solid var(--line);background:var(--bg);font-size:1.1rem}
-.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-bottom:16px}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:11px 8px;margin-bottom:16px}
 .avgrid button{padding:6px;min-height:56px;font-size:1.8rem;line-height:1;border-radius:12px}
 .avgrid button[aria-pressed="true"]{outline:3px solid var(--sel);outline-offset:1px;border-color:var(--sel)}
 .rowbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:6px}

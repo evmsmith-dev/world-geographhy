@@ -1,5 +1,5 @@
 // How things move: pressed buttons, new screens, closing panels, the streak, new stamps, and the buzz.
-import { test, expect, newPlayer, mapSettled } from './helpers.js';
+import { test, expect, openGame, newPlayer, mapSettled } from './helpers.js';
 
 // What was animated after doing something. It looks for half a second, and for want (if given) until that shows up:
 // on a busy computer, going back a screen can take longer than that to begin.
@@ -17,7 +17,7 @@ const moving = (page, act, want) => page.evaluate(async ([act, want]) => {
 
 test('buttons sink when pressed, and come back', async ({page}) => {
   await newPlayer(page);
-  for(const [sel, down, dark] of [['.rtile', page.viewportSize().width < 600 ? '0px 5px' : '0px 7px', 'brightness(0.8)'], ...['#mysteryBtn', '#homeSettings', '#homeHelp'].map(b => [b, '0px 3px', 'brightness(0.9)'])]){ // a place is big, so it sinks deeper
+  for(const [sel, down, dark] of [['.rtile', page.viewportSize().width < 600 ? '0px 5px' : '0px 7px', 'brightness(0.8)'], ...['#mysteryBtn', '#homeSettings', '#homeHelp'].map(b => [b, '0px 3px', 'brightness(0.8)'])]){ // a place is big, so it sinks deeper
     const b = page.locator(sel).first(), box = await b.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     // noted at every frame: the iPad's browser lets go of a held mouse press by itself after a moment (a finger's press is the game's own)
@@ -64,6 +64,19 @@ test('a quick finger tap shows the button pressed before anything happens, and c
   const was = await page.getAttribute('#soundBtn', 'aria-pressed');
   await tap('#soundBtn');
   await expect(page.locator('#soundBtn')).toHaveAttribute('aria-pressed', was === 'true' ? 'false' : 'true');
+});
+
+test('the buttons a new player meets sink clearly, too', async ({page}) => {
+  await openGame(page);
+  const press = async sel => { // down like under a finger, until it has sunk
+    const b = page.locator(sel).first(); await b.evaluate(el => el.classList.add('pressed'));
+    await expect(b, sel).toHaveCSS('translate', '0px 5px'); await expect(b, sel).toHaveCSS('scale', '0.95'); await expect(b, sel).toHaveCSS('filter', 'brightness(0.8)');
+    await b.evaluate(el => el.classList.remove('pressed')); await expect(b, sel).toHaveCSS('translate', 'none');
+  };
+  await press('#addPlayer'); await page.click('#addPlayer');
+  await press('[data-av="3"]'); await press('#pForm button[type=submit]');
+  await page.fill('#pName', 'Ama'); await page.click('#pForm button[type=submit]');
+  await press('#helpOk');
 });
 
 test('a finger that starts to scroll on a button does not press it', async ({page}) => {

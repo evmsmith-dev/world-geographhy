@@ -218,7 +218,7 @@ async function newStamps(showToast){
     if(!showToast) continue;
     showToast = false; // one note at a time: a game with both (the Daily 10) tells about the passport
     toast(`${fresh.length === 1 ? `New ${book.one}: ${fresh[0].label}!` : `${fresh.length} new ${book.one}s!`}`,
-      [{label: book.open, run: () => { if(!$('scrPlay').hidden) popLayer(() => openPassport(which)); else openPassport(which); }}, {label:'OK', ghost:true}], 7000, stampHtml(fresh[0], true).replace('stamp on', 'stamp on thump'));
+      [{label: book.open, run: () => { if(inGame()) popLayer(() => openPassport(which)); else openPassport(which); }}, {label:'OK', ghost:true}], 7000, stampHtml(fresh[0], true).replace('stamp on', 'stamp on thump'));
   }
 }
 

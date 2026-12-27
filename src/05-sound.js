@@ -94,7 +94,7 @@ function sound(kind, left){
   try{
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if(actx.state === 'suspended') actx.resume(); // browsers put it to sleep when the game was in the background
-    const notes = {right, late:[[523, 0]], wrong:[[196, 0, .3], [165, .12, .35]], tap:[[587, 0, .2]],
+    const notes = {right, late:[[523, 0]], wrong:[[196, 0, .3], [165, .12, .35]], tap:[[587, 0, .2]], fly:[[392, 0, .3], [523, .12, .3], [659, .24, .5]],
       end:[[523, .1], [659, .26]], done:[[523, .1, .8], [659, .26, .8], [784, .42, .8], [1047, .58, .9]]}[kind];
     notes.forEach(([f, dt, len = .5]) => woodNote(f, actx.currentTime + dt, len));
   }catch(e){}

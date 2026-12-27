@@ -72,6 +72,7 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
 <script src="src/26-motion.js" defer></script>
 <script src="src/27-closest-guess.js" defer></script>
 <script src="src/28-closest-online.js" defer></script>
+<script src="src/29-suitcase.js" defer></script>
 <script src="src/99-start.js" defer></script>
 </head>
 <body>
@@ -255,6 +256,35 @@ if('serviceWorker' in navigator && navigator.serviceWorker.controller){
         <div class="bad"><h2 id="badH">Missed</h2><ul id="badList"></ul></div>
       </div>
     </section>
+  </section>
+
+  <!-- Lost Suitcase (src/29-suitcase.js): the start, the chase, and the open suitcase at the end. It fills the whole screen -->
+  <section id="scrSuitcase" hidden>
+    <div id="suitStart">
+      <button class="icon-btn" id="suitBack" aria-label="Back to home"><i data-icon="back"></i></button>
+      <h1><small>The</small>Lost Suitcase</h1>
+      <div id="suitHall" aria-hidden="true"></div>
+      <p id="suitWho" aria-live="polite"></p>
+      <div id="suitLevels"></div>
+    </div>
+    <div id="suitGame" hidden>
+      <div id="suitTop">
+        <button class="icon-btn" id="suitBack2" aria-label="Back to home"><i data-icon="back"></i></button>
+        <div><h1 id="suitTitle"></h1><div id="suitFound" role="img"></div></div>
+        <button class="icon-btn" id="suitSnd" aria-label="Sounds"></button>
+      </div>
+      <div id="suitMapBox"><canvas id="suitMap" role="img" aria-label="A world map with the flights you can take. The buttons below pick the same flights."></canvas></div>
+      <div id="suitSheet"></div>
+    </div>
+    <div id="suitEnd" hidden>
+      <div class="stars" id="suitStars"></div>
+      <h1 id="suitEndH" tabindex="-1"></h1>
+      <p id="suitEndP"></p>
+      <div id="suitOpen" aria-hidden="true"></div>
+      <div id="suitWentBox"><h2>Where the suitcase went</h2><ol id="suitWent"></ol></div>
+      <button class="primary sgo" id="suitAgain">Chase another suitcase</button>
+      <button class="ghost" id="suitHome">Back home</button>
+    </div>
   </section>
 </div>
 <!-- along the bottom of every screen but the games (showScreen in src/04-screens.js) -->

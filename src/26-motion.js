@@ -85,7 +85,7 @@ function letGo(){
   const {box, inner, from, to} = oldScreen; oldScreen = null;
   if(!to || to === from){ box.remove(); return; }
   box.style.pointerEvents = 'none';
-  const depth = {scrHome:0, scrRegion:1, scrPlay:2}, d = depth[to] - depth[from], way = d > 0 ? 1 : d < 0 ? -1 : 0; // the bottom bar's screens only dissolve
+  const depth = {scrHome:0, scrRegion:1, scrPlay:2, scrSuitcase:2}, d = depth[to] - depth[from], way = d > 0 ? 1 : d < 0 ? -1 : 0; // the bottom bar's screens only dissolve
   if(way){
     $(to).animate([{transform:`translateX(${28 * way}px)`}, {transform:'none'}], {duration:380, easing:GENTLE});
     inner.animate([{transform:'none'}, {transform:`translateX(${-28 * way}px)`}], {duration:380, easing:GENTLE, fill:'forwards'});

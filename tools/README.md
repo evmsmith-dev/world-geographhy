@@ -83,6 +83,13 @@ and us-atlas (US Census) for states. Vatican City is too small for the atlas to 
 `node tools/add-areas.mjs <folder with world-atlas, us-atlas, topojson-client and d3-geo installed>`. Run it again after
 rebuilding a country or state map. A data test checks every place has both fields.
 
+## build-suitcase-map.mjs: the world map for Lost Suitcase
+
+Builds `data/suitcase-map.json`: every country's outline in one file, as longitudes and latitudes, for the map the plane flies over.
+The shapes are Natural Earth's (from world-atlas). Crimea and Western Sahara are drawn as `borders.mjs` draws them on the other maps.
+
+`node tools/build-suitcase-map.mjs <folder with world-atlas, topojson-client, topojson-simplify and polygon-clipping installed>`
+
 ## build-pictures.mjs: the landmark drawings
 
 Builds `assets/landmarks/`: one small SVG drawing for each landmark (200 by 160, with rounded corners and its own sky, so it

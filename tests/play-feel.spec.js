@@ -63,6 +63,50 @@ test('the sound button next to the map turns sounds off, and it stays off', asyn
   await expect(b).toHaveAttribute('aria-pressed', 'false');
 });
 
+// Listens to the notes instead of playing them: each right answer is a list of notes (how high each one is)
+const listen = page => page.evaluate(() => { window.heard = []; const was = sound; sound = (kind, left) => { window.heard.push({kind, notes: []}); was(kind, left); }; woodNote = f => window.heard.at(-1).notes.push(f); });
+
+test('right answers climb in short runs, and the highest note is only for the last one', async ({page}) => {
+  await newPlayer(page);
+  await listen(page);
+  for(const total of [1, 5, 6, 11, 16, 50, 62, 195]){
+    const all = await page.evaluate(total => { window.heard = []; newClimb(); for(let left = total - 1; left >= 0; left--) sound('right', left); return window.heard.map(h => h.notes); }, total);
+    expect(all).toHaveLength(total);
+    const tops = all.map(n => Math.max(...n)), last = tops.pop();
+    if(total > 1) expect(Math.max(...tops), `${total} places: the last is the highest`).toBeLessThan(last);
+    for(let i = 1; i < all.length; i++) expect(all[i], `${total} places: never the same sound twice running`).not.toEqual(all[i - 1]);
+    const runs = []; all.slice(0, -1).forEach((n, i) => { if(!i || n[0] < all[i - 1][0]) runs.push([]); runs.at(-1).push(n[0]); });
+    for(const r of runs) expect(r.length, `${total} places: a short run`).toBeLessThanOrEqual(5);
+    for(let i = 1; i < Math.min(3, runs.length); i++) expect(runs[i][0], `${total} places: each run starts higher`).toBeGreaterThan(runs[i - 1][0]);
+  }
+});
+
+test('a miss drops the sounds back down, and a game with no last question keeps climbing in runs', async ({page}) => {
+  await newPlayer(page);
+  await listen(page);
+  const first = await page.evaluate(() => { newClimb(); ['right', 'right', 'right', 'wrong', 'right'].forEach(k => sound(k)); return window.heard.map(h => h.notes[0]); });
+  expect(first[4], 'lower than before the miss').toBeLessThan(first[2]);
+  const long = await page.evaluate(() => { window.heard = []; newClimb(); for(let i = 0; i < 40; i++) sound('right'); return window.heard.map(h => h.notes.join()); });
+  for(let i = 1; i < 40; i++) expect(long[i]).not.toBe(long[i - 1]);
+});
+
+test('the last place found in a real game gets the flourish', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'Oceania', TOPIC);
+  await startMode(page, 'find');
+  await mapSettled(page);
+  await listen(page);
+  for(let i = 0; i < 9; i++){
+    const t = await findTarget(page, TOPIC);
+    await page.evaluate(t => select(t), t);
+    if(i < 8) await expect.poll(() => findTarget(page, TOPIC)).not.toBe(t);
+  }
+  await expect(page.locator('#results')).toBeVisible();
+  const heard = await page.evaluate(() => window.heard);
+  expect(heard.map(h => h.kind)).toEqual([...Array(9).fill('right'), 'done']);
+  expect(heard.slice(0, 9).map(h => h.notes.length), 'three notes for the last one').toEqual([...Array(8).fill(2), 3]);
+});
+
 test('emoji in messages show as our own drawings, and stay in the text for screen readers', async ({page}) => {
   await newPlayer(page);
   const seen = await page.evaluate(() => {

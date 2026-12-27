@@ -164,7 +164,7 @@ function dailyAnswer(right, msg, found = right){
   DAILY.busy = true; DAILY.res[DAILY.i] = right; if(right) DAILY.right++; else DAILY.missed.push(q);
   recordItem(player.id, q.t, q.n, right);
   if(DAILY.save) DB.put('games', {key: DAILY.save, pid: player.id, topic: DAILY.tour, mode: DAILY.mode, qs: DAILY.qs, i: DAILY.i + 1, right: DAILY.right, missed: DAILY.missed, updated: Date.now()}); // pick up here next time
-  sound(right ? 'right' : found ? 'late' : 'wrong');
+  sound(right ? 'right' : found ? 'late' : 'wrong', DAILY.clock ? undefined : DAILY.qs.length - 1 - DAILY.i); // Beat the Clock has no last question
   feedback(msg, found ? 'ok' : 'bad');
   $('tally').innerHTML = `<b>${DAILY.right}</b> right${runBar(true)}`; growBars($('tally'), 'game');
   current = q.n; dailyPaint(null, {[q.n]: found ? 'ok' : 'sel'}); if(!found) focusItem(q.n); popPlace(q.n, found);

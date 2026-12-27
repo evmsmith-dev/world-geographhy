@@ -495,7 +495,7 @@ function raceTap(n){
   if(now < R0.lockUntil){ feedback('Wait a moment, then tap again…', 'bad'); return; }
   if(n === target){
     const ms = now - R0.shownAt; R0.mine = {found: true, ms};
-    sound('right'); setPlaceClass(n, 'ok');
+    sound('right', r.items.length - 1 - i); setPlaceClass(n, 'ok');
     feedback(`Yes! That's <b>${esc(the(n))}</b>! ${raceSecs(ms)}`, 'ok');
     raceSend(i, true, ms); return;
   }

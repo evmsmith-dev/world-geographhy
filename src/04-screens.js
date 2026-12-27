@@ -83,7 +83,7 @@ function showScreen(id){
   if($(id).hidden) holdScreen();
   SCREENS.forEach(s => $(s).hidden = s !== id); moveScreen(id);
   const bar = id !== 'scrPlay' && !!player;
-  $('navBar').hidden = !bar; if(id === 'scrPlay'){ showSound(); inARow = 0; } document.body.classList.toggle('hasbar', bar);
+  $('navBar').hidden = !bar; if(id === 'scrPlay'){ showSound(); newClimb(); } document.body.classList.toggle('hasbar', bar);
   [['barHome', 'scrHome'], ['homeScores', 'scrScores']].forEach(([b, s]) => s === id ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current'));
   window.scrollTo(0,0);
 }

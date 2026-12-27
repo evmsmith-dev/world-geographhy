@@ -88,7 +88,7 @@ function reveal(){
 function grade(knew){
   if(!flipped || fi >= deck.length) return;
   if(knew){ if(fround===1) firstKnew++; } else again.push(deck[fi]);
-  sound(knew ? 'right' : 'tap');
+  sound(knew ? 'right' : 'tap', deck.length - fi); // never 0: the last card goes straight to the end's own sound
   recordStudy(player.id, T.id, deck[fi], knew);
   fi++; showCard();
 }

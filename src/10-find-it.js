@@ -161,7 +161,7 @@ function findTap(n){
   if(n === t){
     G.solved[t] = G.round; G.answers[t] = t;
     if(G.tries) (G.late = G.late || {})[t] = G.tries + 1; // found, but not on the first try
-    recordItem(player.id, T.id, t, G.tries === 0); sound(G.tries ? 'late' : 'right');
+    recordItem(player.id, T.id, t, G.tries === 0); sound(G.tries ? 'late' : 'right', G.queue.length - 1);
     feedback(`Yes! That's <b>${esc(the(t))}</b>${T.showsItem ? `. Its capital is ${esc(key(t))}` : ''}.`, 'ok');
     current = t; paint(); popPlace(t, true); G.busy = true; setTimeout(nextFind, 900); return;
   }

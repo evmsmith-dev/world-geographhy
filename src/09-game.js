@@ -193,10 +193,10 @@ async function submit(){
     G.answers[current] = v;
     const right = v === key(current);
     if(T.flags){
-      if(right){ G.solved[current] = G.round; feedback(`Yes! That's the flag of <b>${esc(current)}</b>.`, 'ok'); sound('right'); }
+      if(right){ G.solved[current] = G.round; feedback(`Yes! That's the flag of <b>${esc(current)}</b>.`, 'ok'); sound('right', PN().filter(isOpen).length); }
       else { const w = placeOf(v); noteMix(current, w); feedback(`Not quite. That's the flag of ${esc(v)}. Here is the flag of <b>${esc(current)}</b>: ${flagImg(current, 'tiny')} ${mixTip(current, w)}`, 'bad'); flashMix(w); sound('wrong'); }
     }
-    else if(right){ G.solved[current] = G.round; feedback(`Yes! ${T.showsItem ? `The capital of ${esc(current)} is` : `That's`} <b>${esc(T.showsItem ? v : the(v))}</b>.`, 'ok'); sound('right'); }
+    else if(right){ G.solved[current] = G.round; feedback(`Yes! ${T.showsItem ? `The capital of ${esc(current)} is` : `That's`} <b>${esc(T.showsItem ? v : the(v))}</b>.`, 'ok'); sound('right', PN().filter(isOpen).length); }
     else { const w = placeOf(v); noteMix(current, w); feedback(`Not quite. ${T.showsItem ? `The capital of ${esc(current)} is` : `That's`} <b>${esc(T.showsItem ? key(current) : the(key(current)))}</b>, not ${esc(T.showsItem ? v : the(v))}. ${mixTip(current, w)}`, 'bad'); flashMix(w); sound('wrong'); }
     recordItem(player.id, T.id, current, right);
     setInput(); paint(); saveSoon(); popPlace(current, right);

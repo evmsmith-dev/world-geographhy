@@ -363,6 +363,7 @@ test('the passport: a stamp for each landmark learned, kept after a miss, with a
   await expect(page.locator('.ppage', {hasText: 'Oceania'}).locator('h3')).toContainText('9 of 9');
   await expect(page.locator('.passport .stamp.on')).toHaveCount(9);
   await expect(page.locator('.passport .stamp.off')).toHaveCount(86);
+  await page.click('.btabs [data-part="Oceania"]');
   await page.click('[data-stamp="Uluru"]');
   await expect(page.locator('.stampbig')).toContainText('A landmark in Australia');
   await expect(page.locator('.stampbig')).toContainText('Stamped');
@@ -375,7 +376,7 @@ test('the passport: a stamp for each landmark learned, kept after a miss, with a
   await page.evaluate(async () => { await recordItem(player.id, 'eu-landmarks', 'Eiffel Tower', true); await checkBadges(); });
   await expect(page.locator('.toast')).toContainText('New passport stamp: Eiffel Tower!');
   await page.click('.toast button:has-text("See passport")');
-  await expect(page.locator('.ppage', {hasText: 'Europe'}).locator('h3')).toContainText('1 of 20');
+  await expect(page.locator('.ppage.open h3')).toContainText('Europe 1 of 20');
   // a miss later doesn't take a stamp away
   await page.evaluate(async () => { await recordItem(player.id, 'oc-landmarks', 'Uluru', false); });
   await progress();
@@ -403,6 +404,7 @@ test('World Heritage sites have a medal in Explore, on flashcards and on their s
   // the stamp books: a medal on the stamp, and how many of them so far
   await page.evaluate(async () => { for(const n of ['Machu Picchu', 'Salar de Uyuni']) await recordItem(player.id, 'sa-landmarks', n, true); await recordItem(player.id, 'us-parks', 'Yellowstone National Park', true); await itemsSaved(); await openPassport(); });
   await expect(page.locator('.passport .whline')).toContainText('World Heritage sites: 1 of 71');
+  await page.click('.btabs [data-part="South America"]');
   await expect(page.locator('[data-stamp="Machu Picchu"] .heritage')).toBeVisible();
   await expect(page.locator('[data-stamp="Salar de Uyuni"] .heritage')).toHaveCount(0);
   await page.click('[data-stamp="Machu Picchu"]');
@@ -477,8 +479,8 @@ test('the Park Ranger book: a stamp for each national park learned, apart from t
   await expect(page.locator('.toast')).toContainText('New park stamp: Chiricahua!');
   await page.click('.toast button:has-text("See ranger book")');
   await expect(page.locator('.passport.ranger')).toContainText('1 of 62 stamps');
-  await expect(page.locator('.ppage', {hasText: 'The Southwest'}).locator('h3')).toContainText('1 of 14');
-  await expect(page.locator('.ppage')).toHaveCount(6);
+  await expect(page.locator('.ppage.open h3')).toContainText('The Southwest 1 of 14');
+  await expect(page.locator('.btoc button'), 'the six parts of the country').toHaveCount(6);
   await expect(page.locator('.passport .stamp.off')).toHaveCount(61);
   await page.click('[data-stamp="Chiricahua National Park"]');
   await expect(page.locator('.stampbig')).toContainText('A national park in Arizona');

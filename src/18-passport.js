@@ -154,7 +154,7 @@ function flipBook(panel, pages, start, shown){
     swiped = false;
     if(!e.isPrimary || e.button) return;
     if(turn) settle(landing());
-    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, trail:[]}; // trail: where the finger was, and when
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, trail:[{x:e.clientX, t:e.timeStamp}]}; // trail: where the finger was, and when
   });
   book.addEventListener('pointermove', e => {
     if(!drag || e.pointerId !== drag.id) return;
@@ -176,7 +176,7 @@ function flipBook(panel, pages, start, shown){
     const d = drag; drag = null;
     if(!d.on || !turn) return;
     // how far, and how fast (pixels a millisecond) in the last moment before it let go, in the direction of the turn. A finger that stopped first isn't fast
-    const last = d.trail.at(-1), was = d.trail.find(p => e.timeStamp - p.t < 100) || last;
+    const last = d.trail.at(-1), was = d.trail.filter(p => e.timeStamp - p.t >= 100).pop() || d.trail[0]; // where it was a tenth of a second ago, also when a slow phone reports few moves
     const far = d.way > 0 ? turn.t : 1 - turn.t, v = -(last.x - was.x) * d.way / Math.max(16, e.timeStamp - was.t);
     if(e.type === 'pointerup' && v > -.3 && (far > .33 || v > .35)) finish();
     else { turn.back = true; run(d.way > 0 ? 0 : 1, 200, () => settle(cur)); }

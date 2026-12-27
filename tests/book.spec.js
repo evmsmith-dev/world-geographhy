@@ -8,12 +8,23 @@ async function openBook(page, which = 'passport'){
   await expect.poll(() => page.evaluate(() => document.querySelector('.bookpanel').getAnimations().length), 'the book has come up').toBe(0);
 }
 // drag across the page, from and to a part of its width
-async function swipe(page, from, to, slowEnd, steps = 8){
+async function swipe(page, from, to){
   const b = await page.locator('.book').boundingBox(), y = b.y + b.height * .3;
   await page.mouse.move(b.x + b.width * from, y); await page.mouse.down();
-  await page.mouse.move(b.x + b.width * to, y, {steps});
-  if(slowEnd) await page.waitForTimeout(250); // the finger stops before it lets go
+  await page.mouse.move(b.x + b.width * to, y, {steps: 8});
   await page.mouse.up();
+  await expect(page.locator('.bpage.turning')).toHaveCount(0);
+}
+
+// a swipe with exact times, however slow the computer is: moves are [part of the width, milliseconds after the finger lands]
+async function timedSwipe(page, from, moves, up){
+  await page.evaluate(([from, moves, up]) => {
+    const book = document.querySelector('.book'), b = book.getBoundingClientRect(), at = performance.now();
+    book.setPointerCapture = () => {}; // a made-up finger can't be captured
+    const send = (type, part, ms) => { const e = new PointerEvent(type, {pointerId: 7, isPrimary: true, bubbles: true, buttons: type === 'pointerup' ? 0 : 1, clientX: b.x + b.width * part, clientY: b.y + b.height * .3}); Object.defineProperty(e, 'timeStamp', {value: at + ms}); book.dispatchEvent(e); };
+    send('pointerdown', from, 0); for(const [part, ms] of moves) send('pointermove', part, ms); send('pointerup', moves.at(-1)[0], up);
+    delete book.setPointerCapture;
+  }, [from, moves, up]);
   await expect(page.locator('.bpage.turning')).toHaveCount(0);
 }
 
@@ -48,10 +59,13 @@ test('swiping turns a page, and a short, slow swipe lets it fall back', async ({
   await expect(count(page)).toHaveText('1 of 15');
   await swipe(page, .9, .1);
   await expect(count(page)).toHaveText('2 of 15');
-  await swipe(page, .8, .65, true);
-  await expect(count(page), 'not far enough').toHaveText('2 of 15');
-  await swipe(page, .8, .6, false, 3);
+  await timedSwipe(page, .8, [[.7, 30], [.6, 60]], 400);
+  await expect(count(page), 'quick, but it stopped before letting go').toHaveText('2 of 15');
+  await timedSwipe(page, .8, [[.7, 30], [.6, 60]], 70);
   await expect(count(page), 'a short, quick flick is enough').toHaveText('3 of 15');
+  await timedSwipe(page, .8, [[.55, 120]], 125); // a slow phone reports few moves
+  await expect(count(page), 'a flick with only one move').toHaveText('4 of 15');
+  await swipe(page, .1, .9);
   await swipe(page, .1, .9); await swipe(page, .1, .9);
   await expect(count(page)).toHaveText('1 of 15');
   await expect(page.locator('.stampbig'), 'a swipe over a stamp does not open it').toHaveCount(0);

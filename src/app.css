@@ -968,6 +968,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .upnext .ri{grid-row:1/3;color:var(--sel)}
 .upnext .ri .icon{display:block;width:32px;height:32px}
 .upnext .rt{grid-column:2;font-size:1.2rem} .upnext .rm{grid-column:2} .upnext .go{grid-column:3}
+#scrHome .upnextsec:first-child{margin-top:12px} /* a new player's home starts with this card: the same room under the player's name as Daily 10 has */
 /* Mystery Country on the home screen: dark, so it stands apart from the daily and the places */
 #mysteryBtn{--edge:#062c3c;--ink:#fff;--muted:#d5e6ec;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:18px;background:var(--btn);line-height:1.2}
 .rtile:not([data-region="World"]) .rsub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -1096,6 +1097,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
   .dailybtn .streak{flex-direction:row;gap:4px;font-size:1.2rem} .dailybtn .streak .icon{width:28px;height:28px}
   .dailybtn .streak small,.upnext .rm,.rtile .rsub,.rtile .rprog{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .upnextsec{margin:0 0 10px}
+  #scrHome .upnextsec:first-child{margin-top:8px}
   .rk{display:block;grid-column:1;font-size:.86rem;line-height:1.2;color:var(--muted)}
   .resumebtn{grid-template-rows:none;border-radius:16px;padding:7px 12px;min-height:58px;align-content:center}
   .upnext .rk{grid-column:2} .upnext .rt{font-size:1.12rem;line-height:1.1}

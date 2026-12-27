@@ -37,8 +37,9 @@ test('results lead with what was right; places never answered fold into one line
   await expect(page.locator('#badList > li:not(.blanks)')).toHaveCount(1);
   await expect(page.locator('#badList li.blanks summary')).toHaveText('Not answered (42)');
   await expect(page.locator('#badList')).not.toContainText('blank');
-  // both read at the same moment: the whole map's width changes a little when the results make the map's box a new size
-  await expect.poll(() => page.evaluate(() => vb.w - FULLW), {message: 'zoomed out to the whole map'}).toBe(0);
+  // both read at the same moment: the results make the map's box taller, which changes how much is across the whole map (FULLW)
+  await expect.poll(() => page.evaluate(() => Math.abs(vb.w - FULLW)), {message: 'zoomed out to the whole map'}).toBeLessThan(.01);
+  await expect(page.locator('#zFit')).toBeDisabled();
 });
 
 test('a badge note sits at the bottom, clear of the buttons at the top and of the bar below it', async ({page}) => {

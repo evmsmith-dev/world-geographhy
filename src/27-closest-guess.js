@@ -88,6 +88,7 @@ function guessFrame(t, m, part){
   const w = Math.min(m.w, Math.max(m.w / 4, (x1 - x0) * 1.4, (y1 - y0) * 1.4 * m.w / m.h)), h = w * m.h / m.w;
   return {x: Math.min(m.w - w, Math.max(0, (x0 + x1 - w) / 2)), y: Math.min(m.h - h, Math.max(0, (y0 + y1 - h) / 2)), w, h};
 }
+const frameView = f => viewOf(f.x, f.y, f.x + f.w, f.y + f.h); // the frame on this screen, with more beside it where the map's box is wider
 const guessPick = (t, m, part) => shuffle(part ? [...t.parts[part]] : m.items.map(i => i.n)).slice(0, GUESS_ROUND);
 const milesText = mi => mi < 10 ? 'less than 10 miles' : `${(Math.round(mi / 10) * 10).toLocaleString('en-US')} miles`;
 
@@ -124,8 +125,8 @@ function frameGuesses(){
   const at = [...GUESS.guesses.map(g => g.at), GUESS.target.at], u = mapUnit(), m = 30 * u;
   if(at.every(([x, y]) => x >= vb.x + Math.min(m, x) && x <= vb.x + vb.w - Math.min(m, VW - x) && y >= vb.y + Math.min(m, y) && y <= vb.y + vb.h - Math.min(m, VH - y))) return;
   const xs = at.map(p => p[0]), ys = at.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const w = clampW(Math.max((x1 - x0) * 1.5, (y1 - y0) * 1.6 * VW / VH, vb.w));
-  animateTo({x:(x0 + x1 - w) / 2, y:(y0 + y1 - w * VH / VW) / 2, w});
+  const px = (x1 - x0) * .25, py = (y1 - y0) * .3;
+  animateTo(viewOf(x0 - px, y0 - py, x1 + px, y1 + py, vb.w));
 }
 
 // the map with no places on it to tap: only the countries or states
@@ -180,7 +181,7 @@ function closestShow(q){
   const fq = $('findQ'); fq.hidden = false;
   fq.innerHTML = `${guessQuestion(q.n)}<button class="primary" id="lockGuess" disabled>Lock it in</button>`;
   $('lockGuess').onclick = () => { if(DAILY !== R) return; if(R.shown) closestNext(); else closestLock(); };
-  dailyPaint(); setVB(R.frame); showWholeMap(true); moveQuestion();
+  dailyPaint(); setVB(frameView(R.frame)); showWholeMap(true); moveQuestion();
 }
 function closestLock(){
   const R = DAILY, q = R.qs[R.i], it = ITEM[q.n]; if(!R.at || R.shown) return;

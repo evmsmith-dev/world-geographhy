@@ -52,13 +52,13 @@ function showTag(n, ms){
 // above the place (below it at the top of the map), and never past the sides; setVB calls it again as the map moves
 function placeTag(){
   if(!nameTag || !nameTag.el.isConnected || !ITEM[nameTag.n]) return;
-  const u = mapUnit(), {el, n} = nameTag, it = ITEM[n], [x] = middleOf(n), h = vb.w * VH / VW;
+  const u = mapUnit(), {el, n} = nameTag, it = ITEM[n], [x] = middleOf(n);
   const top = it.dot ? it.dot[1] - 14 * u : it.b[1], bottom = it.dot ? it.dot[1] + 14 * u : it.b[3];
   el.style.fontSize = 19 * u + 'px'; el.style.strokeWidth = 5 * u;
   const half = el.getComputedTextLength() / 2 + 6 * u, big = bottom - top > 70 * u;
   const y = big ? it.c[1] - 16 * u : top - 9 * u > vb.y + 22 * u ? top - 9 * u : bottom + 22 * u;
   el.setAttribute('x', Math.max(vb.x + half, Math.min(vb.x + vb.w - half, x)));
-  el.setAttribute('y', Math.max(vb.y + 22 * u, Math.min(vb.y + h - 8 * u, y)));
+  el.setAttribute('y', Math.max(vb.y + 22 * u, Math.min(vb.y + vb.h - 8 * u, y)));
 }
 
 /* ===================== the progress bar ===================== */

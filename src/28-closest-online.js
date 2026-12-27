@@ -272,7 +272,7 @@ function duelStartView(){
   $('legend').innerHTML = pics(`<span class="coopkey"><i style="background:${DUEL_COLOR.me}"></i>${av(D.seat)} You</span><span class="coopkey"><i style="background:${DUEL_COLOR.them}"></i>${av(raceOther(D.seat))} Your friend</span>`);
   raceHideBar(); $('findQ').hidden = false; $('clock').hidden = false;
   $('chipText').innerHTML = `Closest Guess<small>${esc(duelName(r))}</small>`;
-  D.frame = guessFrame(T, M, r.part); setVB(D.frame); showWholeMap(true);
+  D.frame = guessFrame(T, M, r.part); setVB(frameView(D.frame)); showWholeMap(true);
 }
 function duelSet(id, html){ const d = DUEL.drawn || (DUEL.drawn = {}); if(d[id] !== html){ d[id] = html; $(id).innerHTML = pics(html); } } // only what changed, ten times a second
 const duelPinOf = x => x ? [x.x, x.y] : null;
@@ -281,7 +281,7 @@ function duelEnterRound(i){
   svg.querySelectorAll('.here').forEach(p => p.classList.remove('here'));
   Object.assign(D, {round: i, asked: false, at: mine, shown: true, sent: !!mine, revealed: false, drawn: {}}); // shown: the pin can't be moved (yet)
   if(mine) showGuesses([{at: mine, color: DUEL_COLOR.me}]); else clearGuesses();
-  cancelAnimationFrame(anim); anim = 0; setVB(D.frame); feedback('');
+  cancelAnimationFrame(anim); anim = 0; setVB(frameView(D.frame)); feedback('');
 }
 function duelTick(){
   const D = DUEL, r = D && D.rec; if(!r || !D.backend) return;

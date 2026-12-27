@@ -17,13 +17,17 @@ let DOTS = {}; // tap targets for countries too small to tap (Vatican City, Mona
 const svg = $('map'), inp = $('answer'), opts = $('opts'), submitBtn = $('submit');
 let T = null, M = null;              // current topic, current map data
 let ITEM = {}, NAMES = [], ORDER = [], els = {};
-let VW = 975, VH = 610, MINW = 97, vb = {x:0,y:0,w:975,h:610}, anim = 0;
+let VW = 975, VH = 610, anim = 0;      // the map's own size, in map units
+// The part of the map on the screen (vb) has the shape of the map's box on the screen, not of the map: a tall map (South
+// America) is zoomed in to the box's full width. BOXR is the box's height for each unit of width, and FULLW is how much is
+// across the box when the whole map shows: the map's width, or more when the box is wider than the map (sea on both sides).
+let BOXR = 610/975, FULLW = 975, MINW = 97, vb = {x:0,y:0,w:975,h:610};
 
 // the boxes around faraway islands (the Galápagos and Easter Island), like Alaska's and Hawaii's on a US map
 const insetBoxes = m => (m.insets || []).map(({box:[x, y, w, h]}) => `<rect class="inset" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`).join('');
 const landWater = () => /-geo$/.test(T.id);
 function drawMap(){
-  VW = M.w; VH = M.h; MINW = VW / (T.maxZoom || 10);
+  VW = M.w; VH = M.h; svg.style.aspectRatio = `${VW} / ${VH}`; // fitMap (09-game.js) makes the box shorter where the screen needs it
   ITEM = Object.fromEntries(M.items.map(i => [i.n, i]));
   NAMES = M.items.map(i => i.n).sort();
   ORDER = M.items.slice().sort((a,b) => a.c[0]-b.c[0]).map(i => i.n);
@@ -34,7 +38,7 @@ function drawMap(){
   // bottom to top: sea, oceans and seas, shallow water, other land, the countries' gray background (Land & Water), then places on land
   svg.innerHTML = (M.seabg ? `<rect class="seabg" width="${VW}" height="${VH}"/>` : '') + (M.sphere ? `<path class="globe" d="${M.sphere}"/>` : '') +
     M.items.filter(sinks).map(path).join('') +
-    (shore ? `<path class="shore" d="${shore}"/>` : '') +
+    (shore ? (M.other ? `<clipPath id="mapEdge"><rect width="${VW}" height="${VH}"/></clipPath>` : '') + `<path class="shore" d="${shore}"${M.other ? ' clip-path="url(#mapEdge)"' : ''}/>` : '') + // no coast where land is cut off at the map's edge
     (M.other ? `<path class="other" d="${M.other}"/>` : '') +
     insetBoxes(M) + (M.bgland ? `<path class="bgland" d="${M.bgland}"/>` : '') +
     M.items.filter(i => !sinks(i)).map(path).join('');
@@ -46,12 +50,25 @@ function drawMap(){
     [['x1', i.dot[0]], ['y1', i.dot[1]], ['x2', i.c[0]], ['y2', i.c[1]]].forEach(([a, v]) => l.setAttribute(a, v)); svg.appendChild(l); });
   M.items.filter(i => i.dot).forEach(i => { const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', i.dot[0]); c.setAttribute('cy', i.dot[1]); c.setAttribute('class', `st ${kindClass(i)} dot`); c.dataset.n = i.n; c.setAttribute('aria-hidden','true'); svg.appendChild(c); DOTS[i.n] = c; });
   // tall maps (South America) shouldn't run off the bottom of the screen
-  fitMap();
-  setVB({x:0, y:0, w:VW});
+  fitMap(); measureBox();
+  setVB(wholeMap());
 }
 svg.addEventListener('keydown', e => { const p = e.target.closest('path.st'); if(p && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); select(p.dataset.n); } });
 
-const clampW = w => Math.min(VW, Math.max(MINW, w));
+const clampW = w => Math.min(FULLW, Math.max(MINW, w));
+const wholeMap = () => ({x:(VW-FULLW)/2, y:(VH-FULLW*BOXR)/2, w:FULLW});
+// the view with this area in the middle, as big as fits (least: show at least this much across)
+function viewOf(x0, y0, x1, y1, least = 0){ const w = clampW(Math.max(x1-x0, (y1-y0)/BOXR, least)); return {x:(x0+x1-w)/2, y:(y0+y1-w*BOXR)/2, w}; }
+// Read the box's shape again. The map keeps its middle and its zoom (its share of the whole map) when the box changes.
+// Returns true if it changed.
+function measureBox(){
+  const b = svg.getBoundingClientRect(), r = b.width && b.height ? b.height / b.width : VH / VW, full = VH / r > VW * 1.003 ? VH / r : VW, min = full / ((T && T.maxZoom) || 10);
+  if(Math.abs(r - BOXR) < 1e-4 && full === FULLW && min === MINW) return false;
+  const cx = vb.x + vb.w/2, cy = vb.y + vb.h/2, w = vb.w / FULLW * full;
+  BOXR = r; FULLW = full; MINW = min;
+  vb = {x:cx - w/2, y:cy - w*r/2, w, h:w*r};
+  return true;
+}
 // Countries and states come in four shades of sand, so neighbors are easy to tell apart. A place always gets the same one.
 const sandOf = n => { let h = 7; for(const c of n) h = (h * 31 + c.charCodeAt(0)) % 9973; return h % 4; };
 // how a place is drawn: land, ocean, water (seas and lakes), mountain range or desert
@@ -65,8 +82,8 @@ function setPlaceClass(n, extra){
   els[n].setAttribute('class', cls); if(DOTS[n]) DOTS[n].setAttribute('class', cls + ' dot');
 }
 // tap dots for tiny places always sit above the countries, or a big neighbor (Italy) could cover one (Vatican City)
-// the map's size on screen changes (first layout, turning the iPad, Explore), so resize the tap dots to match
-if('ResizeObserver' in window) new ResizeObserver(() => { if(DOTS && Object.keys(DOTS).length && vb && vb.w) setVB(vb); }).observe(svg);
+// the map's size on screen changes (first layout, turning the iPad, Explore), so fit the map, its tap dots and its names to it
+if('ResizeObserver' in window) new ResizeObserver(() => { if(M && svg.clientWidth){ measureBox(); setVB(vb); } }).observe(svg);
 function raiseDots(last){ for(const k in DOTS) if(k !== last) svg.appendChild(DOTS[k]); if(last && DOTS[last]) svg.appendChild(DOTS[last]); const g = svg.querySelector('#exLabels'); if(g) svg.appendChild(g); }
 // The place being looked at goes over its neighbors, so its whole outline shows. Not on Land & Water maps: the Central Lowlands
 // would cover the rivers and lakes on them. Those maps are already drawn from the biggest places up to the rivers.
@@ -117,33 +134,35 @@ function placeUnder(cx, cy){
   return null;
 }
 function setVB(v){
-  const w = clampW(v.w), h = w*VH/VW;
-  const x = Math.min(VW-w, Math.max(0, v.x)), y = Math.min(VH-h, Math.max(0, v.y));
+  const w = clampW(v.w), h = w*BOXR;
+  // never past the map's edges; where the box shows more than the whole map, the map stays in the middle
+  const within = (at, size, all) => size >= all ? (all-size)/2 : Math.min(all-size, Math.max(0, at));
+  const x = within(v.x, w, VW), y = within(v.y, h, VH);
   vb = {x,y,w,h}; svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
-  // tap dots stay about the same size on screen at any zoom; a map limited by its height draws smaller, so use the real scale
-  const cw = svg.clientWidth || 600, ch = svg.clientHeight || cw*VH/VW, px = Math.min(cw / w, ch / h) || 1;
-  const r = 10 / px;
+  const r = 10 * w / (svg.clientWidth || 600); // tap dots stay about the same size on screen at any zoom
   for(const k in DOTS) DOTS[k].setAttribute('r', r.toFixed(2));
   if(EXPLORE) exploreScale();
   placeTag(); // the name on the map (src/25-play-feel.js)
   if(GUESS) placeGuesses(); // Closest Guess's pins (src/27-closest-guess.js)
-  const full = w >= VW-0.5;
+  const full = w >= FULLW-0.5;
   $('zOut').disabled = full; $('zFit').disabled = full; $('zIn').disabled = w <= MINW+0.5;
   svg.classList.toggle('zoomed', !full);
 }
 function animateTo(t){
   cancelAnimationFrame(anim); anim = 0;
   if(reduceMotion){ setVB(t); return; }
-  const from = {...vb}, t0 = performance.now();
+  // from and to, as a middle and a zoom, so it still ends in the right place if the box changes on the way
+  const spot = v => { const w = clampW(v.w); return [v.x + v.w/2, v.y + v.w*BOXR/2, w/FULLW]; }, from = spot(vb), to = spot(t), t0 = performance.now();
   const tick = now => { const k = Math.min(1,(now-t0)/280), e = 1-Math.pow(1-k,3);
-    setVB({x:from.x+(t.x-from.x)*e, y:from.y+(t.y-from.y)*e, w:from.w+(t.w-from.w)*e});
+    const [cx, cy, z] = from.map((a, i) => a + (to[i]-a)*e), w = z*FULLW;
+    setVB({x:cx - w/2, y:cy - w*BOXR/2, w});
     anim = k < 1 ? requestAnimationFrame(tick) : 0; }; // 0: the map stands still
   anim = requestAnimationFrame(tick);
 }
 function zoomTarget(k, px=vb.x+vb.w/2, py=vb.y+vb.h/2){ const w = clampW(vb.w/k), f = w/vb.w; return {x:px-(px-vb.x)*f, y:py-(py-vb.y)*f, w}; }
 $('zIn').onclick = () => animateTo(zoomTarget(1.8));
 $('zOut').onclick = () => animateTo(zoomTarget(1/1.8));
-$('zFit').onclick = () => animateTo({x:0, y:0, w:VW});
+$('zFit').onclick = () => animateTo(wholeMap());
 // make sure a selected item is on screen and big enough to see
 function focusItem(n, least = 0){ // least: show at least this share of the map's width
   const [x0,y0,x1,y1] = ITEM[n].b, rect = svg.getBoundingClientRect();
@@ -151,8 +170,8 @@ function focusItem(n, least = 0){ // least: show at least this share of the map'
   const bw = x1-x0, bh = y1-y0, size = Math.max(bw,bh) * rect.width/vb.w;
   const inView = x0>=vb.x && y0>=vb.y && x1<=vb.x+vb.w && y1<=vb.y+vb.h;
   if(inView && size >= 34) return;
-  const w = size >= 34 ? vb.w : clampW(Math.max(bw*4, bh*4*VW/VH, VW*least));
-  animateTo({x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - w*VH/VW/2, w});
+  const cx = (x0+x1)/2, cy = (y0+y1)/2;
+  animateTo(size >= 34 ? {x:cx - vb.w/2, y:cy - vb.h/2, w:vb.w} : viewOf(cx - bw*2, cy - bh*2, cx + bw*2, cy + bh*2, VW*least));
 }
 const toSvg = (cx, cy, v=vb) => { const r = svg.getBoundingClientRect(); return [v.x+(cx-r.left)/r.width*v.w, v.y+(cy-r.top)/r.height*v.h]; };
 const pts = new Map(); let drag = null, pinch0 = null, dragged = false;
@@ -173,7 +192,7 @@ svg.addEventListener('pointermove', e => {
     if(dragged){ const s = drag.vb.w/r.width; setVB({x:drag.vb.x-dx*s, y:drag.vb.y-dy*s, w:drag.vb.w}); }
   } else if(pts.size === 2 && pinch0){
     const [a,b] = [...pts.values()], d = Math.hypot(a.x-b.x,a.y-b.y), m = [(a.x+b.x)/2,(a.y+b.y)/2];
-    const [px,py] = toSvg(pinch0.m[0], pinch0.m[1], pinch0.vb), w = clampW(pinch0.vb.w*pinch0.d/d), h = w*VH/VW;
+    const [px,py] = toSvg(pinch0.m[0], pinch0.m[1], pinch0.vb), w = clampW(pinch0.vb.w*pinch0.d/d), h = w*BOXR;
     setVB({x:px-(m[0]-r.left)/r.width*w, y:py-(m[1]-r.top)/r.height*h, w});
   }
 });

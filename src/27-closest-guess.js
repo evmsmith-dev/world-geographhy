@@ -196,7 +196,7 @@ function closestLock(){
   const word = got === GUESS_TOP ? 'Bullseye!' : got >= 80 ? 'So close!' : got >= 50 ? 'Good guess!' : got >= 20 ? 'Not bad!' : 'That was a tricky one!';
   const where = it.where ? ` It's in ${esc(it.where)}.` : '';
   feedback(`<b>${word}</b> ${miles ? `You were <b>${milesText(miles)}</b> away` : `You're right on it`}: <b>+${got} point${got === 1 ? '' : 's'}</b>.${where}`, good ? 'ok' : '');
-  sound(got >= 80 ? 'right' : 'late');
+  sound(got >= 80 ? 'right' : 'late', R.qs.length - 1 - R.i);
   $('sub').textContent = 'The green star is where it really is.';
   $('selLabel').textContent = 'Here it is';
   $('tally').innerHTML = `<b>${R.points}</b> points${runBar(true)}`;

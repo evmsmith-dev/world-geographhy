@@ -61,8 +61,22 @@ const sayBtn = (label, parts) => CAN_SAY ? `<button class="say" type="button" da
 document.addEventListener('click', e => { const b = e.target.closest('.say'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ say(...JSON.parse(b.dataset.say)); }catch(err){} }, true);
 
 // A soft wooden sound, like a marimba: a plain tone with a short, quiet one four times higher on top.
-const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319]; // notes that sound good in any order
-let inARow = 0;
+const SCALE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175]; // notes that sound good in any order
+// Right answers climb in short runs: about five steps up, then back down to start the next run a little higher. After three
+// runs the starting notes come around again, with the two notes of each sound closer together, so a long game keeps changing.
+// left: how many questions come after this one, when the game knows. The runs are fitted to it, so the last run ends with the
+// game, and the last answer gets a flourish up to a note that's higher than all the others.
+const RUN = 5, FLOURISH = [[784, 0, .3], [1047, .09, .3], [1319, .18, .8]];
+let climb = {run: 0, step: 0, len: RUN};
+const newClimb = () => { climb = {run: 0, step: 0, len: RUN}; };
+const nextRun = () => { if(climb.step){ climb.run++; climb.step = 0; } };
+function climbNotes(left){
+  if(left === 0){ newClimb(); return FLOURISH; }
+  if(climb.step >= climb.len) nextRun();
+  if(!climb.step) climb.len = left > 0 ? Math.ceil((left + 1) / Math.ceil((left + 1) / RUN)) : RUN;
+  const at = climb.run % 3 + climb.step++, gap = Math.floor(climb.run / 3) % 2 ? 1 : 2;
+  return [[SCALE[at], 0], [SCALE[at + gap], .09]];
+}
 function woodNote(f, at, len){
   [[f, .3, len], [f * 4, .06, len * .3]].forEach(([freq, loud, l]) => {
     const o = actx.createOscillator(), g = actx.createGain();
@@ -71,16 +85,16 @@ function woodNote(f, at, len){
     o.connect(g).connect(actx.destination); o.start(at); o.stop(at + l);
   });
 }
-function sound(kind){
-  // each right answer in a row starts one step higher, up to the top of the scale; a miss starts over
-  const step = kind === 'right' ? inARow = Math.min(inARow + 1, 6) : 0;
-  if(kind !== 'right' && kind !== 'tap') inARow = 0;
+function sound(kind, left){
+  const right = kind === 'right' ? climbNotes(left) : null;
+  if(kind === 'wrong' || kind === 'late') nextRun(); // a miss drops back down
+  if(kind === 'end' || kind === 'done') newClimb();
   buzz(kind);
   if(!player || !player.prefs.sound) return;
   try{
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if(actx.state === 'suspended') actx.resume(); // browsers put it to sleep when the game was in the background
-    const notes = {right:[[SCALE[step - 1], 0], [SCALE[step + 1], .09]], late:[[SCALE[0], 0]], wrong:[[196, 0, .3], [165, .12, .35]], tap:[[587, 0, .2]],
+    const notes = {right, late:[[523, 0]], wrong:[[196, 0, .3], [165, .12, .35]], tap:[[587, 0, .2]],
       end:[[523, .1], [659, .26]], done:[[523, .1, .8], [659, .26, .8], [784, .42, .8], [1047, .58, .9]]}[kind];
     notes.forEach(([f, dt, len = .5]) => woodNote(f, actx.currentTime + dt, len));
   }catch(e){}

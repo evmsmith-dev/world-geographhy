@@ -357,7 +357,7 @@ function duelReveal(i){
   feedback(`<b>${win}</b> ${how(me, 'You')} · ${how(them, av(them))}.${late ? ' Time was up before your guess got there.' : ''}${it.where ? ` It's in ${esc(it.where)}.` : ''}`, x.won[me] ? 'ok' : '');
   $('selLabel').textContent = i + 1 < r.items.length ? 'Here it is' : 'That was the last one!';
   duelSet('sub', 'The green star is where it really is.');
-  sound(x.won[me] ? 'right' : 'late');
+  sound(x.won[me] ? 'right' : 'late', r.items.length - 1 - i);
   // like playing alone: a guess right on it counts as learned, and one that's off never counts against a place
   if(!D.recorded[i] && x.R[me] && !T.showsItem && guessPoints(T, it, x.miles[me], D.frame) === GUESS_TOP) recordItem(player.id, r.topic, x.n, true);
   D.recorded[i] = true;

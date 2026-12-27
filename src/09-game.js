@@ -126,9 +126,9 @@ function fitMap(reset){
   // a small change in the answer bar (a tip line) only covers the legend, so the map keeps its size; a big one makes room once
   if(h > barReserve + below + 12) barReserve = h;
   const avail = innerHeight - (sv.top + scrollY) - below - barReserve - 24; // a little spare so the page has nothing to scroll
-  const maxW = Math.max(200, avail) * VW / VH;
-  const want = maxW < (svg.parentElement.clientWidth || 1e9) ? Math.floor(maxW) + 'px' : '';
-  if(svg.style.maxWidth !== want){ svg.style.maxWidth = want; if(vb && vb.w) setVB(vb); }
+  // only the height is held back: the map's box always goes from side to side, and the map fills it (setVB in 08-map.js)
+  const maxH = Math.floor(Math.max(200, avail)), want = maxH < (svg.parentElement.clientWidth || 1e9) * VH / VW ? maxH + 'px' : '';
+  if(svg.style.maxHeight !== want){ svg.style.maxHeight = want; if(measureBox()) setVB(vb); }
 }
 // a new game starts at the top of the page, with the map sized to fit
 function showWholeMap(fresh){
@@ -157,8 +157,8 @@ function zoomToItems(names){
   const small = names.filter(n => ITEM[n].dot || (ITEM[n].b[2]-ITEM[n].b[0]) < VW*0.4);
   if(small.length >= names.length / 2) names = small;
   names.forEach(n => { const b = ITEM[n].dot ? [ITEM[n].dot[0]-12, ITEM[n].dot[1]-12, ITEM[n].dot[0]+12, ITEM[n].dot[1]+12] : ITEM[n].b; x0=Math.min(x0,b[0]); y0=Math.min(y0,b[1]); x1=Math.max(x1,b[2]); y1=Math.max(y1,b[3]); });
-  const pad = 0.08, w = clampW(Math.max((x1-x0)*(1+2*pad), (y1-y0)*(1+2*pad)*VW/VH));
-  animateTo({x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - w*VH/VW/2, w});
+  const px = (x1-x0) * .08, py = (y1-y0) * .08; // some room around them
+  animateTo(viewOf(x0-px, y0-py, x1+px, y1+py));
 }
 function select(n){
   if(EXPLORE){ exploreTap(n); return; }

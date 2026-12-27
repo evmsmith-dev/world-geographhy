@@ -73,7 +73,7 @@ test('Closest Guess: capitals, and only the part that was chosen', async ({page}
   await expect(page.locator('.closestbtn')).toHaveAttribute('data-part', 'Caribbean');
   await page.click('.closestbtn');
   await expect(page.locator('#findQ')).toContainText('the capital of');
-  const {qs, off, w} = await page.evaluate(() => ({qs: DAILY.qs.length, off: DAILY.qs.filter(q => !T.parts.Caribbean.includes(q.n)).length, w: vb.w / VW}));
+  const {qs, off, w} = await page.evaluate(() => ({qs: DAILY.qs.length, off: DAILY.qs.filter(q => !T.parts.Caribbean.includes(q.n)).length, w: vb.w / FULLW}));
   expect(qs).toBe(5); expect(off).toBe(0); expect(w, 'zoomed in to the Caribbean').toBeLessThan(.5);
   // countries and flags aren't small places, so they don't have it
   await page.click('#backHome');

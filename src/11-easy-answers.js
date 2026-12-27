@@ -59,7 +59,7 @@ async function review(){
 }
 function showReview(restoring){
   reviewing = true; current = null; openList(false);
-  if(!restoring) animateTo({x:0, y:0, w:VW}); // the whole map, so the green and red can be seen together
+  if(!restoring) animateTo(wholeMap()); // the whole map, so the green and red can be seen together
   const missed = PN().filter(n => !isSolved(n)), good = PN().filter(isSolved);
   const thisRound = good.filter(n => G.solved[n] === G.round).length, pool = thisRound + missed.length;
   // "Perfect!" and three stars are for every one right on the first try

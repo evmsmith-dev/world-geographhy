@@ -113,7 +113,7 @@ test('when time runs out, a pin that was not locked in still counts, and no pin 
   await expect(page.locator('[data-duel="start"]')).toBeEnabled();
   await page.click('[data-duel="start"]');
   await asks([page, guest], 'Find Kingston');
-  expect(await page.evaluate(() => vb.w / VW), 'zoomed in to the Caribbean').toBeLessThan(.5);
+  expect(await page.evaluate(() => vb.w / FULLW), 'zoomed in to the Caribbean').toBeLessThan(.5);
   await pinNear(page, 'Jamaica', 5, 0);
   await expect(page.locator('#feedback')).toContainText(/You were closer! .*didn't guess/, {timeout: 12_000});
   await expect(guest.locator('#feedback')).toContainText("You didn't guess");

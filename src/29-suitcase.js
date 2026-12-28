@@ -102,6 +102,54 @@ const SUIT_SAYS = {
   },
 };
 
+// Land and water for the clues: the names are the ones in Land & Water, and each has every country above that it's in, runs
+// through or touches. After the |, countries that only just count: they get no clue about it, but aren't offered as a wrong
+// flight beside it either. A name that gives a country away is skipped for that country (the Gulf of Mexico).
+const SUIT_LAND = {
+  sea: {small:'The country has a coast here:', all: {
+    'Red Sea':'Egypt, Saudi Arabia | Jordan', 'Gulf of Guinea':'Ghana, Nigeria', 'Arabian Sea':'India', 'Persian Gulf':'Saudi Arabia',
+    'Bay of Bengal':'India, Sri Lanka | Indonesia, Thailand, Malaysia', 'South China Sea':'China, Vietnam, Malaysia, Philippines, Indonesia | Cambodia, Thailand',
+    'Yellow Sea':'China, South Korea', 'East China Sea':'China, Japan, South Korea', 'Mediterranean Sea':'France, Spain, Italy, Greece, Turkey, Egypt, Algeria, Morocco | Croatia',
+    'Adriatic Sea':'Italy, Croatia | Greece', 'Aegean Sea':'Greece, Turkey', 'Black Sea':'Turkey', 'Baltic Sea':'Germany, Poland, Sweden, Finland',
+    'North Sea':'Norway, United Kingdom, Netherlands, Germany | France, Sweden', 'Bay of Biscay':'France, Spain', 'English Channel':'France | United Kingdom',
+    'Caribbean Sea':'Cuba, Jamaica, Mexico, Guatemala, Costa Rica, Panama, Colombia, Venezuela | United States', 'Gulf of Mexico':'United States, Mexico, Cuba',
+    'Hudson Bay':'Canada', 'Bering Sea':'United States', 'Coral Sea':'Australia, Papua New Guinea', 'Tasman Sea':'Australia, New Zealand', 'Gulf of Carpentaria':'Australia',
+    'Río de la Plata':'Argentina',
+    'Atlantic Ocean':'Senegal, Ireland, Portugal, Iceland | Morocco, Ghana, Nigeria, South Africa, Namibia, France, Spain, United Kingdom, Norway, Netherlands, Germany, Canada, United States, Mexico, Cuba, Jamaica, Guatemala, Costa Rica, Panama, Colombia, Venezuela, Brazil, Argentina, Chile',
+    'Pacific Ocean':'Fiji, Japan, Philippines | New Zealand, Australia, Papua New Guinea, Indonesia, Malaysia, Vietnam, Thailand, Cambodia, China, South Korea, Canada, United States, Mexico, Guatemala, Costa Rica, Panama, Colombia, Ecuador, Peru, Chile',
+    'Indian Ocean':'Madagascar, Kenya, Tanzania, Sri Lanka | South Africa, India, Indonesia, Malaysia, Thailand, Australia, Egypt, Saudi Arabia'}},
+  desert: {small:'This desert is in the country:', all: {
+    'Sahara':'Egypt, Algeria, Mali, Morocco | Senegal, Nigeria, Ethiopia', 'Kalahari Desert':'Botswana, Namibia, South Africa | Zimbabwe', 'Gobi Desert':'China, Mongolia', 'Taklamakan Desert':'China',
+    'Thar Desert':'India', 'Sonoran Desert':'United States, Mexico', 'Chihuahuan Desert':'United States, Mexico', 'Mojave Desert':'United States', 'Atacama Desert':'Chile | Peru, Bolivia, Argentina',
+    'Great Victoria Desert':'Australia', 'Great Sandy Desert':'Australia', 'Simpson Desert':'Australia'}},
+  mountains: {small:'These mountains are in the country:', all: {
+    'Atlas Mountains':'Morocco, Algeria', 'Drakensberg':'South Africa', 'Himalayas':'Nepal, India, China', 'Tian Shan':'China, Kazakhstan',
+    'Alps':'France, Italy, Switzerland, Austria, Germany', 'Pyrenees':'France, Spain', 'Scandinavian Mountains':'Norway, Sweden | Finland', 'Carpathian Mountains':'Poland | Austria',
+    'Rocky Mountains':'Canada, United States', 'Appalachian Mountains':'United States | Canada', 'Sierra Madre':'Mexico | Guatemala, Philippines', 'Sierra Nevada':'United States | Spain',
+    'Andes':'Argentina, Chile, Peru, Bolivia, Ecuador, Colombia, Venezuela', 'Guiana Highlands':'Venezuela | Brazil, Colombia', 'Great Dividing Range':'Australia', 'Southern Alps':'New Zealand'}},
+  lake: {small:'The country has a shore on this lake:', all: {
+    'Lake Victoria':'Kenya, Tanzania', 'Lake Tanganyika':'Tanzania', 'Lake Malawi':'Tanzania', 'Lake Chad':'Nigeria', 'Caspian Sea':'Kazakhstan', 'Aral Sea':'Kazakhstan', 'Dead Sea':'Jordan',
+    'Lake Superior':'Canada, United States', 'Lake Huron':'Canada, United States', 'Lake Erie':'Canada, United States', 'Lake Ontario':'Canada, United States', 'Lake Michigan':'United States',
+    'Great Salt Lake':'United States', 'Lake Titicaca':'Peru, Bolivia'}},
+  river: {small:'This river runs through the country or along its edge:', all: {
+    'Nile River':'Egypt | Ethiopia, Kenya, Tanzania', 'Niger River':'Mali, Nigeria', 'Zambezi River':'Zimbabwe | Botswana, Namibia', 'Orange River':'South Africa, Namibia',
+    'Yangtze River':'China', 'Yellow River':'China', 'Ganges River':'India', 'Indus River':'India | China', 'Mekong River':'China, Thailand, Cambodia, Vietnam',
+    'Tigris River':'Turkey', 'Euphrates River':'Turkey', 'Danube River':'Germany, Austria, Croatia', 'Rhine River':'Switzerland, Germany, France, Netherlands | Austria',
+    'Seine River':'France', 'Thames River':'United Kingdom', 'Mississippi River':'United States', 'Missouri River':'United States', 'Colorado River':'United States | Mexico',
+    'Rio Grande':'United States, Mexico', 'Yukon River':'Canada, United States', 'Mackenzie River':'Canada', 'St. Lawrence River':'Canada | United States',
+    'Amazon River':'Brazil, Peru, Colombia', 'Orinoco River':'Venezuela, Colombia', 'Paraná River':'Brazil, Argentina', 'São Francisco River':'Brazil',
+    'Murray River':'Australia', 'Darling River':'Australia'}},
+  region: {small:'This windy place is in the country:', all: {'Patagonia':'Argentina, Chile'}},
+};
+// The lines on a globe, and every country above that each one crosses. The line is drawn on the map while its clue shows.
+// near: they stop so close to the line that the map can't show it, so they aren't offered as a wrong flight beside it
+const SUIT_LINES = {
+  'The equator': {lat: 0, on: ['Kenya', 'Indonesia', 'Brazil', 'Colombia', 'Ecuador'], near: ['Peru', 'Malaysia']},
+  'The Tropic of Cancer': {lat: 23.44, on: ['Egypt', 'Algeria', 'Mali', 'Saudi Arabia', 'India', 'China', 'Mexico'], near: ['Cuba']},
+  'The Tropic of Capricorn': {lat: -23.44, on: ['Namibia', 'Botswana', 'South Africa', 'Madagascar', 'Australia', 'Chile', 'Argentina', 'Brazil'], near: ['Bolivia']},
+  'The prime meridian': {lng: 0, on: ['United Kingdom', 'France', 'Spain', 'Algeria', 'Mali', 'Ghana'], near: []},
+};
+
 /* ---------- the drawings ---------- */
 const suitSvg = (box, d, cls = '') => `<svg viewBox="0 0 ${box}" class="${cls}" aria-hidden="true">${d}</svg>`;
 // where the flag stickers go: across, down, and how much they lean
@@ -149,7 +197,7 @@ const suitOpen = (things, flags) => suitSvg('340 292', `
 
 /* ---------- what the clues are made from ---------- */
 const suitTouch = (n, t) => ((BORDERS[t.map] || {land:{}}).land[n]) || []; // the countries next door (Oceania's have none)
-let SUIT_PLACES = null, suitLoading = null; // {country: {group, x, y, says, fact, where, cap, near, pics}}
+let SUIT_PLACES = null, suitLoading = null; // {country: {group, x, y, says, fact, where, cap, near, pics, land, lines}}
 const suitFlag = n => FLAGURL[n] || '';
 const suitFlagImg = (n, cls = '') => `<img class="${cls}" src="${suitFlag(n)}" alt="" draggable="false">`;
 const suitThe = n => /^(United|Netherlands|Philippines)/.test(n) ? 'the ' + n : n;
@@ -170,25 +218,37 @@ async function suitGather(){
         where: (await whereClue(n)).replace(/^It's in |\.$/g, ''),
         cap: givesAway(cap, n) || cap.split(/[\s-]+/).some(w => w.length > 3 && n.includes(w)) ? null : cap, // not Mexico City
         near: suitTouch(n, t).filter(x => !givesAway(x, n)), // not North Korea for South Korea
-        pics: marks.items.filter(l => l.country.length === 1 && l.country[0] === n && !givesAway(l.n, n)).map(l => l.n)};
+        pics: marks.items.filter(l => l.country.length === 1 && l.country[0] === n && !givesAway(l.n, n)).map(l => l.n),
+        land: suitLandOf(n, says), lines: Object.keys(SUIT_LINES).filter(l => SUIT_LINES[l].on.includes(n))};
     }
   }
   [T, M, ITEM] = was;
   suitShapes(land); SUIT_PLACES = places;
 }
-// The clues for a country, in the order they're given
-function suitClues(n, level){
-  const p = SUIT_PLACES[n], pic = p.pics.length && p.pics[Math.floor(Math.random() * p.pics.length)], c = {
+// The land and water a country can get a clue about: [{small, text, on: every country it's also true for}]
+function suitLandOf(n, says){
+  return Object.values(SUIT_LAND).flatMap(({small, all}) => Object.entries(all).flatMap(([x, list]) => {
+    const [sure, just = ''] = list.split(' | ').map(s => s.split(', ')), main = x.replace(/ (River|Desert|Mountains)$/, '');
+    return !sure.includes(n) || givesAway(x, n) || says.includes(main) ? [] : [{small, text: noThe(x) ? x : 'The ' + x, on: [...sure, ...just]}];
+  }));
+}
+// The clues for a country, in the order they're given. Easy: one of many kinds, then where it is and its first letter.
+// The others: two of many kinds, then its capital and flag. not: the kind the last stop began with, so this one begins with another
+function suitClues(n, level, not){
+  const p = SUIT_PLACES[n], one = a => a[Math.floor(Math.random() * a.length)], pic = one(p.pics), land = one(p.land), line = one(p.lines), c = {
     pic: pic && {small:'A postcard fell out!', text: pic, img: picSrc(pic), say:['A postcard fell out. It shows', pic]},
+    land,
+    line: line && {small:'This line on the map crosses the country:', text: line, line, on: [...SUIT_LINES[line].on, ...SUIT_LINES[line].near]},
     says: {small:'Someone on the plane said:', text: p.says},
+    near: level !== 'easy' && p.near.length && {small: p.near.length > 1 ? 'Countries next door:' : 'The country next door:', text: suitList(shuffle([...p.near]).slice(0, 3).sort())},
     where: {small:'The pilot was heading for', text: p.where},
     letter: {small:'The ticket is torn. The country starts with', text: n[0]},
-    near: p.near.length && {small: p.near.length > 1 ? 'Countries next door:' : 'The country next door:', text: suitList(shuffle([...p.near]).slice(0, 3).sort())},
     cap: p.cap && {small:'The plane was going to land in the capital,', text: p.cap},
     flag: {small:'This flag was painted on the plane.', text:'Whose flag is it?', img: suitFlag(n), flag: true},
   };
-  const list = level === 'easy' ? [c.pic || c.says, c.where, c.letter] : [c.near || c.where, c.says, c.cap || c.where, c.flag];
-  return list.filter((x, i) => list.indexOf(x) === i);
+  const kinds = shuffle(['pic', 'land', 'line', 'says', 'near'].filter(k => c[k])).sort((a, b) => (a === not) - (b === not));
+  const list = level === 'easy' ? [kinds[0], 'where', 'letter'] : [kinds[0], kinds[1] || 'where', c.cap ? 'cap' : 'where', 'flag'];
+  return [...new Set(list)].map(k => ({...c[k], kind: k}));
 }
 // The countries the suitcase goes to: none twice, and mostly on to another continent
 function suitRoute(first, level){
@@ -201,10 +261,11 @@ function suitRoute(first, level){
   return route;
 }
 // The other flights at a stop. Easy: each on its own continent, with its own first letter, so any clue can tell them apart.
-// Tricky and Expert: some are from the same continent as the right one. None are countries the suitcase has been to or will go to.
-function suitFlights(n){
+// Tricky and Expert: some are from the same continent as the right one. None are countries the suitcase has been to or will go to,
+// or ones that a clue about land, water or a line is true for too.
+function suitFlights(n, clues = []){
   const {level, start, here, route} = CHASE, P = SUIT_PLACES, touch = suitTouch(n, mysteryTopic(P[n].group)), out = [];
-  const free = shuffle(Object.keys(P).filter(x => x !== here && x !== start && !route.includes(x) && !touch.includes(x)));
+  const free = shuffle(Object.keys(P).filter(x => x !== here && x !== start && !route.includes(x) && !touch.includes(x) && !clues.some(c => c.on && c.on.includes(x))));
   const {flights, alike} = SUIT_LEVELS[level];
   out.push(...free.filter(x => P[x].group === P[n].group).slice(0, alike));
   for(const x of free){
@@ -275,7 +336,8 @@ function suitDraw(plane){ // plane: where it is while it flies ({x, y, a: which 
   for(const t of R.trail) way(t.from, t.to, 'rgb(12 74 99 / .55)', [1, 7]);
   const to = R.flights.find(f => f.n === sel);
   if(to) way(R.at, to.at, '#0c4a63', [9, 8]);
-  suitPins = []; if(picking) suitNames(sel);
+  const lines = picking ? R.clues.slice(0, R.shown).filter(x => x.line).flatMap(x => suitLine(x.line)) : [];
+  suitPins = []; if(picking) suitNames(sel, lines);
   if(R.phase !== 'landed'){
     const p = plane || {...R.at, a: to ? suitAim(R.at, to.at, 0) : -.6, z: 1}, q = suitPx(p);
     c.save(); c.translate(q.x, q.y); c.rotate(p.a); c.scale(p.z, p.z); c.lineWidth = 5; c.strokeStyle = SUIT_DARK; c.stroke(SUIT_PLANE); c.fillStyle = '#fff'; c.fill(SUIT_PLANE); c.restore();
@@ -285,11 +347,27 @@ function suitDraw(plane){ // plane: where it is while it flies ({x, y, a: which 
     c.font = '700 18px "Alegreya Sans"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.strokeStyle = SUIT_CARD; c.strokeText(R.here, q.x, q.y + 26); c.fillStyle = SUIT_DARK; c.fillText(R.here, q.x, q.y + 26);
   }
 }
-// Where each name goes: the free spot closest to its pin, off the other names, the pins and the plane. A name that finds
+// The equator, a tropic or the prime meridian, with its name beside it, off the pins and the plane. Gives back where the name is
+function suitLine(name){
+  const c = suitC, {lat, lng} = SUIT_LINES[name], label = name.replace('The ', '').replace(/^./, m => m.toUpperCase()), at = [];
+  if(lat != null) at.push(suitPx({x: suitView.x, y: suitY(lat)}).y);
+  else for(let k = -2; k <= 2; k++) at.push(suitPx({x: lng + k * 360, y: 0}).x); // every copy of the world
+  const pins = [CHASE.at, ...CHASE.flights.map(f => f.at)].map(suitPx), boxes = [];
+  c.font = '800 14px "Alegreya Sans"'; const w = c.measureText(label).width; c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineCap = 'butt';
+  for(const p of at){
+    const path = () => { c.beginPath(); if(lat != null){ c.moveTo(0, p); c.lineTo(suitW, p); } else { c.moveTo(p, 0); c.lineTo(p, suitH); } c.stroke(); };
+    c.strokeStyle = '#fff'; c.lineWidth = 5; path(); c.strokeStyle = '#b3261e'; c.lineWidth = 2.5; c.setLineDash([9, 6]); path(); c.setLineDash([]);
+    const spots = lat != null ? [p - 11, p + 11].flatMap(y => [0, .25, .5, .75, 1].map(k => [8 + k * (suitW - w - 16), y])) : [30, 50, 70, 90, suitH - 32].flatMap(y => [[p + 7, y], [p - 7 - w, y]]);
+    const [x, y] = spots.find(([x, y]) => !pins.some(q => q.x > x - 21 && q.x < x + w + 21 && Math.abs(q.y - y) < 29)) || spots[0]; boxes.push([x - 2, y - 9, w + 4, 18]);
+    c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.strokeText(label, x, y); c.fillStyle = '#b3261e'; c.fillText(label, x, y);
+  }
+  return boxes;
+}
+// Where each name goes: the free spot closest to its pin, off the other names, the pins, the plane and the names of lines (lines). A name that finds
 // no room goes first on the next try, and the try with the fewest left over wins
-function suitSpots(list){ // [{n, x, y, w}] -> {n: [x, y, wide, tall]}
+function suitSpots(list, lines){ // [{n, x, y, w}] -> {n: [x, y, wide, tall]}
   const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-  const here = suitPx(CHASE.at), h = 26, pins = [[here.x - 19, here.y - 19, 38, 38], ...list.map(p => [p.x - 11, p.y - 11, 22, 22])];
+  const here = suitPx(CHASE.at), h = 26, pins = [...lines, [here.x - 19, here.y - 19, 38, 38], ...list.map(p => [p.x - 11, p.y - 11, 22, 22])];
   const room = new Map(list.map(p => {
     const w = p.w, near = [[-w / 2, 14], [-w / 2, -14 - h], [14, -13], [-14 - w, -13]], far = [];
     for(let dx = -156; dx <= 156; dx += 12) for(let dy = -112; dy <= 112; dy += 7) far.push([dx - w / 2, dy - h / 2]);
@@ -309,9 +387,9 @@ function suitSpots(list){ // [{n, x, y, w}] -> {n: [x, y, wide, tall]}
   return best.at;
 }
 // a pin and a name for each flight, with a line between them when the name had to move away
-function suitNames(sel){
+function suitNames(sel, lines){
   const c = suitC; c.font = '700 16px "Alegreya Sans"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineCap = 'round';
-  const list = CHASE.flights.map(f => ({n: f.n, no: f.no, ...suitPx(f.at), w: c.measureText(f.n).width + 18})), at = suitSpots(list);
+  const list = CHASE.flights.map(f => ({n: f.n, no: f.no, ...suitPx(f.at), w: c.measureText(f.n).width + 18})), at = suitSpots(list, lines);
   const line = p => { const b = at[p.n], x = Math.max(b[0] + 9, Math.min(b[0] + b[2] - 9, p.x)), y = Math.max(b[1] + 9, Math.min(b[1] + b[3] - 9, p.y)); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(x, y); c.stroke(); };
   c.lineWidth = 5; c.strokeStyle = SUIT_CARD; list.forEach(line); c.lineWidth = 2; c.strokeStyle = SUIT_DARK; list.forEach(line);
   for(const p of list.sort((a, b) => (a.n === sel) - (b.n === sel))){ // the one picked is on top
@@ -384,7 +462,7 @@ async function suitBegin(level){
 }
 function suitStop(){ // a new stop: new clues, new flights
   const R = CHASE, n = R.route[R.stop];
-  R.names = suitFlights(n); R.clues = suitClues(n, R.level); R.shown = 1; R.no = new Set();
+  R.clues = suitClues(n, R.level, R.clues && R.clues[0].kind); R.names = suitFlights(n, R.clues); R.shown = 1; R.no = new Set();
   suitAsk(true); suitLook(900);
 }
 function suitAsk(fresh){ // pick a flight, from wherever the plane is now
@@ -410,7 +488,7 @@ function suitPaint(fresh){ // the clues so far (fresh: the newest has just come)
 $('suitSheet').addEventListener('click', e => {
   const R = CHASE, b = e.target.closest('button'); if(!R || !b) return;
   if(b.dataset.fly){ suitChoose(b.dataset.fly); const again = $('suitSheet').querySelector(`[data-fly="${CSS.escape(b.dataset.fly)}"]`); if(again) again.focus({preventScroll:true}); }
-  else if(b.id === 'suitMore' && R.phase === 'pick'){ sound('tap'); R.shown++; suitPaint(true); $('suitSheet').querySelector('h2').focus({preventScroll:true}); }
+  else if(b.id === 'suitMore' && R.phase === 'pick'){ sound('tap'); R.shown++; suitPaint(true); $('suitSheet').querySelector('h2').focus({preventScroll:true}); if(!suitMove) suitDraw(); }
   else if(b.id === 'suitGo' && R.phase === 'pick') suitFly();
   else if(b.id === 'suitOn' && R.phase === 'landed'){ sound('tap');
     if(R.stop === SUIT_STOPS) suitFinish();

@@ -11,7 +11,7 @@ const FILES = [
   'data/maps/us.json', 'data/maps/world.json', 'data/maps/europe.json', 'data/maps/africa.json', 'data/maps/asia.json',
   'data/maps/oceania.json', 'data/maps/namerica.json', 'data/maps/samerica.json',
   'data/maps/europe-geo.json', 'data/maps/africa-geo.json', 'data/maps/asia-geo.json',
-  'data/maps/oceania-geo.json', 'data/maps/namerica-geo.json', 'data/maps/samerica-geo.json', 'data/maps/usparks.json', 'data/maps/usregions.json', 'data/maps/uscities.json', 'data/maps/us-geo.json',
+  'data/maps/oceania-geo.json', 'data/maps/namerica-geo.json', 'data/maps/samerica-geo.json', 'data/maps/usparks.json', 'data/maps/usregions.json', 'data/maps/ussubregions.json', 'data/maps/uscities.json', 'data/maps/us-geo.json',
   'data/maps/europe-landmarks.json', 'data/maps/africa-landmarks.json', 'data/maps/asia-landmarks.json', 'data/maps/oceania-landmarks.json', 'data/maps/namerica-landmarks.json', 'data/maps/samerica-landmarks.json', 'data/maps/us-landmarks.json',
   'assets/icons/globe.svg', 'assets/icons/globe-192.png', 'assets/icons/globe-512.png', 'assets/icons/globe-maskable-512.png',
   'assets/icons/globe-apple-touch-icon.png', 'assets/icons/globe-favicon-32.png',

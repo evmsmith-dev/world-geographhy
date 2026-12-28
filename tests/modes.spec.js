@@ -221,10 +221,10 @@ test.describe(() => {
 test('the United States tabs: Regions, Cities, Land & Water and Landmarks work in Explore, and every tab name fits', async ({page}) => {
   await newPlayer(page);
   await page.click('.rtile[data-region="United States"]');
-  await expect(page.locator('#regionTabs button')).toHaveText(['States', 'Capitals', 'Flags', 'Regions', 'Cities', 'National Parks', 'Land & Water', 'Landmarks']);
+  await expect(page.locator('#regionTabs button')).toHaveText(['States', 'Capitals', 'Flags', 'Regions', 'Small Regions', 'Cities', 'National Parks', 'Land & Water', 'Landmarks']);
   const cut = await page.$$eval('#regionTabs button', bs => bs.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent));
   expect(cut, 'tab names that are cut off').toEqual([]);
-  for(const [topic, count, place, detail] of [['us-regions', 5, 'Southwest', '4 states: Arizona, New Mexico, Texas and Oklahoma'], ['us-cities', 25, 'Houston', 'A city in Texas'], ['us-geo', 31, 'Mississippi River', 'A river in the United States'], ['us-landmarks', 12, 'Gateway Arch', 'A landmark in Missouri']]){
+  for(const [topic, count, place, detail] of [['us-regions', 5, 'Southwest', '4 states: Arizona, New Mexico, Texas and Oklahoma'], ['us-subregions', 8, 'Mid-Atlantic', '5 states: New York, New Jersey, Pennsylvania, Delaware and Maryland'], ['us-cities', 25, 'Houston', 'A city in Texas'], ['us-geo', 31, 'Mississippi River', 'A river in the United States'], ['us-landmarks', 12, 'Gateway Arch', 'A landmark in Missouri']]){
     await goHome(page);
     await openTopic(page, 'United States', topic);
     await expect(page.locator('#regionStats')).toContainText(`0 of ${count} learned`);
@@ -232,6 +232,7 @@ test('the United States tabs: Regions, Cities, Land & Water and Landmarks work i
     await page.click('#exploreBtn');
     await page.waitForFunction(n => document.querySelectorAll('#map path.st').length === n, count);
     await mapSettled(page);
+    if(topic === 'us-subregions') await expect(page.locator('#exLabels text:visible'), 'all 8 names fit on the map').toHaveCount(8);
     await tapPlace(page, place);
     await expect(page.locator('#exInfo')).toContainText(detail);
     await expect(page.locator('#exInfo')).toContainText('Did you know?');

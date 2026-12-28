@@ -62,7 +62,7 @@ test('the Everyone tab: tables only for topics someone has played, the rest on o
   await page.click('#tabAll');
   await page.click('#scoresBody [data-place="United States"]');
   await expect(page.locator('.famsec .tcard h3')).toHaveText(['States', 'Capitals']);
-  await expect(page.locator('.notyet')).toContainText('Not started yet: Flags · Regions');
+  await expect(page.locator('.notyet')).toContainText('Not started yet: Flags · Regions · Small Regions');
   expect(await height(page)).toBeLessThan(page.viewportSize().height * 1.4);
   await page.click('#scoresBody [data-place="Oceania"]');
   await expect(page.locator('.famsec .tcard')).toHaveCount(0);

@@ -131,7 +131,11 @@ PARK_ALIAS['Wrangell–St. Elias National Park'].push('wrangell-st. elias', 'wra
 PARK_ALIAS['Haleakalā National Park'].push('haleakala');
 PARK_ALIAS['Black Canyon of the Gunnison National Park'].push('black canyon');
 PARK_ALIAS['Lassen Volcanic National Park'].push('lassen');
-const REGION_ALIAS = {Northeast:['north east','the northeast'], Southeast:['south east','the southeast'], Midwest:['mid west','the midwest'], Southwest:['south west','the southwest'], West:['the west']};
+const REGION_ALIAS = {Northeast:['north east','the northeast'], Southeast:['south east','the southeast'], Midwest:['mid west','the midwest'], Southwest:['south west','the southwest'], West:['the west'],
+  'New England':['newengland'], 'Mid-Atlantic':['midatlantic','mid atlantic','middle atlantic','the mid atlantic','mid atlantic states','middle atlantic states'],
+  'Great Lakes states':['great lakes','the great lakes','the great lakes states'], 'Great Plains states':['great plains','plains','plains states','the great plains','the great plains states'],
+  'Rocky Mountain states':['rocky mountain','rocky mountains','rockies','mountain states','the rocky mountains','the rocky mountain states'],
+  'Pacific states':['pacific','pacific coast','west coast','the pacific states','pacific coast states']};
 const CITY_ALIAS = {'New York':['new york city','nyc'], 'Los Angeles':['la','l.a.'], 'Philadelphia':['philly'], 'Washington, D.C.':['washington dc','washington d.c.','dc','d.c.','washington'],
   'St. Louis':['st louis','saint louis'], 'San Francisco':['sf'], 'Portland':['portland oregon']};
 const PARK_PARTS = Object.fromEntries(Object.entries({
@@ -195,6 +199,11 @@ const TOPICS = [
     map:'usregions', count:5, maxZoom:4, geo:true, card:'locate', answer:n=>n, nouns:'regions', listWord:'regions', itemWord:'region', alias:REGION_ALIAS,
     tapHint:'Tap a region', tapWhat:'Tap a region, find its name', ask:geoAsk, flashFront:geoAsk,
     back:n=>({answer:n, sub:`${MAPDATA.usregions.by[n].states} states: ${esc(MAPDATA.usregions.by[n].where)}`}) },
+  // the 8 smaller regions the 5 split into (a set of its own, so progress in the 5 stays as it is)
+  { id:'us-subregions', group:'United States', tab:'Small Regions', name:'Small US Regions', blurb:'Find 8 smaller regions, like New England and the Mid-Atlantic. Teachers and books don\'t always put a state in the same one.',
+    map:'ussubregions', count:8, maxZoom:4, geo:true, card:'locate', answer:n=>n, nouns:'small regions', listWord:'regions', itemWord:'region', alias:REGION_ALIAS,
+    tapHint:'Tap a region', tapWhat:'Tap a region, find its name', ask:geoAsk, flashFront:geoAsk,
+    back:n=>({answer:n, sub:`${MAPDATA.ussubregions.by[n].states} states: ${esc(MAPDATA.ussubregions.by[n].where)}`}) },
   { id:'us-cities', group:'United States', tab:'Cities', name:'US Cities', blurb:'Find 25 big and famous cities, from New York to Honolulu.',
     map:'uscities', count:25, maxZoom:14, geo:true, card:'locate', answer:n=>n, nouns:'cities', listWord:'cities', itemWord:'city', alias:CITY_ALIAS,
     tapHint:'Tap a city', tapWhat:'Tap a city, find its name', ask:geoAsk, flashFront:geoAsk,

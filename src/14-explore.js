@@ -85,9 +85,9 @@ function drawLabels(){
   if(!EXPLORE || !EXPLORE.labels) return;
   const g = document.createElementNS(SVGNS, 'g'); g.id = 'exLabels'; g.setAttribute('aria-hidden','true');
   M.items.forEach(i => {
-    const t = document.createElementNS(SVGNS, 'text'); const [x,y] = i.dot || i.c;
+    const t = document.createElementNS(SVGNS, 'text'); const [x,y] = i.lbl || i.dot || i.c;
     t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('class', 'exlbl' + (i.kind === 'ocean' || i.kind === 'water' ? ' sea' : ''));
-    t.textContent = i.n; t.dataset.n = i.n; g.appendChild(t);
+    t.textContent = i.kind === 'usregion' ? i.n.replace(/ states$/, '') : i.n; t.dataset.n = i.n; g.appendChild(t);
   });
   svg.appendChild(g); exploreScale();
 }

@@ -90,9 +90,9 @@ test('pronunciations and Land & Water spellings are for real places', () => {
 });
 
 test('Land & Water places each have a kind the game can name', () => {
-  const words = ['landmark', 'river', 'usregion', 'city', 'park', 'range', 'plain', 'plateau', 'basin', 'valley', 'desert', 'highlands', 'region', 'sea', 'gulf', 'bay', 'channel', 'estuary', 'lake'];
+  const words = ['line', 'landmark', 'river', 'usregion', 'city', 'park', 'range', 'plain', 'plateau', 'basin', 'valley', 'desert', 'highlands', 'region', 'sea', 'gulf', 'bay', 'channel', 'estuary', 'lake'];
   for(const t of D.topics.filter(t => t.geo)){
-    const bad = D.maps[t.map].filter(i => !words.includes(i.sub) || !['mountain', 'water', 'desert', 'park', 'city', 'plain', 'usregion', 'river', 'landmark'].includes(i.kind)).map(i => `${i.n} (${i.kind}/${i.sub})`);
+    const bad = D.maps[t.map].filter(i => !words.includes(i.sub) || !['mountain', 'water', 'desert', 'park', 'city', 'plain', 'usregion', 'river', 'landmark', 'line'].includes(i.kind)).map(i => `${i.n} (${i.kind}/${i.sub})`);
     expect(bad, `${t.id}: places with an unknown kind`).toEqual([]);
   }
 });
@@ -176,6 +176,19 @@ test('every state is in one of the 5 US regions and in one of the 8 small ones, 
     expect(set.filter(r => r.count !== r.states.length).map(r => r.n), 'regions with a wrong number of states').toEqual([]);
   }
   expect(small.filter(r => !big.some(b => r.states.every(s => b.states.includes(s)))).map(r => r.n), 'small regions across two big ones').toEqual([]);
+});
+
+test('the equator, the tropics, the polar circles and the prime meridian are in the right spots on the world map', () => {
+  const line = n => JSON.parse(read('data/maps/world-lines.json')).items.find(i => i.n === n).b, world = n => D.maps.world.find(i => i.n === n).b;
+  const [north, cancer, equator, capricorn, south] = ['Arctic Circle', 'Tropic of Cancer', 'Equator', 'Tropic of Capricorn', 'Antarctic Circle'].map(n => line(n)[1]);
+  const top = world('Arctic Ocean')[1], bottom = world('Antarctica')[3]; // the poles
+  expect(equator, 'halfway between the poles').toBeCloseTo((top + bottom) / 2, 0);
+  expect(equator - cancer, 'the tropics are equally far from the equator').toBeCloseTo(capricorn - equator, 0);
+  expect(equator - north, 'and so are the polar circles').toBeCloseTo(south - equator, 0);
+  expect(north, 'the Arctic Ocean on this map ends near the Arctic Circle').toBeCloseTo(world('Arctic Ocean')[3], 0);
+  const [x0, , x1] = line('Equator'), prime = line('Prime Meridian');
+  expect(prime[0], 'the prime meridian is in the middle').toBeCloseTo((x0 + x1) / 2, 0);
+  expect(prime[1]).toBeCloseTo(top, 0); expect(prime[3]).toBeCloseTo(bottom, 0);
 });
 
 test('a topic with parts puts every one of its places in exactly one part', () => {

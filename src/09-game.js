@@ -86,9 +86,10 @@ function paint(){
   if(T.landmarks){ const fq = $('findQ'), show = !!current && !reviewing; fq.hidden = !show; fq.innerHTML = show ? picImg(current, 'big') : ''; } // the picture of the landmark that's picked
 }
 function playLegend(){
-  const items = [['--land','Not answered']];
+  const plain = T.lines ? '--deepink' : '--land'; // the equator and the other lines wait in a dark color
+  const items = [[plain,'Not answered']];
   if(G.mode==='test') items.push(['--answered','Answered']);
-  if(G.mode==='find'){ legend([['--land','Not found yet'],['--foundkey','Found'],['--bad','Missed'],['--shown','Shown']]); return; }
+  if(G.mode==='find'){ legend([[plain,'Not found yet'],['--foundkey','Found'],['--bad','Missed'],['--shown','Shown']]); return; }
   if(G.mode==='practice' || G.round>1) items.push(['--ok','Right']);
   if(G.mode==='practice') items.push(['--bad','Missed']);
   items.push(['--sel','Picked']);

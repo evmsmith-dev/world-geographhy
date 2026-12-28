@@ -8,7 +8,7 @@ const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'src/app.css',
   'src/01-helpers.js', 'src/02-topics.js', 'src/03-storage.js', 'src/04-screens.js', 'src/05-sound.js', 'src/06-players.js', 'src/07-home.js', 'src/08-map.js', 'src/09-game.js', 'src/10-find-it.js', 'src/11-easy-answers.js', 'src/12-flashcards.js', 'src/13-scores.js', 'src/14-explore.js', 'src/15-daily.js', 'src/16-world-tour.js', 'src/17-games.js', 'src/18-passport.js', 'src/19-settings.js', 'src/20-race.js', 'src/race-online.js', 'src/21-coop.js', 'src/22-hop.js', 'src/23-badge-pictures.js', 'src/24-icons.js', 'src/25-play-feel.js', 'src/26-motion.js', 'src/27-closest-guess.js', 'src/28-closest-online.js', 'src/29-suitcase.js', 'src/99-start.js', 'src/globe.js', 'src/splash.js', 'src/vendor/globe-geo.js',
   'data/facts.json', 'data/borders.json', 'data/flags.json', 'data/usflags.json', 'data/thumbs.json', 'data/continents.json', 'data/suitcase-map.json',
-  'data/maps/us.json', 'data/maps/world.json', 'data/maps/europe.json', 'data/maps/africa.json', 'data/maps/asia.json',
+  'data/maps/us.json', 'data/maps/world.json', 'data/maps/world-lines.json', 'data/maps/europe.json', 'data/maps/africa.json', 'data/maps/asia.json',
   'data/maps/oceania.json', 'data/maps/namerica.json', 'data/maps/samerica.json',
   'data/maps/europe-geo.json', 'data/maps/africa-geo.json', 'data/maps/asia-geo.json',
   'data/maps/oceania-geo.json', 'data/maps/namerica-geo.json', 'data/maps/samerica-geo.json', 'data/maps/usparks.json', 'data/maps/usregions.json', 'data/maps/ussubregions.json', 'data/maps/uscities.json', 'data/maps/us-geo.json',

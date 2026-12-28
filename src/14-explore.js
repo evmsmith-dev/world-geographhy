@@ -11,7 +11,7 @@ function enterExplore(regionName, fromPicker, topicId){
   endExplore(); G = null; current = null; reviewing = false;
   T = topicId && TOPIC[topicId] ? TOPIC[topicId] : R.topics[0];
   EXPLORE = {R, labels: LS.get('labels') !== '0', geo: !!T.geo};
-  if(R.map !== 'world') loadFacts();
+  if(T.geo || R.map !== 'world') loadFacts();
   $('chipText').innerHTML = `<span class="ct">${esc(R.name)}</span><small>${T.geo ? `Explore ${esc(T.tab.toLowerCase())}` : 'Explore the map'}</small>`;
   ['mapSheet','play','results','flash','dailyDone'].forEach(id => $(id).hidden = true);
   $('sub').textContent = 'Loading the map…'; $('tally').textContent = ''; $('clock').hidden = true;
@@ -70,7 +70,7 @@ function exploreInfo(n){
   const R = EXPLORE.R, it = ITEM[n];
   const cap = EXPLORE.geo ? null : capitalOf(R, n);
   const flags = !EXPLORE.geo && R.topics.some(t => t.flags);
-  const extra = EXPLORE.geo ? (it.sub === 'usregion' ? `${it.states} states: ${esc(it.where)}` : `A ${GEO_WORD[it.sub]} in ${esc(it.where || inPlace(R.name))}`) : R.map === 'world' ? worldSize(n, it.kind) : R.map === 'us' ? `Postal code: <b>${POSTAL[n]}</b>` : '';
+  const extra = EXPLORE.geo ? (it.sub === 'line' ? esc(it.where) : it.sub === 'usregion' ? `${it.states} states: ${esc(it.where)}` : `A ${GEO_WORD[it.sub]} in ${esc(it.where || inPlace(R.name))}`) : R.map === 'world' ? worldSize(n, it.kind) : R.map === 'us' ? `Postal code: <b>${POSTAL[n]}</b>` : '';
   box.innerHTML = `${flags ? flagImg(n, 'exflag') : T.landmarks ? picImg(n, 'expic', `A drawing of ${the(n)}`) : ''}<div class="exbody"><p class="exname">${esc(n)} ${sayBtn(n, cap ? [n, '. Its capital is', cap] : [n])}</p>
     ${cap ? `<p>Capital: <b>${esc(cap)}</b> <span class="exstarkey" aria-hidden="true">★</span>${CAP_NOTE[n] ? ` <span class="muted">${esc(CAP_NOTE[n])}</span>` : ''}</p>` : ''}
     ${extra ? `<p class="muted">${extra}</p>` : ''}
@@ -78,7 +78,7 @@ function exploreInfo(n){
     ${it.wh ? heritageLine() : ''}
     ${!EXPLORE.geo && R.map !== 'world' && R.map !== 'us' && COUNTRY_NOTE[n] ? `<p class="muted">${esc(COUNTRY_NOTE[n])}</p>` : ''}
     ${factFor(n, R.map) ? `<p class="fact"><span class="fk">${ICON.bulb} Did you know? ${sayBtn('the fact', [factFor(n, R.map)])}</span>${esc(factFor(n, R.map))}</p>` : ''}</div>`;
-  if(!FACTS && R.map !== 'world') loadFacts().then(() => { if(EXPLORE && current === n && FACTS) exploreInfo(n); });
+  if(!FACTS && (EXPLORE.geo || R.map !== 'world')) loadFacts().then(() => { if(EXPLORE && current === n && FACTS) exploreInfo(n); });
 }
 function drawLabels(){
   const old = svg.querySelector('#exLabels'); if(old) old.remove();

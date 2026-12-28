@@ -40,6 +40,12 @@ region and the list of cities are at the top of the script.
 1. Download `ne_10m_populated_places_simple.geojson` from https://github.com/nvkelso/natural-earth-vector (the `geojson` folder) into a folder.
 2. In a folder with `d3-geo` and `polygon-clipping` installed: `node tools/build-us.mjs <that folder> data/maps`
 
+## build-lines.mjs: Map Lines
+
+Builds `data/maps/world-lines.json`: the equator, the two tropics, the two polar circles and the prime meridian, drawn on the world map.
+Each line's place and what the game says about it are at the top of the script, which checks that a line reaches the countries it names.
+Nothing to download or install: `node tools/build-lines.mjs data/maps`
+
 ## build-landmarks.mjs: Landmarks
 
 Builds `data/maps/<continent>-landmarks.json`: famous landmarks on each continent's map, each a tap circle, and

@@ -179,12 +179,15 @@ test('every player picture has a drawn animal, and nothing on the home and place
 });
 
 test('the globe on the opening splash turns once and stops where it began, before the splash goes', async ({page}) => {
-  // notes the picture at every frame, and whether the splash was still fully there
+  // notes the picture at every frame, and whether the splash was still fully there. It keeps a small copy: reading the
+  // full picture every frame slowed the turn so much on a busy machine that the splash's time ran out before the end
   await page.addInitScript(() => {
     window.seen = [];
+    const copy = document.createElement('canvas'), c = copy.getContext('2d', {willReadFrequently: true}); copy.width = copy.height = 110;
+    const small = cv => { c.clearRect(0, 0, 110, 110); c.drawImage(cv, 0, 0, 110, 110); return copy.toDataURL(); };
     requestAnimationFrame(function look(){
       const cv = document.querySelector('#splash canvas');
-      if(cv) window.seen.push({up: !document.querySelector('#splash.gone'), picture: cv.toDataURL()});
+      if(cv) window.seen.push({up: !document.querySelector('#splash.gone'), picture: small(cv)});
       if(!cv && window.seen.length) return; // the splash is gone
       requestAnimationFrame(look);
     });

@@ -431,24 +431,28 @@ suitCv.addEventListener('click', e => { // the pin or name nearest to the finger
 
 /* ---------- the chase ---------- */
 // {level, route, start, here, at, stop, wrong, flown, trail, things, names, no, flights, clues, shown, pick, phase: 'pick', 'fly' or 'landed'}
-let CHASE = null, suitOwner = 0;
+let CHASE = null, suitOwner = Math.floor(Math.random() * SUIT_OWNERS.length);
 const suitCard = () => `<button class="passbtn" id="suitcaseBtn"><span class="pi" aria-hidden="true">${ICON.suitcase}</span>
     <span class="pt">Lost Suitcase</span><span class="pd">Follow the clues around the world and catch it!</span></button>`;
 const suitQuiet = () => { if(CAN_SAY) speechSynthesis.cancel(); };
 const suitTitle = () => `${SUIT_OWNERS[suitOwner]}'s suitcase`;
-const suitNext = () => { suitOwner = (suitOwner + 1 + Math.floor(Math.random() * (SUIT_OWNERS.length - 1))) % SUIT_OWNERS.length; };
 function suitPart(id){ ['suitStart', 'suitGame', 'suitEnd'].forEach(x => { $(x).hidden = x !== id; }); }
 function openSuitcase(){
   showScreen('scrSuitcase');
   pushLayer(() => { holdScreen(); CHASE = null; suitMove = null; suitQuiet(); showScreen('scrHome'); renderHome(); });
-  suitOwner = Math.floor(Math.random() * SUIT_OWNERS.length);
-  suitPart('suitStart');
-  $('suitHall').innerHTML = '<div id="suitBelt"></div>' + suitPic();
-  $('suitWho').textContent = `${suitTitle()} got on the wrong plane! Follow the clues and catch it.`;
-  const kept = player.suitcase || {};
-  $('suitLevels').innerHTML = Object.entries(SUIT_LEVELS).map(([id, l]) => `<button data-level="${id}"><b>${l.name}</b><span>${l.about}</span>${kept[id] ? `<small>Caught ${kept[id].n === 1 ? 'once' : `${kept[id].n} times`}</small>` : ''}</button>`).join('');
+  suitStart();
   screenReady('scrSuitcase');
   suitLoad().catch(() => {}); // get everything ready while the player picks a level
+}
+// Every chase begins here, so the player always meets the animal that lost its suitcase: a different one from last time
+function suitStart(){
+  CHASE = null; suitMove = null;
+  suitOwner = (suitOwner + 1 + Math.floor(Math.random() * (SUIT_OWNERS.length - 1))) % SUIT_OWNERS.length;
+  suitPart('suitStart');
+  $('suitHall').innerHTML = '<div id="suitBelt"></div>' + suitPic();
+  $('suitWho').innerHTML = `${avatar({avatar: suitOwner}, true)}<span>${suitTitle()} got on the wrong plane! Follow the clues and catch it.</span>`;
+  const kept = player.suitcase || {};
+  $('suitLevels').innerHTML = Object.entries(SUIT_LEVELS).map(([id, l]) => `<button data-level="${id}"><b>${l.name}</b><span>${l.about}</span>${kept[id] ? `<small>Caught ${kept[id].n === 1 ? 'once' : `${kept[id].n} times`}</small>` : ''}</button>`).join('');
 }
 async function suitBegin(level){
   const open = layers.length;
@@ -533,7 +537,7 @@ async function suitFinish(){
   player.suitcase = {...(player.suitcase || {}), [R.level]: {n: kept.n + 1, best: Math.min(R.wrong, kept.best == null ? 99 : kept.best)}}; // best: the fewest wrong flights
   if(!R.wrong) player.feats = {...(player.feats || {}), suitcase: true};
   suitPart('suitEnd'); $('suitEnd').scrollTop = 0;
-  $('suitEndH').textContent = `${SUIT_OWNERS[suitOwner]} says thank you!`;
+  $('suitEndH').innerHTML = `${avatar({avatar: suitOwner}, true)}<span>${SUIT_OWNERS[suitOwner]} says thank you!</span>`;
   $('suitEndP').textContent = R.wrong ? `You caught it in ${R.flown} flights. Can you do it in ${SUIT_STOPS}?` : `Only ${SUIT_STOPS} flights. That's the fewest you can do it in!`;
   $('suitOpen').innerHTML = suitOpen(R.things, R.route);
   $('suitWent').innerHTML = R.route.map(n => `<li>${suitFlagImg(n)}${esc(n)}</li>`).join('');
@@ -544,6 +548,6 @@ async function suitFinish(){
 function suitSound(){ const on = !!player.prefs.sound; $('suitSnd').innerHTML = on ? ICON.music : ICON.musicOff; $('suitSnd').setAttribute('aria-pressed', String(on)); }
 $('suitSnd').onclick = async () => { player.prefs.sound = !player.prefs.sound; suitSound(); sound('tap'); await DB.put('players', player); };
 $('suitBack').onclick = $('suitBack2').onclick = $('suitHome').onclick = () => popLayer();
-$('suitAgain').onclick = () => { const {level} = CHASE; sound('tap'); suitNext(); suitBegin(level); };
+$('suitAgain').onclick = () => { const {level} = CHASE; sound('tap'); suitQuiet(); suitStart(); $('suitLevels').querySelector(`[data-level="${level}"]`).focus({preventScroll:true}); };
 $('suitLevels').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if(b){ sound('tap'); suitBegin(b.dataset.level); } });
 $('homeGroups').addEventListener('click', e => { if(e.target.closest('#suitcaseBtn')) openSuitcase(); });

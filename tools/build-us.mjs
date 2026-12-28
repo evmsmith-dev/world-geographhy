@@ -1,4 +1,5 @@
-// Builds two maps drawn over the US states: the 5 regions (data/maps/usregions.json) and 25 big cities (data/maps/uscities.json).
+// Builds three maps drawn over the US states: the 5 regions (data/maps/usregions.json), the 8 smaller regions they split into
+// (data/maps/ussubregions.json) and 25 big cities (data/maps/uscities.json).
 // Regions are made from the states' own shapes in data/maps/us.json; city locations come from Natural Earth's populated places (public domain).
 // Run: node tools/build-us.mjs <folder with ne_10m_populated_places_simple.geojson> data/maps
 import fs from 'node:fs';
@@ -21,19 +22,37 @@ const REGIONS = {
   Southwest: ['Arizona', 'New Mexico', 'Texas', 'Oklahoma'],
   West: ['Colorado', 'Wyoming', 'Montana', 'Idaho', 'Washington', 'Oregon', 'Utah', 'Nevada', 'California', 'Alaska', 'Hawaii'],
 };
-const all = Object.values(REGIONS).flat();
-if(all.length !== 50 || new Set(all).size !== 50 || all.some(s => !US.items.find(i => i.n === s))) throw new Error('every state in exactly one region');
-const regions = Object.entries(REGIONS).map(([n, states], k) => {
-  // the region's outline: its states joined, so the lines between them disappear
-  const shape = pc.union(...states.flatMap(s => rings(US.items.find(i => i.n === s).d).map(r => [r])));
-  const d = shape.map(poly => poly.map(r => 'M' + r.slice(0, -1).map(p => `${r1(p[0])},${r1(p[1])}`).join('L') + 'Z').join('')).join('');
-  const pts = shape.flat(2), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  const big = shape.map(p => p[0]).sort((u, v) => Math.abs(area(v)) - Math.abs(area(u)))[0];
-  const where = states.slice(0, -1).join(', ') + ' and ' + states[states.length - 1];
-  return {n, kind: 'usregion', sub: 'usregion', layer: 'over', tone: k + 1, where, states: states.length, d,
-    b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(r1), c: centroid(big).map(r1)};
-});
+// The 8 smaller regions many teachers use: three of the 5 split in two, and no state changes its big region.
+// tone: the color on the map (.tone1 to .tone5 in src/app.css), so neighbors never match, in Find it too.
+// lbl: where Explore writes the name, so all 8 fit on a phone
+const SMALLER = {
+  'New England': {of: 'Northeast', tone: 1, noThe: true, lbl: [856, 95], states: ['Maine', 'New Hampshire', 'Vermont', 'Massachusetts', 'Rhode Island', 'Connecticut']},
+  'Mid-Atlantic': {of: 'Northeast', tone: 5, states: ['New York', 'New Jersey', 'Pennsylvania', 'Delaware', 'Maryland']},
+  'Southeast': {of: 'Southeast', tone: 2, states: REGIONS.Southeast},
+  'Great Lakes states': {of: 'Midwest', tone: 3, lbl: [618, 145], states: ['Ohio', 'Indiana', 'Michigan', 'Illinois', 'Wisconsin', 'Minnesota']},
+  'Great Plains states': {of: 'Midwest', tone: 5, lbl: [455, 250], states: ['Iowa', 'Missouri', 'North Dakota', 'South Dakota', 'Nebraska', 'Kansas']},
+  'Southwest': {of: 'Southwest', tone: 4, states: REGIONS.Southwest},
+  'Rocky Mountain states': {of: 'West', tone: 3, lbl: [262, 135], states: ['Colorado', 'Wyoming', 'Montana', 'Idaho', 'Utah', 'Nevada']},
+  'Pacific states': {of: 'West', tone: 2, states: ['Washington', 'Oregon', 'California', 'Alaska', 'Hawaii']},
+};
+const buildRegions = list => {
+  const all = list.flatMap(([, r]) => r.states);
+  if(all.length !== 50 || new Set(all).size !== 50 || all.some(s => !US.items.find(i => i.n === s))) throw new Error('every state in exactly one region');
+  return list.map(([n, {states, tone, noThe, lbl}]) => {
+    // the region's outline: its states joined, so the lines between them disappear
+    const shape = pc.union(...states.flatMap(s => rings(US.items.find(i => i.n === s).d).map(r => [r])));
+    const d = shape.map(poly => poly.map(r => 'M' + r.slice(0, -1).map(p => `${r1(p[0])},${r1(p[1])}`).join('L') + 'Z').join('')).join('');
+    const pts = shape.flat(2), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const big = shape.map(p => p[0]).sort((u, v) => Math.abs(area(v)) - Math.abs(area(u)))[0];
+    const where = states.slice(0, -1).join(', ') + ' and ' + states[states.length - 1];
+    return {n, kind: 'usregion', sub: 'usregion', layer: 'over', tone, ...(noThe && {noThe}), ...(lbl && {lbl}), where, states: states.length, d,
+      b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(r1), c: centroid(big).map(r1)};
+  });
+};
+for(const [n, r] of Object.entries(SMALLER)) if(r.states.some(s => !REGIONS[r.of].includes(s))) throw new Error('not all in the ' + r.of + ': ' + n);
+const regions = buildRegions(Object.entries(REGIONS).map(([n, states], k) => [n, {states, tone: k + 1}])), smaller = buildRegions(Object.entries(SMALLER));
 fs.writeFileSync(path.join(out, 'usregions.json'), JSON.stringify({base: 'us', items: regions}));
+fs.writeFileSync(path.join(out, 'ussubregions.json'), JSON.stringify({base: 'us', items: smaller}));
 
 // 25 big and well-known cities, spread over the country (only a few on the crowded East Coast)
 const CITIES = [['New York', 'New York'], ['Los Angeles', 'California'], ['Chicago', 'Illinois'], ['Houston', 'Texas'], ['Phoenix', 'Arizona'],
@@ -52,4 +71,4 @@ const cities = CITIES.map(([n, state]) => {
     d: `M${r1(c[0] - 1.2)},${c[1]}a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0Z`, b: [c[0] - 1.2, c[1] - 1.2, c[0] + 1.2, c[1] + 1.2].map(r1), c, dot: c};
 });
 fs.writeFileSync(path.join(out, 'uscities.json'), JSON.stringify({base: 'us', items: cities}));
-console.log(regions.length, 'regions,', cities.length, 'cities');
+console.log(regions.length, 'regions,', smaller.length, 'smaller regions,', cities.length, 'cities');

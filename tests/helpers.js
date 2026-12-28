@@ -35,7 +35,7 @@ export async function newPlayer(page, name = 'Ama'){
 }
 
 export const REGIONS = [
-  {name: 'United States', topics: ['us-states', 'us-capitals', 'us-flags', 'us-regions', 'us-cities', 'us-parks', 'us-geo', 'us-landmarks']},
+  {name: 'United States', topics: ['us-states', 'us-capitals', 'us-flags', 'us-regions', 'us-subregions', 'us-cities', 'us-parks', 'us-geo', 'us-landmarks']},
   {name: 'World', topics: ['world']},
   {name: 'Europe', topics: ['eu-countries', 'eu-capitals', 'eu-flags', 'eu-geo', 'eu-landmarks']},
   {name: 'Africa', topics: ['af-countries', 'af-capitals', 'af-flags', 'af-geo', 'af-landmarks']},

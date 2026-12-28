@@ -168,6 +168,16 @@ test('every national park, city and US landmark is placed inside its own state, 
   expect(usl.filter(i => na.includes(i.n)).map(i => i.n), 'US landmarks also on North America\'s tab').toEqual([]);
 });
 
+test('every state is in one of the 5 US regions and in one of the 8 small ones, and each small one is inside a big one', () => {
+  const list = f => JSON.parse(read(`data/maps/${f}.json`)).items.map(i => ({n: i.n, count: i.states, states: i.where.split(/, | and /)}));
+  const us = D.maps.us.map(i => i.n).sort(), big = list('usregions'), small = list('ussubregions');
+  for(const set of [big, small]){
+    expect(set.flatMap(r => r.states).sort()).toEqual(us);
+    expect(set.filter(r => r.count !== r.states.length).map(r => r.n), 'regions with a wrong number of states').toEqual([]);
+  }
+  expect(small.filter(r => !big.some(b => r.states.every(s => b.states.includes(s)))).map(r => r.n), 'small regions across two big ones').toEqual([]);
+});
+
 test('a topic with parts puts every one of its places in exactly one part', () => {
   for(const t of D.topics.filter(t => t.parts)){
     const names = D.maps[t.map].map(i => i.n), inParts = Object.values(t.parts).flat();

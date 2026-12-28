@@ -38,7 +38,7 @@ const BADGE_CORNER = {
   regions: '<path d="M2 3h13v12H2z" fill="#ff8577"/><path d="M15 3h13v12H15z" fill="#62c98a"/><path d="M2 15h13v12H2z" fill="#ffc93c"/><path d="M15 15h13v12H15z" fill="#b7a3f5"/>',
   geo: '<path d="M1 27 11 8l6 10 4-6 9 15z" fill="#62c98a"/><path d="M7.5 15 11 8l3.7 6-3.7 2z" fill="#fff"/>',
   landmarks: '<path d="M4 29c5-6 7.5-14 9-25h4c1.5 11 4 19 9 25h-6c-1-5-9-5-10 0z" fill="#ff9f3f"/><path d="M9.5 18h11"/>'};
-const cornerOf = t => t.landmarks ? 'landmarks' : t.flags ? 'flags' : t.showsItem ? 'capitals' : t.geo ? 'geo' : t.id === 'us-cities' ? 'cities' : t.id === 'us-regions' ? 'regions' : '';
+const cornerOf = t => t.landmarks ? 'landmarks' : t.flags ? 'flags' : t.showsItem ? 'capitals' : t.geo ? 'geo' : t.id === 'us-cities' ? 'cities' : /^us-(sub)?regions$/.test(t.id) ? 'regions' : '';
 // The places' little maps are long drawings and there are over a hundred badges, so each map goes on the page once
 // and every badge points to it.
 async function badgeMaps(){

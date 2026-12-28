@@ -19,7 +19,7 @@ test('Lost Suitcase: a chase with a wrong flight, then a perfect one for the bad
   await newPlayer(page);
   await chase(page);
   await expect(page.locator('#suitFlights button')).toHaveCount(3);
-  await expect(page.locator('#suitClues')).toContainText('A postcard fell out!');
+  await expect(page.locator('#suitClues b')).not.toBeEmpty();
   const wrong = await page.evaluate(() => CHASE.names.find(n => n !== 'Egypt'));
   await fly(page, wrong);
   await expect(page.locator('#suitSheet')).toContainText('No suitcase here');
@@ -97,7 +97,7 @@ test('Lost Suitcase: every country has true clues that don\'t give its name away
       if(!drawn.has(n)) out.push(`${n} is not on the map`);
       if(!suitFlag(n) || !p.fact || !p.where) out.push(`${n} is missing its flag, fact or part of the world`);
       for(const pic of p.pics) if(!(await fetch(picSrc(pic))).ok) out.push(`${pic} has no drawing`);
-      for(const level of ['easy', 'tricky', 'expert']) for(const c of suitClues(n, level)){
+      for(const level of ['easy', 'tricky', 'expert']) for(let i = 0; i < 12; i++) for(const c of suitClues(n, level)){ // some kinds are picked at random
         if(!c.text || /undefined|null|false|this country's? is the/.test(c.small + c.text)) out.push(`${n}: ${c.small} ${c.text}`);
         if(!/starts with/.test(c.small) && c.text !== 'Southern Africa' && givesAway(c.text, n)) out.push(`${n} is given away: ${c.text}`);
       }
@@ -107,7 +107,9 @@ test('Lost Suitcase: every country has true clues that don\'t give its name away
       if(new Set([start, ...route]).size !== 6) out.push(`a country twice: ${start}, ${route}`);
       CHASE = {level, start, here: start, route};
       for(const n of route){
-        const f = suitFlights(n);
+        const clues = suitClues(n, level, 'says'), f = suitFlights(n, clues);
+        if(clues.length !== (level === 'easy' ? 3 : 4)) out.push(`${n} has ${clues.length} clues: ${clues.map(c => c.kind)}`);
+        for(const c of clues) if(c.on) for(const x of f) if(x !== n && c.on.includes(x)) out.push(`${c.text} is true for ${x} too, not only ${n}`);
         if(f.length !== want || new Set(f).size !== want || !f.includes(n)) out.push(`${level} flights to ${n}: ${f}`);
         if(f.filter(x => x !== n && SUIT_PLACES[x].group === SUIT_PLACES[n].group).length > SUIT_LEVELS[level].alike) out.push(`${level}: too many on one continent: ${f}`);
         if(level === 'easy' && f.some(x => x !== n && (x[0] === n[0] || SUIT_PLACES[x].group === SUIT_PLACES[n].group))) out.push(`too alike: ${f}`);
@@ -118,6 +120,50 @@ test('Lost Suitcase: every country has true clues that don\'t give its name away
     return [...new Set(out)];
   });
   expect(bad).toEqual([]);
+});
+
+test('Lost Suitcase: the clues about land, water and lines are true, and two stops in a row begin differently', async ({page}) => {
+  await newPlayer(page);
+  const bad = await page.evaluate(async () => {
+    await suitLoad();
+    const out = [], all = Object.keys(SUIT_PLACES), get = async f => (await fetch(`data/${f}.json`)).json(), known = new Set((await get('maps/world')).items.map(x => x.n));
+    for(const m of ['africa', 'asia', 'europe', 'namerica', 'samerica', 'oceania']) for(const x of (await get(`maps/${m}-geo`)).items) known.add(x.n);
+    for(const {all: list} of Object.values(SUIT_LAND)) for(const [x, on] of Object.entries(list)){
+      if(!known.has(x)) out.push(`${x} is not in Land & Water`);
+      for(const n of on.split(/ \| |, /)) if(!all.includes(n)) out.push(`${x}: ${n} is not in the game`);
+    }
+    const land = await get('suitcase-map'); // each line crosses exactly the countries it says, on the map the player sees
+    for(const [name, {lat, lng, on, near}] of Object.entries(SUIT_LINES)){
+      const at = 10 * (lat != null ? lat : lng), off = lat != null ? 1 : 0;
+      const crossed = all.filter(n => land[n].some(ring => { const v = ring.filter((_, i) => i % 2 === off); return Math.min(...v) < at && Math.max(...v) > at; }));
+      if(crossed.sort().join() !== [...on].sort().join()) out.push(`${name} crosses ${crossed}, not ${on}`);
+      if(near.some(n => on.includes(n) || !all.includes(n))) out.push(`${name}: near ${near}`);
+    }
+    const kinds = new Set();
+    for(const n of all) for(let i = 0; i < 20; i++){
+      const first = suitClues(n, 'easy')[0].kind, next = suitClues(n, 'easy', first)[0].kind; kinds.add(first);
+      if(first === next) out.push(`${n} can only begin with ${first}`);
+    }
+    if([...kinds].sort().join() !== 'land,line,pic,says') out.push(`kinds: ${[...kinds]}`);
+    return [...new Set(out)];
+  });
+  expect(bad).toEqual([]);
+});
+
+test('Lost Suitcase: a clue about a line draws it on the map', async ({page}) => {
+  await newPlayer(page);
+  await chase(page);
+  const drawn = await page.evaluate(() => {
+    const red = () => { const d = suitC.getImageData(0, 0, suitCv.width, suitCv.height).data; let k = 0; for(let i = 0; i < d.length; i += 4) if(d[i] === 179 && d[i + 1] === 38 && d[i + 2] === 30) k++; return k; };
+    const out = {};
+    for(const [n, kind] of [['Kenya', 'line'], ['Ghana', 'line'], ['Kenya', 'says']]){
+      CHASE.route[CHASE.stop] = n;
+      do suitStop(); while(CHASE.clues[0].kind !== kind);
+      suitMove = null; suitView = suitWanted(); suitDraw(); out[n + ' ' + kind] = red() > 100;
+    }
+    return out;
+  });
+  expect(drawn).toEqual({'Kenya line': true, 'Ghana line': true, 'Kenya says': false});
 });
 
 test('Lost Suitcase: leaving in the middle of a flight goes home, and the next chase starts fresh', async ({page}) => {

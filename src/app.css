@@ -1163,7 +1163,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 #suitHall .case{height:100%;max-height:300px;max-width:100%;min-height:0;animation:suithop 1.5s ease-in-out infinite;transform-origin:50% 100%}
 #suitBelt{position:absolute;left:-100vw;right:-100vw;bottom:14px;height:46px;overflow:hidden;background:var(--btn);border-top:7px solid #083a4f}
 #suitBelt::before{content:"";position:absolute;inset:8px -64px 0 -64px;background:repeating-linear-gradient(90deg,#1d6a86 0 22px,transparent 22px 64px);transform:skewX(-20deg);animation:suitbelt 1.2s linear infinite}
-#suitWho{font-size:1.15rem;margin-bottom:14px;text-wrap:balance}
+#suitWho{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.15rem;margin-bottom:14px;text-align:left} #suitWho .av{width:60px;height:60px} #suitWho span:last-child{min-width:0;text-wrap:balance}
 #suitLevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #suitLevels button{--rise:5px;--edge:var(--goedge);background:var(--go);border:0;border-radius:18px;padding:12px 6px 13px;line-height:1.2} #suitLevels button:nth-child(2){background:var(--asia);--edge:#b34a3e} #suitLevels button:nth-child(3){background:var(--europe);--edge:#6d5bb0}
 #suitLevels b{display:block;font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.05} #suitLevels small{display:block;margin-top:3px;font-weight:700}
@@ -1197,7 +1197,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 @keyframes suitpop{from{transform:scale(.2) rotate(-25deg)}} @keyframes suitdrop{from{transform:translateY(-12px);opacity:0}}
 /* the end */
 #suitEnd{height:100%;overflow-y:auto;padding:36px max(20px,calc(50vw - 270px)) 0;text-align:center;display:flex;flex-direction:column;gap:10px} #suitEnd > *{flex:none}
-#suitEndH{font-size:clamp(1.9rem,8.5vw,2.7rem);line-height:1.05}
+#suitEndH{font-size:clamp(1.9rem,8.5vw,2.7rem);line-height:1.05;display:flex;align-items:center;justify-content:center;gap:14px} #suitEndH span:last-child{min-width:0;text-wrap:balance}
 #suitOpen{margin:auto;width:min(100%,330px)} #suitOpen svg{display:block;width:100%}
 #suitWentBox{--ink:var(--deepink);color:var(--ink);padding:12px 14px 14px;border-radius:18px;background:var(--sheet);text-align:left} #suitWentBox h2{font-size:1.15rem;margin-bottom:8px}
 #suitWent{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px 8px}

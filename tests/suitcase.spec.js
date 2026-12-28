@@ -41,6 +41,7 @@ test('Lost Suitcase: a chase with a wrong flight, then a perfect one for the bad
   await expect(page.locator('#suitWent li')).toHaveText(WAY.slice(1));
   expect(await page.evaluate(() => (player.badges || {}).suitcase), 'no badge with a wrong flight').toBeFalsy();
   await page.click('#suitAgain');
+  await page.click('[data-level="easy"]');
   for(const n of WAY.slice(1)){ await fly(page, n); await page.click('#suitOn'); }
   await expect(page.locator('#suitStars')).toHaveAttribute('aria-label', '3 of 3 stars');
   await expect(page.locator('.toast')).toContainText('New badge: Case Closed!');
@@ -164,6 +165,26 @@ test('Lost Suitcase: a clue about a line draws it on the map', async ({page}) =>
     return out;
   });
   expect(drawn).toEqual({'Kenya line': true, 'Ghana line': true, 'Kenya says': false});
+});
+
+test('Lost Suitcase: the animal that lost it is the same from the start to the end, and a new chase says whose it is', async ({page}) => {
+  await newPlayer(page);
+  await page.evaluate(w => { window.WGQ_TEST.suitRoute = w; }, WAY);
+  await page.click('#suitcaseBtn');
+  const seen = [];
+  for(let i = 0; i < 2; i++){
+    const who = (await page.locator('#suitWho').textContent()).match(/^(\w+)'s suitcase got on the wrong plane!/)[1], face = await page.locator('#suitWho svg').innerHTML();
+    seen.push(who);
+    await page.click('[data-level="easy"]');
+    await expect(page.locator('#suitTitle')).toHaveText(`${who}'s suitcase`);
+    for(const n of WAY.slice(1)){ await fly(page, n); await page.click('#suitOn'); }
+    await expect(page.locator('#suitEndH')).toHaveText(`${who} says thank you!`);
+    expect(await page.locator('#suitEndH svg').innerHTML(), 'the same picture').toBe(face);
+    if(await page.locator('.toast .ghost').isVisible()) await page.click('.toast .ghost');
+    await page.click('#suitAgain');
+    await expect(page.locator('#suitStart')).toBeVisible();
+  }
+  expect(seen[0], 'a different animal the next time').not.toBe(seen[1]);
 });
 
 test('Lost Suitcase: leaving in the middle of a flight goes home, and the next chase starts fresh', async ({page}) => {

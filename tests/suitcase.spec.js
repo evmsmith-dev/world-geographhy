@@ -135,6 +135,35 @@ test('Lost Suitcase: leaving in the middle of a flight goes home, and the next c
   await expect(page.locator('#scrHome')).toBeVisible();
 });
 
+test('Lost Suitcase: there is always a way out in view: at the start, during a chase and after it', async ({page}) => {
+  await newPlayer(page);
+  const inView = async (sel, where) => {
+    const b = await page.locator(sel).boundingBox(), size = page.viewportSize();
+    expect(b.y, `${sel} ${where}`).toBeGreaterThanOrEqual(0); expect(b.y + b.height, `${sel} ${where}`).toBeLessThanOrEqual(size.height);
+    expect(b.x, `${sel} ${where}`).toBeGreaterThanOrEqual(0); expect(b.x + b.width, `${sel} ${where}`).toBeLessThanOrEqual(size.width);
+  };
+  await page.click('#suitcaseBtn');
+  await inView('#suitBack', 'at the start');
+  await page.click('#suitBack');
+  await expect(page.locator('#scrHome')).toBeVisible();
+  await chase(page, 'easy');
+  await inView('#suitBack2', 'while picking');
+  await fly(page, 'Egypt');
+  await inView('#suitBack2', 'after landing');
+  await page.click('#suitBack2');
+  await expect(page.locator('#scrHome')).toBeVisible();
+  await chase(page, 'easy');
+  for(const n of WAY.slice(1)){ await fly(page, n); await page.click('#suitOn'); }
+  await expect(page.locator('#suitEnd')).toBeVisible();
+  for(const size of [page.viewportSize(), {width: 384, height: 780}, {width: 360, height: 600}, {width: 320, height: 568}, {width: 844, height: 390}]){
+    await page.setViewportSize(size);
+    await page.evaluate(() => { document.querySelector('#suitEnd').scrollTop = 0; });
+    for(const sel of ['#suitHome', '#suitAgain']) await inView(sel, `at the end, ${size.width} by ${size.height}, without scrolling`);
+  }
+  await page.click('#suitHome');
+  await expect(page.locator('#scrHome')).toBeVisible();
+});
+
 test('Lost Suitcase: everything fits on the screen, on a small phone and turned sideways too', async ({page}) => {
   await newPlayer(page);
   await chase(page, 'expert');

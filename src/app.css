@@ -1191,13 +1191,15 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .sfact{display:flex;align-items:center;gap:6px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)} .sfact span{flex:1}
 @keyframes suitpop{from{transform:scale(.2) rotate(-25deg)}} @keyframes suitdrop{from{transform:translateY(-12px);opacity:0}}
 /* the end */
-#suitEnd{height:100%;overflow-y:auto;padding:36px max(20px,calc(50vw - 270px)) calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;display:flex;flex-direction:column;gap:10px} #suitEnd > *{flex:none}
+#suitEnd{height:100%;overflow-y:auto;padding:36px max(20px,calc(50vw - 270px)) 0;text-align:center;display:flex;flex-direction:column;gap:10px} #suitEnd > *{flex:none}
 #suitEndH{font-size:clamp(1.9rem,8.5vw,2.7rem);line-height:1.05}
 #suitOpen{margin:auto;width:min(100%,330px)} #suitOpen svg{display:block;width:100%}
 #suitWentBox{--ink:var(--deepink);color:var(--ink);padding:12px 14px 14px;border-radius:18px;background:var(--sheet);text-align:left} #suitWentBox h2{font-size:1.15rem;margin-bottom:8px}
 #suitWent{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px 8px}
 #suitWent li{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700} #suitWent img{width:30px;height:21px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgb(13 47 63 / .2)}
-#suitHome{color:#fff;font-weight:700}
+/* always in view, however long the list above is: the way out must never need scrolling */
+#suitEndBar{position:sticky;bottom:0;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;margin-inline:-20px;padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--page);box-shadow:0 -8px 14px -6px rgb(6 32 44 / .45)}
+#suitHome{display:flex;align-items:center;gap:8px;padding-inline:18px;font-weight:700;font-size:1.15rem} #suitHome svg{width:24px;height:24px}
 body:has(#scrSuitcase:not([hidden])){overflow:hidden}
 body:has(#scrSuitcase:not([hidden])) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (max-height:700px){#suitSheet{max-height:62dvh;gap:9px;padding-top:11px} #suitClues{gap:6px} #suitClues li{padding:6px 10px} #suitClues img{width:74px;height:52px} #suitClues .sflag{width:62px;height:43px} .sgo,#suitHint{min-height:50px}}

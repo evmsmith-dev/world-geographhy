@@ -58,6 +58,11 @@ const LOOKALIKES = [
   ['name','New England','Mid-Atlantic','New England is the six states in the top right corner, with Maine. The Mid-Atlantic is just below it, with New York and Pennsylvania.'],
   ['name','Great Lakes states','Great Plains states','The Great Lakes states are around the lakes, with Michigan. The Great Plains states are just west of them, in the middle of the country.'],
   ['name','Rocky Mountain states','Pacific states','The Pacific states touch the Pacific Ocean. The Rocky Mountain states are inland, just east of them.'],
+  ['name','Tropic of Cancer','Tropic of Capricorn','The Tropic of Cancer is north of the Equator. The Tropic of Capricorn is south of it.'],
+  ['name','Equator','Tropic of Cancer','The Equator is the one in the middle. The Tropic of Cancer is just north of it.'],
+  ['name','Equator','Tropic of Capricorn','The Equator is the one in the middle. The Tropic of Capricorn is just south of it.'],
+  ['name','Equator','Prime Meridian','The Equator goes from side to side. The Prime Meridian goes up and down.'],
+  ['name','Arctic Circle','Antarctic Circle','The Arctic Circle is at the top, around the North Pole. The Antarctic Circle is at the bottom, around the South Pole.'],
   ['name','Dallas','Houston','Dallas is in north Texas. Houston is in the south, near the Gulf of Mexico.'],
   ['name','Los Angeles','San Diego','Los Angeles is the bigger one, farther north. San Diego is right by Mexico.'],
   ['name','Mississippi River','Missouri River','The Mississippi runs north to south down the middle of the country. The Missouri comes in from the west and joins it.'],
@@ -142,6 +147,7 @@ function mixTip(right, wrong){
   const lead = T.showsItem ? `${key(wrong)} is the capital of ${wrong}. ` : '';
   const look = lookalikeTip(right, wrong);
   if(look) return `<span class="mixtip">${ICON.bulb} ${esc(lead)}${esc(look)}</span>`;
+  if(T.lines) return ''; // lines cross the whole map, so "north of" and "bigger" don't fit them
   if((MIXMEM[T.id + ':' + pairKey(right, wrong)] || 0) < 2) return '';
   const dx = a.c[0] - b.c[0], dy = a.c[1] - b.c[1];
   const dir = Math.abs(dy) > Math.abs(dx) * 0.7 ? (dy < 0 ? 'north' : 'south') : (dx < 0 ? 'west' : 'east');

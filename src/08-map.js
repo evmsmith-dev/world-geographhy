@@ -8,7 +8,7 @@ const loadMap = name => MAPS[name] || (MAPS[name] = fetch('data/maps/' + name + 
   .then(async m => {
     if(m.base){ // a Land & Water map: its continent's countries become a plain gray background
       const b = await loadMap(m.base);
-      Object.assign(m, {w:b.w, h:b.h, seabg:b.seabg, other:b.other, bgland:[...b.items, ...(m.insets || [])].map(i => i.d).join('')}); // faraway islands are land too
+      Object.assign(m, {w:b.w, h:b.h, seabg:b.seabg, other:b.other, sphere:b.sphere, bgland:[...b.items.filter(i => i.kind !== 'ocean'), ...(m.insets || [])].map(i => i.d).join('')}); // faraway islands are land too
     }
     m.by = Object.fromEntries(m.items.map(i => [i.n, i])); MAPDATA[name] = m; return m; })
   .catch(e => { delete MAPS[name]; throw e; }));
@@ -71,8 +71,10 @@ function measureBox(){
 }
 // Countries and states come in four shades of sand, so neighbors are easy to tell apart. A place always gets the same one.
 const sandOf = n => { let h = 7; for(const c of n) h = (h * 31 + c.charCodeAt(0)) % 9973; return h % 4; };
+// drawn as a line: a river, or a line like the equator. (In app.css, lines get the river's colors too)
+const isLine = i => i.kind === 'river' || i.kind === 'line';
 // how a place is drawn: land, ocean, water (seas and lakes), mountain range or desert
-const kindClass = i => i.kind === 'ocean' ? 'ocean' : i.kind === 'water' ? 'water' : i.kind === 'mountain' ? 'mtn' : i.kind === 'desert' ? 'desert' : i.kind === 'park' ? 'park' : i.kind === 'city' ? 'city' : i.kind === 'plain' ? 'plain' : i.kind === 'river' ? 'river' : i.kind === 'landmark' ? 'landmark' : i.kind === 'usregion' ? `usregion tone${i.tone}` : `land sand${sandOf(i.n)}`;
+const kindClass = i => i.kind === 'ocean' ? 'ocean' : i.kind === 'water' ? 'water' : i.kind === 'mountain' ? 'mtn' : i.kind === 'desert' ? 'desert' : i.kind === 'park' ? 'park' : i.kind === 'city' ? 'city' : i.kind === 'plain' ? 'plain' : i.kind === 'river' ? 'river' : i.kind === 'line' ? 'river geoline' : i.kind === 'landmark' ? 'landmark' : i.kind === 'usregion' ? `usregion tone${i.tone}` : `land sand${sandOf(i.n)}`;
 // oceans and seas lie under the land, so they are never brought to the front over it
 const sinks = i => i.kind === 'ocean' || i.layer === 'under';
 // color a place and its tap dot; extra is the state ('sel', 'ok'…). The mixed-up place keeps its outline for a moment.
@@ -105,13 +107,14 @@ function dotNear(cx, cy, under){
 // A river is a thin line, so a finger tap counts for it when it lands within a few pixels of the line
 // Right on a lake or a small or thin place, only a tap nearly on the line does, so the river next to it doesn't take every tap
 // (the St. Lawrence starts by Lake Ontario, and the Orange River in the Drakensberg)
-const RIVER_ROOM = 8, RIVER_ROOM_SMALL = 3, SMALL_PLACE = 40;
+// The equator and the other lines have only plain land and sea around them, so they get more room, for a mouse too
+const RIVER_ROOM = 8, LINE_ROOM = 11, RIVER_ROOM_SMALL = 3, SMALL_PLACE = 40;
 const smallPlace = (n, scale) => { const i = ITEM[n]; return i.sub === 'lake' || Math.min(i.b[2] - i.b[0], i.b[3] - i.b[1]) * scale < SMALL_PLACE; };
 function riverNear(cx, cy, under){
-  const rivers = M && M.items.filter(i => i.kind === 'river' && els[i.n] && !els[i.n].classList.contains('off'));
+  const rivers = M && M.items.filter(i => isLine(i) && els[i.n] && !els[i.n].classList.contains('off'));
   if(!rivers || !rivers.length) return null;
   const ctm = svg.getScreenCTM(); if(!ctm) return null;
-  const pt = new DOMPoint(cx, cy).matrixTransform(ctm.inverse()), room = (under && smallPlace(under, ctm.a) ? RIVER_ROOM_SMALL : RIVER_ROOM) / ctm.a; // the finger, in map units
+  const pt = new DOMPoint(cx, cy).matrixTransform(ctm.inverse()), room = (under && smallPlace(under, ctm.a) ? RIVER_ROOM_SMALL : rivers[0].kind === 'line' ? LINE_ROOM : RIVER_ROOM) / ctm.a; // the finger, in map units
   let best = null, bd = room;
   for(const i of rivers){
     i.lines = i.lines || i.d.split('M').filter(Boolean).map(l => l.split('L').map(p => p.split(',').map(Number)));
@@ -202,7 +205,7 @@ function endPointer(e){
   pts.delete(e.pointerId);
   if(tap && pinGame()) pinTap(e.clientX, e.clientY); // Closest Guess: any spot on the map, not a place
   else if(tap){ let n;
-    if(e.pointerType === 'mouse'){ const el = document.elementFromPoint(e.clientX, e.clientY), p = el && el.closest && el.closest('.st'); n = p && p.dataset.n; } // a mouse is exact
+    if(e.pointerType === 'mouse'){ const el = document.elementFromPoint(e.clientX, e.clientY), p = el && el.closest && el.closest('.st'); n = p ? p.dataset.n : T.lines && riverNear(e.clientX, e.clientY, null); } // a mouse is exact
     else { const under = placeUnder(e.clientX, e.clientY); n = dotNear(e.clientX, e.clientY, under) || riverNear(e.clientX, e.clientY, under) || under; }
     if(n) select(n); }
   if(pts.size === 1){ const [p] = [...pts.values()]; drag = {x:p.x, y:p.y, vb:{...vb}}; pinch0 = null; }

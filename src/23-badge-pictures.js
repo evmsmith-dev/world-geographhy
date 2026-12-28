@@ -36,9 +36,10 @@ const BADGE_CORNER = {
   capitals: '<path d="M2 11 15 3l13 8z" fill="#ffc93c"/><path d="M5 12v12M11.5 12v12M18.5 12v12M25 12v12" stroke-width="3.5" stroke="#fff"/><path d="M5 12v12M11.5 12v12M18.5 12v12M25 12v12" stroke-width="1.2"/><path d="M2 24h26v4H2z" fill="#ffc93c"/>',
   cities: '<path d="M2 28V13h9v15zM11 28V4h9v24zM20 28V10h8v18z" fill="#ffc93c"/><path d="M14 9h3M14 14h3M14 19h3M5 18h3M23 15h2M23 20h2"/>',
   regions: '<path d="M2 3h13v12H2z" fill="#ff8577"/><path d="M15 3h13v12H15z" fill="#62c98a"/><path d="M2 15h13v12H2z" fill="#ffc93c"/><path d="M15 15h13v12H15z" fill="#b7a3f5"/>',
+  lines: '<circle cx="15" cy="15" r="13" fill="#8ed3e2"/><path d="M2 15h26" stroke="#e2574c" stroke-width="3"/><path d="M4.5 8h21M4.5 22h21M15 2v26"/>',
   geo: '<path d="M1 27 11 8l6 10 4-6 9 15z" fill="#62c98a"/><path d="M7.5 15 11 8l3.7 6-3.7 2z" fill="#fff"/>',
   landmarks: '<path d="M4 29c5-6 7.5-14 9-25h4c1.5 11 4 19 9 25h-6c-1-5-9-5-10 0z" fill="#ff9f3f"/><path d="M9.5 18h11"/>'};
-const cornerOf = t => t.landmarks ? 'landmarks' : t.flags ? 'flags' : t.showsItem ? 'capitals' : t.geo ? 'geo' : t.id === 'us-cities' ? 'cities' : /^us-(sub)?regions$/.test(t.id) ? 'regions' : '';
+const cornerOf = t => t.landmarks ? 'landmarks' : t.flags ? 'flags' : t.showsItem ? 'capitals' : t.lines ? 'lines' : t.geo ? 'geo' : t.id === 'us-cities' ? 'cities' : /^us-(sub)?regions$/.test(t.id) ? 'regions' : '';
 // The places' little maps are long drawings and there are over a hundred badges, so each map goes on the page once
 // and every badge points to it.
 async function badgeMaps(){

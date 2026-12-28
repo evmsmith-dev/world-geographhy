@@ -218,6 +218,25 @@ test.describe(() => {
 });
 });
 
+test('Map Lines: the equator and the other lines work in Explore, with a mouse too, and every name fits', async ({page}) => {
+  await newPlayer(page);
+  await openTopic(page, 'World', 'world-lines');
+  await expect(page.locator('#regionStats')).toContainText('0 of 6 learned');
+  await page.click('#exploreBtn');
+  await page.waitForFunction(() => document.querySelectorAll('#map path.st').length === 6);
+  await mapSettled(page);
+  await expect(page.locator('#exLabels text:visible')).toHaveCount(6);
+  const cut = await page.evaluate(() => { const m = document.getElementById('map').getBoundingClientRect(); return [...document.querySelectorAll('#exLabels text')].filter(t => { const r = t.getBoundingClientRect(); return r.left < m.left || r.right > m.right; }).map(t => t.textContent); });
+  expect(cut, 'names cut off at the edge of the map').toEqual([]);
+  await tapPlace(page, 'Prime Meridian');
+  await expect(page.locator('#exInfo')).toContainText('Longitude 0°');
+  await expect(page.locator('#exInfo')).toContainText('Greenwich');
+  await mapSettled(page);
+  const at = await page.evaluate(() => { const l = [...document.querySelectorAll('#map path.st')].find(p => p.dataset.n === 'Equator').getBoundingClientRect(); return {x: l.left + l.width * .8, y: l.top + l.height / 2 + 6}; });
+  await page.mouse.click(at.x, at.y); // a little off the line
+  await expect(page.locator('#exInfo .exname')).toContainText('Equator');
+});
+
 test('the United States tabs: Regions, Cities, Land & Water and Landmarks work in Explore, and every tab name fits', async ({page}) => {
   await newPlayer(page);
   await page.click('.rtile[data-region="United States"]');

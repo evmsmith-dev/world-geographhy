@@ -20,7 +20,7 @@ test('a new player starts at Up next ("Start here"), and the World tile names th
   const firsts = await page.$$eval('#homeGroups > *', els => els.slice(0, 2).map(e => e.id || e.className));
   expect(firsts[0], 'Start here first').toContain('upnextsec');
   await expect(page.locator('.upnextsec h2')).toHaveText('Start here');
-  await expect(page.locator('.rtile[data-region="World"] .rsub')).toHaveText('Continents & Oceans · All Countries · All Land & Water · All Landmarks');
+  await expect(page.locator('.rtile[data-region="World"] .rsub')).toHaveText('Continents & Oceans · Map Lines · All Countries · All Land & Water · All Landmarks');
 });
 
 test('results lead with what was right; places never answered fold into one line; the map is zoomed out', async ({page}) => {

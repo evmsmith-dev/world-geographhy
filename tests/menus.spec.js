@@ -1,7 +1,7 @@
 // The menus: short enough for a phone, a map that colors in, and Friends knowing which place you're on
 import {test, expect, newPlayer, openTopic, goHome} from './helpers.js';
 
-const TOUR = /^world-/; // the World Tour's tabs
+const TOUR = /^world-(?!lines)/; // the World Tour's tabs
 
 // a player with games saved, a streak and some places learned, so every part of each screen is showing
 async function busyPlayer(page){

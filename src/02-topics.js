@@ -162,6 +162,8 @@ const LANDMARK_ALIAS = {'Eiffel Tower':['eiffel'], 'Colosseum':['coliseum'], 'Le
   'Waitomo Glowworm Caves':['waitomo','glowworm caves'], 'Twelve Apostles':['12 apostles'],
   'Gateway Arch':['st louis arch','arch'], 'Kennedy Space Center':['kennedy','cape canaveral'], 'Willis Tower':['sears tower'], 'Empire State Building':['empire state'],
   'Cape Hatteras Lighthouse':['cape hatteras','hatteras lighthouse'], 'Devils Tower':["devil's tower"], 'Pearl Harbor':['uss arizona memorial','arizona memorial']};
+const LINE_ALIAS = {'Equator':['the equator'], 'Tropic of Cancer':['cancer'], 'Tropic of Capricorn':['capricorn'], 'Arctic Circle':['arctic'], 'Antarctic Circle':['antarctic'],
+  'Prime Meridian':['the prime meridian','greenwich meridian','meridian']};
 const GEO_ALIAS = {'Mississippi River':['mississippi'],'Missouri River':['missouri'],'Ohio River':['ohio'],'Colorado River':['colorado'],'Rio Grande':['rio grande river','the rio grande'],'Rocky Mountains':['rockies','rocky'],'Appalachian Mountains':['appalachians'],'Ural Mountains':['urals'],'Caucasus Mountains':['caucasus'],
   'Atlas Mountains':['atlas'],'Scandinavian Mountains':['scandes','kjolen'],'Himalayas':['himalaya'],'Great Dividing Range':['great dividing'],
   'Mediterranean Sea':['mediterranean','med'],'Adriatic Sea':['adriatic'],'Aegean Sea':['aegean'],'Caribbean Sea':['caribbean'],'Caspian Sea':['caspian'],'Lake Titicaca':['titicaca'],'Lake Baikal':['baikal'],
@@ -170,7 +172,7 @@ const GEO_ALIAS = {'Mississippi River':['mississippi'],'Missouri River':['missou
   'Sahara':['sahara desert'],'Kalahari Desert':['kalahari'],'Namib Desert':['namib'],'Arabian Desert':['arabian','rub al khali','empty quarter'],'Gobi Desert':['gobi'],'Taklamakan Desert':['taklamakan','taklimakan'],
   'Thar Desert':['thar','great indian desert'],'Atacama Desert':['atacama'],'Great Victoria Desert':['great victoria'],'Great Sandy Desert':['great sandy'],'Simpson Desert':['simpson'],
   'Sonoran Desert':['sonoran','sonora'],'Chihuahuan Desert':['chihuahuan','chihuahua'],'Mojave Desert':['mojave','mohave']};
-const GEO_WORD = {landmark:'landmark', river:'river', usregion:'region', city:'city', park:'national park', plain:'plain', plateau:'plateau', basin:'basin', valley:'valley', range:'mountain range', desert:'desert', highlands:'highland area', region:'region', sea:'sea', gulf:'gulf', bay:'bay', channel:'channel', estuary:'river mouth', lake:'lake'};
+const GEO_WORD = {line:'line', landmark:'landmark', river:'river', usregion:'region', city:'city', park:'national park', plain:'plain', plateau:'plateau', basin:'basin', valley:'valley', range:'mountain range', desert:'desert', highlands:'highland area', region:'region', sea:'sea', gulf:'gulf', bay:'bay', channel:'channel', estuary:'river mouth', lake:'lake'};
 const geoSub = n => { const it = M && M.by && M.by[n]; return it ? it.sub : 'range'; };
 const geoAsk = n => `Which ${GEO_WORD[geoSub(n)]} is this?`;
 // "That's the Black Sea", "That's the Alps", but "That's Lake Erie", "That's Patagonia" and "That's France"
@@ -220,6 +222,11 @@ const TOPICS = [
     tapWhat:'Tap a continent or ocean, find its name', tapHint:'Tap a continent or ocean',
     ask:()=> 'Which continent or ocean is this?', flashFront:()=> 'Which continent or ocean is this?', card:'locate',
     back:(n,item)=>({answer:n, sub:worldSize(n, item.kind)}) },
+  // the equator, the tropics, the polar circles and the prime meridian (tools/build-lines.mjs)
+  { id:'world-lines', group:'World', tab:'Map Lines', name:'Lines on the Map', blurb:'Find the equator, the two tropics, the two polar circles and the prime meridian.',
+    map:'world-lines', count:6, maxZoom:5, geo:true, lines:true, card:'locate', answer:n=>n, nouns:'lines', listWord:'lines', itemWord:'line', alias:LINE_ALIAS,
+    tapHint:'Tap a line', tapWhat:'Tap a line, find its name', ask:geoAsk, flashFront:geoAsk,
+    back:n=>({answer:n, sub:esc(MAPDATA['world-lines'].by[n].where)}) },
   ...regionTopics('eu', 'Europe', 'europe', 44, 14, EU_ALIAS, EU_CAP_ALIAS, EU_PARTS),
   geoTopic('eu', 'Europe', 'europe', 20, 14, '(Europe has no big deserts!)'),
   landmarkTopic('eu', 'Europe', 'europe', 20, 14),

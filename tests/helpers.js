@@ -36,7 +36,7 @@ export async function newPlayer(page, name = 'Ama'){
 
 export const REGIONS = [
   {name: 'United States', topics: ['us-states', 'us-capitals', 'us-flags', 'us-regions', 'us-subregions', 'us-cities', 'us-parks', 'us-geo', 'us-landmarks']},
-  {name: 'World', topics: ['world']},
+  {name: 'World', topics: ['world', 'world-lines']},
   {name: 'Europe', topics: ['eu-countries', 'eu-capitals', 'eu-flags', 'eu-geo', 'eu-landmarks']},
   {name: 'Africa', topics: ['af-countries', 'af-capitals', 'af-flags', 'af-geo', 'af-landmarks']},
   {name: 'Asia', topics: ['as-countries', 'as-capitals', 'as-flags', 'as-geo', 'as-landmarks']},
@@ -77,7 +77,7 @@ export async function spotFor(page, name){
     if(mine) return {x: mine.r.left + mine.r.width/2, y: mine.r.top + mine.r.height/2};
     const el = [...document.querySelectorAll('#map path.st')].find(p => p.dataset.n === n);
     if(!el) return {missing: true};
-    // points along every river line: a tap within 8 pixels of a river goes to the river (RIVER_ROOM in src/08-map.js)
+    // points along every river line: a tap within 8 pixels of a river (or a line like the equator) goes to it (RIVER_ROOM in src/08-map.js)
     const along = el => { const len = el.getTotalLength(), m = el.getScreenCTM(), out = []; for(let k = 0; k <= 300; k++){ const p = el.getPointAtLength(len * k / 300); const q = new DOMPoint(p.x, p.y).matrixTransform(m); out.push([q.x, q.y]); } return out; };
     const rivers = [...document.querySelectorAll('#map path.st.river')].filter(r => !r.classList.contains('off')), riverPts = rivers.filter(r => r !== el).flatMap(along);
     const clear = (x, y) => Math.min(Infinity, ...dots.map(d => Math.hypot(x - (d.r.left + d.r.width/2), y - (d.r.top + d.r.height/2)) - 5), // a circle only takes a tap on another place's land near its middle (DOT_CORE in src/08-map.js)

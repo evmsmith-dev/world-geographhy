@@ -677,6 +677,8 @@ svg.shape path.geoplain{fill:color-mix(in srgb,#a3b06a 45%,var(--land));stroke:n
 .map .st.river.sel{fill:none;stroke:var(--sel);stroke-width:5.5}
 .map .st.river.off{fill:none;stroke:color-mix(in srgb,var(--line) 50%,var(--sheet));pointer-events:none}
 .map .st.river.mixup{fill:none;stroke:color-mix(in srgb,var(--bad) 50%,var(--sheet))} .map .st.river.wrongflash{fill:none;stroke:var(--bad)}
+/* the equator and the other lines on the world map: dark, so they show over land and sea. When found, each gets its own bright color */
+.map .st.geoline{stroke:var(--deepink);stroke-width:3} .hp.geoline path{stroke:color-mix(in srgb,var(--deepink) 60%,var(--sea));stroke-width:2}
 svg.shape path.rline{fill:none;stroke:#3f86c9;stroke-width:2.5;vector-effect:non-scaling-stroke}
 svg.shape path.rline.hi{stroke:var(--sel);stroke-width:5}
 
@@ -954,6 +956,9 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
 .map.finding .st.sel,.map.finding .st.sel.ok{stroke:var(--deepink);stroke-width:3}
 .map.finding .st.river.sel.ok{stroke:var(--place)}
 .map.finding .st.sel{--bad:var(--shown)}
+.map.finding .st.geoline{--deep:88%;stroke-width:4}
+[data-n="Equator"]{--place:var(--africa)} [data-n="Tropic of Cancer"]{--place:var(--samerica)} [data-n="Tropic of Capricorn"]{--place:var(--namerica)}
+[data-n="Arctic Circle"]{--place:var(--europe)} [data-n="Antarctic Circle"]{--place:var(--us)} [data-n="Prime Meridian"]{--place:var(--oceania)}
 /* the US regions wait in plain sand, so the blue of a found one stands out */
 .map.finding .tone1,.map.finding .tone4{fill:var(--land)} .map.finding .tone2{fill:var(--sand1)} .map.finding .tone3{fill:var(--sand2)} .map.finding .tone5{fill:var(--sand3)}
 

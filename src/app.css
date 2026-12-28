@@ -1032,7 +1032,7 @@ svg.shape path.geolandmark{fill:color-mix(in srgb,#7b4fa0 50%,var(--land));strok
    Everything fits on one phone screen. The map is the same height on every tab of a place, so nothing under it moves:
    it's what the fullest tab leaves (--rest: the tabs, the parts, the ways to play and a line of notes). */
 #scrRegion{--room:calc(100dvh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--rest:322px;display:flex;flex-direction:column;gap:9px;min-height:var(--room)}
-#scrRegion .hero[data-place="United States"]{--rest:350px} #scrRegion .hero[data-place="World"]{--rest:364px}
+#scrRegion .hero[data-place="United States"]{--rest:398px} #scrRegion .hero[data-place="World"]{--rest:364px}
 #scrRegion .hero{position:relative;flex:none;height:clamp(206px,calc(var(--room) - var(--rest)),min(500px,56vh));display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--sea);--ink:var(--deepink);color:var(--ink)}
 .hero .icon-btn{position:absolute;left:10px;top:10px;z-index:1}
 #regionMap{position:relative;flex:1 1 auto;min-height:0}

@@ -201,7 +201,7 @@ const TOPICS = [
     map:'usregions', count:5, maxZoom:4, geo:true, card:'locate', answer:n=>n, nouns:'regions', listWord:'regions', itemWord:'region', alias:REGION_ALIAS,
     tapHint:'Tap a region', tapWhat:'Tap a region, find its name', ask:geoAsk, flashFront:geoAsk,
     back:n=>({answer:n, sub:`${MAPDATA.usregions.by[n].states} states: ${esc(MAPDATA.usregions.by[n].where)}`}) },
-  // the 8 smaller regions the 5 split into (a set of its own, so progress in the 5 stays as it is)
+  // the 8 smaller regions, mostly the 5 split up, but with Virginia and West Virginia in the Mid-Atlantic (a set of its own, so progress in the 5 stays as it is)
   { id:'us-subregions', group:'United States', tab:'Small Regions', name:'Small US Regions', blurb:'Find 8 smaller regions, like New England and the Mid-Atlantic. Teachers and books don\'t always put a state in the same one.',
     map:'ussubregions', count:8, maxZoom:4, geo:true, card:'locate', answer:n=>n, nouns:'small regions', listWord:'regions', itemWord:'region', alias:REGION_ALIAS,
     tapHint:'Tap a region', tapWhat:'Tap a region, find its name', ask:geoAsk, flashFront:geoAsk,

@@ -1,4 +1,4 @@
-// Builds three maps drawn over the US states: the 5 regions (data/maps/usregions.json), the 8 smaller regions they split into
+// Builds three maps drawn over the US states: the 5 regions (data/maps/usregions.json), the 8 smaller regions
 // (data/maps/ussubregions.json) and 25 big cities (data/maps/uscities.json).
 // Regions are made from the states' own shapes in data/maps/us.json; city locations come from Natural Earth's populated places (public domain).
 // Run: node tools/build-us.mjs <folder with ne_10m_populated_places_simple.geojson> data/maps
@@ -22,18 +22,19 @@ const REGIONS = {
   Southwest: ['Arizona', 'New Mexico', 'Texas', 'Oklahoma'],
   West: ['Colorado', 'Wyoming', 'Montana', 'Idaho', 'Washington', 'Oregon', 'Utah', 'Nevada', 'California', 'Alaska', 'Hawaii'],
 };
-// The 8 smaller regions many teachers use: three of the 5 split in two, and no state changes its big region.
+// The 8 smaller regions many teachers use: three of the 5 split in two. Virginia and West Virginia
+// are in the Mid-Atlantic here, as most people use the name, though they are in the Southeast in the 5.
 // tone: the color on the map (.tone1 to .tone5 in src/app.css), so neighbors never match, in Find it too.
 // lbl: where Explore writes the name, so all 8 fit on a phone
 const SMALLER = {
-  'New England': {of: 'Northeast', tone: 1, noThe: true, lbl: [856, 95], states: ['Maine', 'New Hampshire', 'Vermont', 'Massachusetts', 'Rhode Island', 'Connecticut']},
-  'Mid-Atlantic': {of: 'Northeast', tone: 5, states: ['New York', 'New Jersey', 'Pennsylvania', 'Delaware', 'Maryland']},
-  'Southeast': {of: 'Southeast', tone: 2, states: REGIONS.Southeast},
-  'Great Lakes states': {of: 'Midwest', tone: 3, lbl: [618, 145], states: ['Ohio', 'Indiana', 'Michigan', 'Illinois', 'Wisconsin', 'Minnesota']},
-  'Great Plains states': {of: 'Midwest', tone: 5, lbl: [455, 250], states: ['Iowa', 'Missouri', 'North Dakota', 'South Dakota', 'Nebraska', 'Kansas']},
-  'Southwest': {of: 'Southwest', tone: 4, states: REGIONS.Southwest},
-  'Rocky Mountain states': {of: 'West', tone: 3, lbl: [262, 135], states: ['Colorado', 'Wyoming', 'Montana', 'Idaho', 'Utah', 'Nevada']},
-  'Pacific states': {of: 'West', tone: 2, states: ['Washington', 'Oregon', 'California', 'Alaska', 'Hawaii']},
+  'New England': {tone: 1, noThe: true, lbl: [856, 95], states: ['Maine', 'New Hampshire', 'Vermont', 'Massachusetts', 'Rhode Island', 'Connecticut']},
+  'Mid-Atlantic': {tone: 5, lbl: [820, 207], states: ['New York', 'New Jersey', 'Pennsylvania', 'Delaware', 'Maryland', 'Virginia', 'West Virginia']},
+  'Southeast': {tone: 2, states: REGIONS.Southeast.filter(s => !/Virginia$/.test(s))},
+  'Great Lakes states': {tone: 3, lbl: [618, 145], states: ['Ohio', 'Indiana', 'Michigan', 'Illinois', 'Wisconsin', 'Minnesota']},
+  'Great Plains states': {tone: 5, lbl: [455, 250], states: ['Iowa', 'Missouri', 'North Dakota', 'South Dakota', 'Nebraska', 'Kansas']},
+  'Southwest': {tone: 4, states: REGIONS.Southwest},
+  'Rocky Mountain states': {tone: 3, lbl: [262, 135], states: ['Colorado', 'Wyoming', 'Montana', 'Idaho', 'Utah', 'Nevada']},
+  'Pacific states': {tone: 2, states: ['Washington', 'Oregon', 'California', 'Alaska', 'Hawaii']},
 };
 const buildRegions = list => {
   const all = list.flatMap(([, r]) => r.states);
@@ -49,7 +50,6 @@ const buildRegions = list => {
       b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(r1), c: centroid(big).map(r1)};
   });
 };
-for(const [n, r] of Object.entries(SMALLER)) if(r.states.some(s => !REGIONS[r.of].includes(s))) throw new Error('not all in the ' + r.of + ': ' + n);
 const regions = buildRegions(Object.entries(REGIONS).map(([n, states], k) => [n, {states, tone: k + 1}])), smaller = buildRegions(Object.entries(SMALLER));
 fs.writeFileSync(path.join(out, 'usregions.json'), JSON.stringify({base: 'us', items: regions}));
 fs.writeFileSync(path.join(out, 'ussubregions.json'), JSON.stringify({base: 'us', items: smaller}));

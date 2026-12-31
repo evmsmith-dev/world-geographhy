@@ -33,7 +33,7 @@ cut to the lower 48 states so they don't spill into Canada or Mexico. It needs `
 ## build-us.mjs: US Regions and Cities
 
 Builds `data/maps/usregions.json` (the 5 regions taught in school, each made from its states in `data/maps/us.json`),
-`data/maps/ussubregions.json` (the 8 smaller regions those split into, like New England and the Mid-Atlantic) and
+`data/maps/ussubregions.json` (the 8 smaller regions, like New England and the Mid-Atlantic) and
 `data/maps/uscities.json` (25 cities, located from Natural Earth's `ne_10m_populated_places_simple.geojson`). The states in each
 region and the list of cities are at the top of the script.
 

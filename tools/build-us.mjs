@@ -25,10 +25,12 @@ const REGIONS = {
 // The 8 smaller regions many teachers use: three of the 5 split in two. Virginia and West Virginia
 // are in the Mid-Atlantic here, as most people use the name, though they are in the Southeast in the 5.
 // tone: the color on the map (.tone1 to .tone5 in src/app.css), so neighbors never match, in Find it too.
-// lbl: where Explore writes the name, so all 8 fit on a phone
+// lbl: where Explore writes the name, so all 8 fit on a phone. note: a line Explore shows under the states
 const SMALLER = {
   'New England': {tone: 1, noThe: true, lbl: [856, 95], states: ['Maine', 'New Hampshire', 'Vermont', 'Massachusetts', 'Rhode Island', 'Connecticut']},
-  'Mid-Atlantic': {tone: 5, lbl: [820, 207], states: ['New York', 'New Jersey', 'Pennsylvania', 'Delaware', 'Maryland', 'Virginia', 'West Virginia']},
+  'Mid-Atlantic': {tone: 5, lbl: [820, 207],
+    note: 'Regions aren\'t official everywhere. The U.S. Census Bureau counts only New York, New Jersey and Pennsylvania as the Middle Atlantic. Other lists may differ.',
+    states: ['New York', 'New Jersey', 'Pennsylvania', 'Delaware', 'Maryland', 'Virginia', 'West Virginia']},
   'Southeast': {tone: 2, states: REGIONS.Southeast.filter(s => !/Virginia$/.test(s))},
   'Great Lakes states': {tone: 3, lbl: [618, 145], states: ['Ohio', 'Indiana', 'Michigan', 'Illinois', 'Wisconsin', 'Minnesota']},
   'Great Plains states': {tone: 5, lbl: [455, 250], states: ['Iowa', 'Missouri', 'North Dakota', 'South Dakota', 'Nebraska', 'Kansas']},
@@ -39,14 +41,14 @@ const SMALLER = {
 const buildRegions = list => {
   const all = list.flatMap(([, r]) => r.states);
   if(all.length !== 50 || new Set(all).size !== 50 || all.some(s => !US.items.find(i => i.n === s))) throw new Error('every state in exactly one region');
-  return list.map(([n, {states, tone, noThe, lbl}]) => {
+  return list.map(([n, {states, tone, noThe, lbl, note}]) => {
     // the region's outline: its states joined, so the lines between them disappear
     const shape = pc.union(...states.flatMap(s => rings(US.items.find(i => i.n === s).d).map(r => [r])));
     const d = shape.map(poly => poly.map(r => 'M' + r.slice(0, -1).map(p => `${r1(p[0])},${r1(p[1])}`).join('L') + 'Z').join('')).join('');
     const pts = shape.flat(2), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const big = shape.map(p => p[0]).sort((u, v) => Math.abs(area(v)) - Math.abs(area(u)))[0];
     const where = states.slice(0, -1).join(', ') + ' and ' + states[states.length - 1];
-    return {n, kind: 'usregion', sub: 'usregion', layer: 'over', tone, ...(noThe && {noThe}), ...(lbl && {lbl}), where, states: states.length, d,
+    return {n, kind: 'usregion', sub: 'usregion', layer: 'over', tone, ...(noThe && {noThe}), ...(lbl && {lbl}), where, states: states.length, ...(note && {note}), d,
       b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(r1), c: centroid(big).map(r1)};
   });
 };

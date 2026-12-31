@@ -255,6 +255,7 @@ test('the United States tabs: Regions, Cities, Land & Water and Landmarks work i
     await tapPlace(page, place);
     await expect(page.locator('#exInfo')).toContainText(detail);
     await expect(page.locator('#exInfo')).toContainText('Did you know?');
+    if(topic === 'us-subregions') await expect(page.locator('#exInfo')).toContainText('The U.S. Census Bureau counts only New York, New Jersey and Pennsylvania as the Middle Atlantic.');
   }
 });
 
